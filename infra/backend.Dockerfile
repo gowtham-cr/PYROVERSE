@@ -17,6 +17,7 @@ RUN pip install -e "packages/pyroverse_sim[thermo]" -e "packages/pyroverse_ml" -
 
 COPY backend/ backend/
 COPY spikes/ spikes/
+COPY data/seeds/ data/seeds/
 
 ARG GIT_SHA=unknown
 ENV PYROVERSE_GIT_SHA=${GIT_SHA}
@@ -24,4 +25,4 @@ ENV PYROVERSE_GIT_SHA=${GIT_SHA}
 WORKDIR /srv/backend
 USER pyroverse
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && python scripts/seed.py && uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log"]

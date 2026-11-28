@@ -1,0 +1,26 @@
+{
+  "_comment": "Scientific references cited by PYROVERSE code and documentation. Keys match the `source` fields that models put on their outputs. Seeded idempotently by backend/scripts/seed.py (upsert by key). Add an entry here before citing a new source in code.",
+  "references": [
+    {
+      "key": "astm_d3180",
+      "citation": "ASTM D3180, Standard Practice for Calculating Coal and Coke Analyses from As-Determined to Different Bases. ASTM International, West Conshohocken, PA.",
+      "doi": null,
+      "url": "https://www.astm.org/d3180",
+      "notes": "Basis-conversion relations used by biomass.characterization.definitional."
+    },
+    {
+      "key": "iupac_atomic_weights",
+      "citation": "IUPAC Commission on Isotopic Abundances and Atomic Weights. Standard atomic weights; conventional values C 12.011, H 1.008, N 14.007, O 15.999, S 32.06.",
+      "doi": null,
+      "url": "https://iupac.qmul.ac.uk/AtWt/",
+      "notes": "Atomic weights used for molar ratios and empirical formulas."
+    },
+    {
+      "key": "chase1998_janaf",
+      "citation": "M. W. Chase, Jr., NIST-JANAF Thermochemical Tables, 4th ed., Journal of Physical and Chemical Reference Data, Monograph 9 (1998).",
+      "doi": null,
+      "url": "https://janaf.nist.gov/",
+      "notes": "Independent reference for thermodynamic data verification (Cantera spike)."
+    }
+  ]
+}

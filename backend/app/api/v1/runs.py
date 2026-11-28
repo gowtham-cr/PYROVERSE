@@ -6,11 +6,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
-from app.api.v1.biomass import characterization_or_422
-from app.core.config import code_version
+from app.api.v1.biomass import as_validation_error
 from app.db.models import SimulationRun
 from app.schemas.biomass import BiomassSampleIn
 from app.schemas.run import OverviewOut, RunOut, RunSummary
+from app.services.runs import save_biomass_run
+from pyroverse_sim.biomass import CharacterizationError
 
 router = APIRouter(tags=["runs"])
 Db = Annotated[Session, Depends(get_db)]
@@ -19,18 +20,11 @@ Db = Annotated[Session, Depends(get_db)]
 @router.post("/runs/biomass", response_model=RunOut, status_code=201)
 def create_biomass_run(sample: BiomassSampleIn, db: Db) -> SimulationRun:
     """Calculate a biomass characterization and store it as a reproducible run."""
-    result = characterization_or_422(sample)
-    run = SimulationRun(
-        kind="biomass_characterization",
-        name=sample.name,
-        status="completed",
-        model_id=result.model_id,
-        model_version=result.model_version,
-        code_version=code_version(),
-        inputs=sample.model_dump(mode="json"),
-        outputs=result.model_dump(mode="json"),
-    )
-    db.add(run)
+    try:
+        run = save_biomass_run(db, sample)
+    except CharacterizationError as e:
+        db.rollback()
+        raise as_validation_error(e) from e
     db.commit()
     db.refresh(run)
     return run

@@ -1,23 +1,58 @@
-"""Application settings, read from environment variables (see .env.example)."""
+"""Application settings, read from environment variables (see .env.example).
+
+Environments:
+  development  local Docker stack (default)
+  test         automated tests
+  production   deployed backend; unsafe defaults are rejected at startup
+"""
 
 import os
 import subprocess
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LOCAL_DB_DEFAULT = "postgresql+psycopg://pyroverse:pyroverse@localhost:5432/pyroverse"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    environment: str = "development"
-    database_url: str = "postgresql+psycopg://pyroverse:pyroverse@localhost:5432/pyroverse"
+    environment: Literal["development", "test", "production"] = "development"
+    database_url: str = LOCAL_DB_DEFAULT
     redis_url: str = "redis://localhost:6379/0"
     api_cors_origins: str = "http://localhost:5173"
+
+    # Supabase's transaction pooler (port 6543) does not support prepared
+    # statements, which psycopg uses automatically. Set this to true when
+    # DATABASE_URL points at the transaction pooler.
+    db_disable_prepared_statements: bool = False
+    db_connect_timeout_s: int = 5
+
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_format: Literal["json", "console"] = "console"
+
+    job_timeout_s: int = 1800
 
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.api_cors_origins.split(",") if o.strip()]
+
+    @model_validator(mode="after")
+    def _production_safety(self) -> "Settings":
+        if self.environment == "production":
+            problems = []
+            if self.database_url == LOCAL_DB_DEFAULT:
+                problems.append("DATABASE_URL is the local development default")
+            if any(o == "*" for o in self.cors_origins):
+                problems.append("API_CORS_ORIGINS must list explicit origins, not '*'")
+            if any("localhost" in o for o in self.cors_origins):
+                problems.append("API_CORS_ORIGINS contains localhost")
+            if problems:
+                raise ValueError("Unsafe production configuration: " + "; ".join(problems))
+        return self
 
 
 @lru_cache
@@ -33,8 +68,12 @@ def code_version() -> str:
         return env
     try:
         out = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            capture_output=True, text=True, timeout=2, check=True,
+            # "-dirty" marks uncommitted changes, so a run never claims a commit it did not run.
+            ["git", "describe", "--always", "--dirty", "--abbrev=7"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=True,
         )
         return out.stdout.strip() or "unknown"
     except (OSError, subprocess.SubprocessError):

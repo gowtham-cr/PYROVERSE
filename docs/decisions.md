@@ -29,3 +29,16 @@
 | D-8 | Auth: Supabase Auth from v1, or single-user first | Single-user in M0 |
 | D-9 | PDF reports: dark only, or dark + print-friendly | — |
 | D-10 | Deadline and team size | — |
+
+## M0 implementation notes (2026-11-28)
+
+| Item | Status |
+|---|---|
+| Environment configuration with production safety checks | Done |
+| Supabase-compatible database settings and `check_db.py` | Done; **not connected yet** (needs the owner's Supabase project) |
+| RFC 9457 errors, request ids, structured logging | Done (ADR-0004) |
+| Jobs table, job API, RQ worker, live progress | Done (ADR-0004) |
+| Reference seeding and references API | Done |
+| CI workflow | Extended; **never run on GitHub** (no remote yet) |
+| Auth | Waiting for D-8 |
+

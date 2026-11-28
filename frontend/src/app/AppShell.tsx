@@ -141,6 +141,7 @@ function TopBar() {
 
 function StatusBar() {
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 15_000, retry: false });
+  const active = useQuery({ queryKey: ["jobs", "active"], queryFn: () => api.jobs("active"), refetchInterval: 5_000, retry: false });
   const h = health.data;
   const item = (label: string, ok: boolean | undefined) => (
     <span className="flex items-center gap-1.5">
@@ -160,6 +161,11 @@ function StatusBar() {
           {item("Database", h ? h.components.database?.status === "ok" : undefined)}
           {item("Job queue", h ? h.components.queue?.status === "ok" : undefined)}
         </>
+      )}
+      {active.data && active.data.length > 0 && (
+        <NavLink to="/history" className="flex items-center gap-1.5 text-accent-2 hover:underline">
+          <Dot tone="cyan" /> {active.data.length} job{active.data.length === 1 ? "" : "s"} running
+        </NavLink>
       )}
       <span className="ml-auto">
         {h ? `api ${h.api_version} · sim ${h.sim_version} · code ${h.code_version} · ${h.environment}` : "—"}

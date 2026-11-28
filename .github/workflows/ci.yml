@@ -36,11 +36,19 @@ jobs:
       - name: Backend tests
         working-directory: backend
         run: pytest
-      - name: Migrations apply and match the models
+      - name: Migrations apply, match the models and downgrade cleanly
         working-directory: backend
         run: |
           alembic upgrade head
           alembic check
+          alembic downgrade base
+          alembic upgrade head
+      - name: Seed reference data (twice, to prove idempotence) and check the database
+        working-directory: backend
+        run: |
+          python scripts/seed.py
+          python scripts/seed.py
+          python scripts/check_db.py
       - name: OpenAPI schema is up to date
         working-directory: backend
         run: |

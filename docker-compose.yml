@@ -46,6 +46,8 @@ services:
     build:
       context: .
       dockerfile: infra/backend.Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
     command: ["python", "-m", "app.workers.worker"]
     environment:
       DATABASE_URL: postgresql+psycopg://pyroverse:pyroverse@db:5432/pyroverse

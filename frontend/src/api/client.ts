@@ -12,39 +12,55 @@ export type OverviewOut = S["OverviewOut"];
 /** Field-level validation errors keyed by input name. */
 export type FieldErrors = Record<string, string>;
 
+export type JobOut = S["JobOut"];
+export type JobKindOut = S["JobKindOut"];
+export type ReferenceOut = S["ReferenceOut"];
+
+/** Every API failure is an RFC 9457 problem (see backend app/core/errors.py). */
+interface ProblemBody {
+  title?: string;
+  detail?: string;
+  status?: number;
+  request_id?: string | null;
+  errors?: { field: string | null; loc: string[]; message: string }[] | null;
+}
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
     public readonly fieldErrors: FieldErrors = {},
+    public readonly requestId: string | null = null,
+    public readonly title: string | null = null,
   ) {
     super(message);
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    headers: { Accept: "application/json", "Content-Type": "application/json", ...init?.headers },
-  });
-  if (!res.ok) {
-    let fieldErrors: FieldErrors = {};
-    let message = `${res.status} ${res.statusText}`;
-    try {
-      const body = await res.json();
-      if (Array.isArray(body?.detail)) {
-        fieldErrors = Object.fromEntries(
-          body.detail.map((d: { loc: (string | number)[]; msg: string }) => [String(d.loc[d.loc.length - 1]), d.msg]),
-        );
-        message = body.detail.map((d: { msg: string }) => d.msg).join("; ");
-      } else if (typeof body?.detail === "string") {
-        message = body.detail;
-      }
-    } catch {
-      /* non-JSON error body */
-    }
-    throw new ApiError(res.status, message, fieldErrors);
+export async function toApiError(res: Response): Promise<ApiError> {
+  const headerId = res.headers.get("x-request-id");
+  try {
+    const body = (await res.json()) as ProblemBody;
+    const fieldErrors: FieldErrors = {};
+    for (const e of body.errors ?? []) if (e.field) fieldErrors[e.field] ??= e.message;
+    const message = body.detail || body.title || `${res.status} ${res.statusText}`;
+    return new ApiError(res.status, message, fieldErrors, body.request_id ?? headerId, body.title ?? null);
+  } catch {
+    return new ApiError(res.status, `${res.status} ${res.statusText || "Request failed"}`, {}, headerId);
   }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: { Accept: "application/json", "Content-Type": "application/json", ...init?.headers },
+    });
+  } catch {
+    throw new ApiError(0, "The backend could not be reached. Check that it is running.");
+  }
+  if (!res.ok) throw await toApiError(res);
   return (await res.json()) as T;
 }
 
@@ -59,4 +75,11 @@ export const api = {
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   run: (id: string) => request<RunOut>(`/api/v1/runs/${encodeURIComponent(id)}`),
+  jobs: (status?: "active" | "queued" | "running" | "succeeded" | "failed") =>
+    request<JobOut[]>(`/api/v1/jobs${status ? `?status=${status}` : ""}`),
+  job: (id: string) => request<JobOut>(`/api/v1/jobs/${encodeURIComponent(id)}`),
+  jobKinds: () => request<JobKindOut[]>("/api/v1/jobs/kinds"),
+  submitJob: (kind: string, params: Record<string, unknown>) =>
+    request<JobOut>("/api/v1/jobs", { method: "POST", body: JSON.stringify({ kind, params }) }),
+  references: () => request<ReferenceOut[]>("/api/v1/references"),
 };

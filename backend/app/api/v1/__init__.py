@@ -1,8 +1,11 @@
 from fastapi import APIRouter
 
-from app.api.v1 import biomass, health, runs
+from app.api.v1 import biomass, health, jobs, references, runs
+from app.schemas.problem import PROBLEM_RESPONSES
 
-router = APIRouter(prefix="/api/v1")
+router = APIRouter(prefix="/api/v1", responses=PROBLEM_RESPONSES)
 router.include_router(health.router)
 router.include_router(biomass.router)
 router.include_router(runs.router)
+router.include_router(jobs.router)
+router.include_router(references.router)

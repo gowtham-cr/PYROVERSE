@@ -25,10 +25,10 @@ Status: **Milestone 0 complete, M1 started.** Implemented: biomass characterizat
 
 Requirements: Docker Desktop, Node 24, Python 3.12.
 
-Backend stack (API on :8000, Postgres, Redis, worker):
+Backend stack (API on :8000, Postgres, Redis, worker). On start the API applies migrations and seeds reference data. Pass the code version so stored runs are traceable:
 
 ```powershell
-docker compose up -d --build
+$env:GIT_SHA = git describe --always --dirty --abbrev=7; docker compose up -d --build
 ```
 
 Frontend (http://localhost:5173, proxies `/api` to :8000):
@@ -69,5 +69,11 @@ After changing API schemas, regenerate the OpenAPI file and frontend types (CI c
 Push-Location backend; ..\.venv\Scripts\python.exe scripts/export_openapi.py; Pop-Location; npm --prefix frontend run gen:api
 ```
 
+## Configuration
+All settings are environment variables; see [.env.example](.env.example). `ENVIRONMENT=production` refuses to start with local defaults.
+
 ## Using Supabase instead of local Postgres
-Create a Supabase project, then set `DATABASE_URL` (in `.env` or the compose environment) to its Postgres connection string and run `alembic upgrade head` from `backend/`. The schema is owned by Alembic, so the same migrations apply to both.
+See [docs/deployment/supabase.md](docs/deployment/supabase.md). Check any database with `python scripts/check_db.py` from `backend/`.
+
+## API conventions
+Errors are RFC 9457 problem details with a request id; long-running work uses background jobs with live progress. See [ADR-0004](docs/adr/0004-errors-jobs-traceability.md).

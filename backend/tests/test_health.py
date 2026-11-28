@@ -1,4 +1,4 @@
-from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient  # noqa: F401
 
 from app.api.v1 import health as health_module
 from app.main import create_app

@@ -6,6 +6,7 @@ import { api } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Button } from "../../components/ui/Button";
 import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
+import { JobsPanel } from "../jobs/JobsPanel";
 import { KIND_LABEL, RunTable } from "./RunTable";
 
 export function HistoryPage() {
@@ -72,6 +73,9 @@ export function HistoryPage() {
         {runs.data && runs.data.length > 0 && <RunTable runs={runs.data} selected={selected} onToggle={toggle} />}
       </Panel>
       <p className="mt-2 text-[11px] text-text-secondary">Select 2–4 runs to compare. Comparison currently supports biomass characterization runs.</p>
+      <div className="mt-5">
+        <JobsPanel />
+      </div>
     </div>
   );
 }

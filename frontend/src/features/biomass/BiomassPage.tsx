@@ -364,6 +364,7 @@ export function BiomassPage() {
       {save.isError && (
         <div role="alert" className="mb-4 border border-error/40 bg-error/10 px-4 py-2 text-[12.5px] text-error">
           Save failed: {save.error.message}
+          {save.error instanceof ApiError && save.error.requestId && <span className="num ml-2 text-text-secondary">request {save.error.requestId}</span>}
         </div>
       )}
 

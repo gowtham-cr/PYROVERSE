@@ -33,15 +33,15 @@ def test_physics_errors_are_422_and_name_the_field(client):
     bad = {**SAMPLE, "fixed_carbon": 30}
     r = client.post("/api/v1/biomass/characterize", json=bad)
     assert r.status_code == 422
-    err = r.json()["detail"][0]
+    err = r.json()["errors"][0]
     assert err["loc"] == ["body", "fixed_carbon"]
-    assert "outside 100" in err["msg"]
+    assert "outside 100" in err["message"]
 
 
 def test_schema_errors_are_422(client):
     r = client.post("/api/v1/biomass/characterize", json={**SAMPLE, "ash": -1})
     assert r.status_code == 422
-    assert r.json()["detail"][0]["loc"] == ["body", "ash"]
+    assert r.json()["errors"][0]["loc"] == ["body", "ash"]
 
 
 def test_saved_run_is_listed_retrievable_and_counted(client):

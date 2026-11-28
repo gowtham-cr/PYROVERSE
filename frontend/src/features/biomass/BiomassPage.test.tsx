@@ -96,7 +96,13 @@ describe("biomass workspace", () => {
       "GET /api/v1/runs/full": [],
       "POST /api/v1/biomass/characterize": () => ({
         status: 422,
-        json: { detail: [{ loc: ["body", "fixed_carbon"], msg: "proximate analysis sums to 120.000 wt%, outside 100 ± 0.5 wt%" }] },
+        json: {
+          title: "Validation failed",
+          status: 422,
+          detail: "fixed_carbon: proximate analysis sums to 120.000 wt%, outside 100 ± 0.5 wt%",
+          request_id: "r1",
+          errors: [{ field: "fixed_carbon", loc: ["body", "fixed_carbon"], message: "proximate analysis sums to 120.000 wt%, outside 100 ± 0.5 wt%", type: "characterization_error" }],
+        },
       }),
     });
     renderBiomass();
