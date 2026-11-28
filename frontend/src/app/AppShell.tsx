@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { api } from "../api/client";
 import { Dot } from "../components/ui/Badge";
 import { ModuleStatusBadge } from "../components/StatusBadge";
+import { rovingKeyDown } from "../components/ui/roving";
 import { MODE_INFO, USER_MODES, useUserMode } from "../stores/userMode";
 import { GROUPS, MODULES, moduleFor } from "./modules";
 
@@ -19,7 +20,7 @@ function Logo() {
         <div className="text-[15px] leading-none font-semibold tracking-[0.22em]">
           PYRO<span className="text-accent">VERSE</span>
         </div>
-        <div className="label mt-1 !text-[9px]">Thermochemical conversion</div>
+        <div className="label mt-1 !text-[10.5px] !font-normal">Thermochemical conversion</div>
       </div>
     </div>
   );
@@ -34,7 +35,7 @@ function Sidebar() {
       <div className="flex-1 overflow-y-auto py-3">
         {GROUPS.map((g) => (
           <div key={g} className="mb-3">
-            <div className="label px-4 pb-1.5 !text-[9.5px] !text-text-secondary/70">{g}</div>
+            <div className="label px-4 pb-1.5 !text-[11px] !text-text-secondary/80">{g}</div>
             <ul>
               {MODULES.filter((m) => m.group === g).map(({ path, label, icon: Icon, status, code }) => (
                 <li key={path}>
@@ -68,8 +69,8 @@ function Sidebar() {
           </div>
         ))}
       </div>
-      <div className="border-t border-border px-4 py-3 text-[10px] leading-relaxed text-text-secondary">
-        <div className="label !text-[9px]">Legend</div>
+      <div className="border-t border-border px-4 py-3 text-[11px] leading-relaxed text-text-secondary">
+        <div className="label !text-[11px]">Legend</div>
         <div className="mt-1 flex flex-wrap gap-x-3">
           <span><span className="text-accent">●</span> Live</span>
           <span><span className="text-warn">◐</span> Model pending</span>
@@ -114,9 +115,11 @@ function TopBar() {
                 type="button"
                 role="radio"
                 aria-checked={mode === m}
+                tabIndex={mode === m ? 0 : -1}
                 title={MODE_INFO[m].description}
                 onClick={() => setMode(m)}
-                className={`num h-6 rounded-xs px-2.5 text-[10.5px] tracking-wider uppercase transition-colors duration-(--duration-fast) ${
+                onKeyDown={(e) => rovingKeyDown(e, USER_MODES.map((value) => ({ value })), mode, setMode, "radio")}
+                className={`h-6 rounded-xs px-2.5 text-[11.5px] font-medium transition-colors duration-(--duration-fast) active:translate-y-px ${
                   mode === m ? "bg-accent text-text-on-accent" : "text-text-secondary hover:text-text-primary"
                 }`}
               >
@@ -127,7 +130,7 @@ function TopBar() {
         </div>
         <div className="flex h-7 items-center gap-2 rounded-sm border border-border px-2.5" title="Backend API">
           <Dot tone={apiTone} />
-          <span className="label !text-[10px]">
+          <span className="label !text-[11px]">
             API {health.isPending ? "…" : health.isError ? "offline" : health.data.status}
           </span>
         </div>

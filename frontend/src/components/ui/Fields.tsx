@@ -1,7 +1,10 @@
 import { type ReactNode, useId } from "react";
 
+import { rovingKeyDown } from "./roving";
+
+/** States: default, hover (enabled only), focus (cyan border + global ring), disabled, error (rose border + message). */
 const INPUT =
-  "num h-8 w-full rounded-sm border bg-inset px-2.5 text-[13px] text-text-primary outline-none transition-colors duration-(--duration-fast) placeholder:text-text-secondary/60 focus:border-accent-2";
+  "num h-8 w-full rounded-sm border bg-inset px-2.5 text-[13px] text-text-primary outline-none transition-colors duration-(--duration-fast) placeholder:text-text-secondary/70 enabled:hover:border-border-strong focus:border-accent-2 disabled:cursor-not-allowed";
 
 function FieldShell({
   id,
@@ -214,10 +217,12 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={value === o.value}
+            tabIndex={value === o.value ? 0 : -1}
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
-            className={`num h-7 flex-1 rounded-xs px-2 text-[11px] tracking-wide uppercase transition-colors duration-(--duration-fast) disabled:cursor-not-allowed disabled:opacity-40 ${
-              value === o.value ? "bg-raised text-accent shadow-[inset_0_-1px_0_var(--color-accent)]" : "text-text-secondary hover:text-text-primary"
+            onKeyDown={(e) => rovingKeyDown(e, options, value, onChange, "radio")}
+            className={`h-7 flex-1 rounded-xs px-2 text-[12px] font-medium transition-colors duration-(--duration-fast) enabled:active:bg-inset disabled:cursor-not-allowed disabled:opacity-40 ${
+              value === o.value ? "bg-raised text-accent shadow-[inset_0_-1px_0_var(--color-accent)]" : "text-text-secondary enabled:hover:text-text-primary"
             }`}
           >
             {o.label}

@@ -65,13 +65,13 @@ function Hero() {
           <div className="flex flex-wrap gap-2">
             <Link
               to="/biomass"
-              className="inline-flex h-8 items-center gap-2 rounded-sm border border-accent bg-accent px-3.5 text-[12px] font-medium tracking-wide text-text-on-accent uppercase hover:bg-accent-strong"
+              className="inline-flex h-8 items-center gap-2 rounded-sm border border-accent bg-accent px-3.5 text-[12px] font-medium text-text-on-accent hover:bg-accent-strong active:translate-y-px"
             >
               New biomass characterization <ArrowRight className="size-3.5" />
             </Link>
             <Link
               to="/history"
-              className="inline-flex h-8 items-center gap-2 rounded-sm border border-border-strong/70 bg-raised px-3.5 text-[12px] font-medium tracking-wide uppercase hover:border-accent-2 hover:text-accent-2"
+              className="inline-flex h-8 items-center gap-2 rounded-sm border border-border-strong/70 bg-raised px-3.5 text-[12px] font-medium hover:border-accent-2 hover:text-accent-2 active:translate-y-px"
             >
               Run history
             </Link>

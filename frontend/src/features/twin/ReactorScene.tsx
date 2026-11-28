@@ -177,7 +177,7 @@ function Zones({
                     e.stopPropagation();
                     onSelect(z.key);
                   }}
-                  className="num pointer-events-auto rounded-xs border px-1.5 py-0.5 text-[10px] tracking-[0.12em] whitespace-nowrap uppercase backdrop-blur"
+                  className="num pointer-events-auto rounded-xs border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap backdrop-blur"
                   style={{ borderColor: z.color, color: z.color, background: "rgb(5 8 15 / 0.75)" }}
                 >
                   {z.label}

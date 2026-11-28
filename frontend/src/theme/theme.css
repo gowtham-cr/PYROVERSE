@@ -106,12 +106,13 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Technical label: small mono capitals. */
+  /* Field and section label. Sentence case: capitals are reserved for acronyms
+     and identifiers (e.g. ASTM, BIO-01), never applied with CSS. */
   .label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
     color: var(--color-text-secondary);
   }
 

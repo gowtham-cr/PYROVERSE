@@ -24,7 +24,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`relative h-4 w-8 rounded-xs border transition-colors duration-(--duration-fast) ${checked ? "border-accent bg-accent/30" : "border-border-strong/60 bg-inset"}`}
+        className={`relative h-4 w-8 rounded-xs border transition-colors duration-(--duration-fast) hover:border-accent-2 ${checked ? "border-accent bg-accent/30" : "border-border-strong/60 bg-inset"}`}
       >
         <span className={`absolute top-0.5 size-2.5 rounded-xs transition-all duration-(--duration-fast) ${checked ? "left-[18px] bg-accent" : "left-0.5 bg-text-secondary"}`} />
       </button>

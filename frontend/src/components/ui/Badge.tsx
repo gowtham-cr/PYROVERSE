@@ -14,7 +14,7 @@ export function Badge({ tone = "neutral", children, title }: { tone?: Tone; chil
   return (
     <span
       title={title}
-      className={`num inline-flex h-[18px] items-center gap-1 rounded-xs border px-1.5 text-[10px] font-medium tracking-[0.08em] uppercase ${TONES[tone]}`}
+      className={`num inline-flex h-[18px] items-center gap-1 rounded-xs border px-1.5 text-[10.5px] font-medium whitespace-nowrap ${TONES[tone]}`}
     >
       {children}
     </span>

@@ -12,7 +12,7 @@ import { Button } from "../../components/ui/Button";
 import { NumberField, Segmented, SelectField, TextField } from "../../components/ui/Fields";
 import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
 import { fmt, Readout } from "../../components/ui/Readout";
-import { Tabs } from "../../components/ui/Tabs";
+import { TabPanel, Tabs } from "../../components/ui/Tabs";
 import { useDebounced } from "../../hooks/useDebounced";
 import { shortId } from "../history/RunTable";
 import { proximateByBasisOption, ultimateOption, vanKrevelenOption, vkPointFrom } from "./charts";
@@ -59,6 +59,7 @@ function InputsPanel({
         <TextField label="Data source" value={form.data_source} onChange={set("data_source")} placeholder="Citation / lab record" />
       </div>
       <Tabs
+        id="bio-analysis"
         label="Analysis"
         value={tab}
         onChange={setTab}
@@ -68,7 +69,7 @@ function InputsPanel({
           { value: "properties", label: "Properties" },
         ]}
       />
-      <div className="p-4">
+      <TabPanel id="bio-analysis" value={tab} className="p-4 outline-none">
         {tab === "proximate" && (
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
@@ -162,7 +163,7 @@ function InputsPanel({
             </p>
           </div>
         )}
-      </div>
+      </TabPanel>
     </>
   );
 }
@@ -300,7 +301,7 @@ export function BiomassPage() {
   const errors: FieldErrors = { ...(built.ok ? {} : built.errors), ...(request && calc.isError ? serverErrors : {}) };
   const result = calc.data;
   const resultStale = calc.isError || !built.ok || calc.isPlaceholderData;
-  const canSave = built.ok && calc.isSuccess && !calc.isPlaceholderData && !save.isPending;
+  const canSave = built.ok && calc.isSuccess && !calc.isPlaceholderData;
 
   const status = !built.ok
     ? built.incomplete
@@ -332,7 +333,13 @@ export function BiomassPage() {
             >
               Clear
             </Button>
-            <Button variant="primary" icon={<Save className="size-3.5" />} disabled={!canSave} onClick={() => save.mutate()}>
+            <Button
+              variant="primary"
+              icon={<Save className="size-3.5" />}
+              loading={save.isPending}
+              disabled={!canSave}
+              onClick={() => save.mutate()}
+            >
               {save.isPending ? "Saving…" : "Save run"}
             </Button>
           </>
