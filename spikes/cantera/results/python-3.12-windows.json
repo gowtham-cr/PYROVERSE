@@ -1,0 +1,332 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cantera": "3.2.0",
+    "numpy": "2.5.5",
+    "gas_data": "nasa_gas.yaml (bundled with Cantera)",
+    "condensed_data": "nasa_condensed.yaml, species C(gr), constant-volume EOS added"
+  },
+  "S1_installation": {
+    "pass": true
+  },
+  "S2_thermo_vs_janaf": {
+    "pass": true,
+    "cantera_reference_pressures_Pa": [
+      101325.0
+    ],
+    "note": "Cantera values converted from their reference pressure to 1 bar before comparison",
+    "rows": [
+      {
+        "reaction": "water_gas_shift  CO + H2O = CO2 + H2",
+        "T_K": 500.0,
+        "dH_janaf": -39.83699999999999,
+        "dH_cantera": -39.818,
+        "dH_diff": 0.019,
+        "dG_janaf": -20.474000000000046,
+        "dG_cantera": -20.457,
+        "dG_diff": 0.017,
+        "pass": true
+      },
+      {
+        "reaction": "water_gas_shift  CO + H2O = CO2 + H2",
+        "T_K": 800.0,
+        "dH_janaf": -36.839999999999975,
+        "dH_cantera": -36.825,
+        "dH_diff": 0.015,
+        "dG_janaf": -9.592999999999961,
+        "dG_cantera": -9.577,
+        "dG_diff": 0.016,
+        "pass": true
+      },
+      {
+        "reaction": "water_gas_shift  CO + H2O = CO2 + H2",
+        "T_K": 1000.0,
+        "dH_janaf": -34.78299999999996,
+        "dH_cantera": -34.763,
+        "dH_diff": 0.02,
+        "dG_janaf": -3.021000000000015,
+        "dG_cantera": -3.005,
+        "dG_diff": 0.016,
+        "pass": true
+      },
+      {
+        "reaction": "water_gas_shift  CO + H2O = CO2 + H2",
+        "T_K": 1200.0,
+        "dH_janaf": -32.83600000000001,
+        "dH_cantera": -32.841,
+        "dH_diff": -0.005,
+        "dG_janaf": 3.146000000000015,
+        "dG_cantera": 3.163,
+        "dG_diff": 0.017,
+        "pass": true
+      },
+      {
+        "reaction": "steam_reforming  CH4 + H2O = CO + 3H2",
+        "T_K": 500.0,
+        "dH_janaf": 214.625,
+        "dH_cantera": 214.381,
+        "dH_diff": -0.244,
+        "dG_janaf": 96.37799999999999,
+        "dG_cantera": 96.037,
+        "dG_diff": -0.341,
+        "pass": true
+      },
+      {
+        "reaction": "steam_reforming  CH4 + H2O = CO + 3H2",
+        "T_K": 800.0,
+        "dH_janaf": 222.77600000000004,
+        "dH_cantera": 222.274,
+        "dH_diff": -0.502,
+        "dG_janaf": 23.114000000000004,
+        "dG_cantera": 22.763,
+        "dG_diff": -0.351,
+        "pass": true
+      },
+      {
+        "reaction": "steam_reforming  CH4 + H2O = CO + 3H2",
+        "T_K": 1000.0,
+        "dH_janaf": 225.723,
+        "dH_cantera": 224.991,
+        "dH_diff": -0.732,
+        "dG_janaf": -27.176999999999992,
+        "dG_cantera": -27.466,
+        "dG_diff": -0.289,
+        "pass": true
+      },
+      {
+        "reaction": "steam_reforming  CH4 + H2O = CO + 3H2",
+        "T_K": 1200.0,
+        "dH_janaf": 227.21700000000004,
+        "dH_cantera": 226.083,
+        "dH_diff": -1.134,
+        "dG_janaf": -77.91799999999998,
+        "dG_cantera": -78.081,
+        "dG_diff": -0.163,
+        "pass": true
+      },
+      {
+        "reaction": "boudouard        C(gr) + CO2 = 2CO",
+        "T_K": 500.0,
+        "dH_janaf": 173.66,
+        "dH_cantera": 173.654,
+        "dH_diff": -0.006,
+        "dG_janaf": 84.11100000000005,
+        "dG_cantera": 84.023,
+        "dG_diff": -0.088,
+        "pass": true
+      },
+      {
+        "reaction": "boudouard        C(gr) + CO2 = 2CO",
+        "T_K": 800.0,
+        "dH_janaf": 172.378,
+        "dH_cantera": 172.349,
+        "dH_diff": -0.029,
+        "dG_janaf": 30.591999999999985,
+        "dG_cantera": 30.46,
+        "dG_diff": -0.132,
+        "pass": true
+      },
+      {
+        "reaction": "boudouard        C(gr) + CO2 = 2CO",
+        "T_K": 1000.0,
+        "dH_janaf": 170.65699999999998,
+        "dH_cantera": 170.638,
+        "dH_diff": -0.019,
+        "dG_janaf": -4.663999999999987,
+        "dG_cantera": -4.823,
+        "dG_diff": -0.159,
+        "pass": true
+      },
+      {
+        "reaction": "boudouard        C(gr) + CO2 = 2CO",
+        "T_K": 1200.0,
+        "dH_janaf": 168.616,
+        "dH_cantera": 168.608,
+        "dH_diff": -0.008,
+        "dG_janaf": -39.539999999999964,
+        "dG_cantera": -39.728,
+        "dG_diff": -0.188,
+        "pass": true
+      },
+      {
+        "reaction": "methanation      C(gr) + 2H2 = CH4",
+        "T_K": 500.0,
+        "dH_janaf": -80.802,
+        "dH_cantera": -80.545,
+        "dH_diff": 0.257,
+        "dG_janaf": -32.741,
+        "dG_cantera": -32.471,
+        "dG_diff": 0.27,
+        "pass": true
+      },
+      {
+        "reaction": "methanation      C(gr) + 2H2 = CH4",
+        "T_K": 800.0,
+        "dH_janaf": -87.238,
+        "dH_cantera": -86.75,
+        "dH_diff": 0.488,
+        "dG_janaf": -2.115,
+        "dG_cantera": -1.88,
+        "dG_diff": 0.235,
+        "pass": true
+      },
+      {
+        "reaction": "methanation      C(gr) + 2H2 = CH4",
+        "T_K": 1000.0,
+        "dH_janaf": -89.849,
+        "dH_cantera": -89.115,
+        "dH_diff": 0.734,
+        "dG_janaf": 19.492,
+        "dG_cantera": 19.638,
+        "dG_diff": 0.146,
+        "pass": true
+      },
+      {
+        "reaction": "methanation      C(gr) + 2H2 = CH4",
+        "T_K": 1200.0,
+        "dH_janaf": -91.437,
+        "dH_cantera": -90.316,
+        "dH_diff": 1.121,
+        "dG_janaf": 41.524,
+        "dG_cantera": 41.517,
+        "dG_diff": -0.007,
+        "pass": true
+      }
+    ]
+  },
+  "S3_gas_equilibrium": {
+    "pass": true,
+    "rows": [
+      {
+        "T_K": 800.0,
+        "K_from_composition": 4.219765784001032,
+        "K_janaf": 4.23005873131176,
+        "deviation_kJ_per_mol": 0.0162,
+        "element_ratio_residual": 2.5150714844102136e-12,
+        "x_CH4": 0.03882592824163883,
+        "pass": true
+      },
+      {
+        "T_K": 1000.0,
+        "K_from_composition": 1.4353576854661638,
+        "K_janaf": 1.4381287431325764,
+        "deviation_kJ_per_mol": 0.016,
+        "element_ratio_residual": 6.800116025829083e-15,
+        "x_CH4": 0.00021826775356856892,
+        "pass": true
+      },
+      {
+        "T_K": 1200.0,
+        "K_from_composition": 0.7282933931717557,
+        "K_janaf": 0.7295597389222687,
+        "deviation_kJ_per_mol": 0.0173,
+        "element_ratio_residual": 6.800116025829083e-15,
+        "x_CH4": 1.4435688841665773e-06,
+        "pass": true
+      }
+    ],
+    "note": "feed CO:H2O:N2 = 1:1:1, total 3.0 mol basis"
+  },
+  "S4_multiphase_graphite": {
+    "pass": true,
+    "feed_mol": "gas 1.7 mol (H2O:1.0, CO2:0.2, N2:0.5) + graphite 1.0 mol",
+    "rows": [
+      {
+        "T_K": 800.0,
+        "solver": "gibbs",
+        "graphite_mol_remaining": 0.5664263056938864,
+        "element_residual": 7.130629420259993e-12,
+        "x": {
+          "CO": 0.048361411502500236,
+          "CO2": 0.22792529685595647,
+          "H2": 0.1958627387039643,
+          "H2O": 0.21875452117205663,
+          "CH4": 0.05089370091283537,
+          "N2": 0.2582023308526869,
+          "O2": 3.393690941645692e-27
+        },
+        "boudouard_dev_vs_janaf_kJ": 0.132,
+        "methanation_dev_vs_janaf_kJ": 0.2348,
+        "post_check_worst_kJ": 3.1426701241343835e-09,
+        "pass": true
+      },
+      {
+        "T_K": 1000.0,
+        "solver": "gibbs",
+        "graphite_mol_remaining": 0.07356910662961408,
+        "element_residual": 5.123679258645097e-13,
+        "x": {
+          "CO": 0.35637465501248217,
+          "CO2": 0.07110491473187394,
+          "H2": 0.3235511820359797,
+          "H2O": 0.04497546497448497,
+          "CH4": 0.009865229869923635,
+          "N2": 0.19412855337525542,
+          "O2": 1.4952730833502367e-22
+        },
+        "boudouard_dev_vs_janaf_kJ": 0.1588,
+        "methanation_dev_vs_janaf_kJ": 0.1463,
+        "post_check_worst_kJ": 2.726125103436061e-09,
+        "pass": true
+      },
+      {
+        "T_K": 1200.0,
+        "solver": "gibbs",
+        "graphite_mol_remaining": 0.0,
+        "element_residual": 2.9762858844151197e-12,
+        "x": {
+          "CO": 0.40925344210956066,
+          "CO2": 0.035174135385458334,
+          "H2": 0.33110498110572706,
+          "H2O": 0.03907423050191691,
+          "CH4": 0.00015180254648188002,
+          "N2": 0.18524140835085517,
+          "O2": 2.278463511150288e-18
+        },
+        "note": "graphite fully gasified; JANAF carbon-activity checks not applicable",
+        "post_check_worst_kJ": 2.842170943040401e-14,
+        "pass": true
+      }
+    ]
+  },
+  "S5_solver_robustness": {
+    "pass": true,
+    "chosen_solver": "gibbs",
+    "solvers": {
+      "vcs": {
+        "points": 101,
+        "exceptions": 9,
+        "failed_T_K": [
+          850.0,
+          865.0,
+          870.0,
+          875.0,
+          880.0,
+          885.0,
+          890.0,
+          895.0,
+          900.0
+        ],
+        "worst_post_check_kJ_or_residual": 1.641750397851638e-07
+      },
+      "gibbs": {
+        "points": 101,
+        "exceptions": 0,
+        "failed_T_K": [],
+        "worst_post_check_kJ_or_residual": 6.486910564262871e-09
+      },
+      "auto": {
+        "points": 101,
+        "exceptions": 0,
+        "failed_T_K": [],
+        "worst_post_check_kJ_or_residual": 1.641750397851638e-07
+      }
+    }
+  },
+  "S6_runtime": {
+    "gas_TP_ms_per_call": 0.233,
+    "multiphase_TP_ms_per_call": 3.049
+  },
+  "overall_pass": true
+}

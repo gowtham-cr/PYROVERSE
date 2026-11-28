@@ -1,0 +1,160 @@
+/**
+ * Biomass form state and its mapping to the API request.
+ * The form keeps raw strings so users can type freely; empty = "not reported".
+ * Nothing here estimates or fills in missing values.
+ */
+import type { BiomassSampleIn, CharacterizationOut, FieldErrors, RunOut } from "../../api/client";
+
+export const FEEDSTOCK_TYPES = [
+  "Rice husk",
+  "Coconut shell",
+  "Sugarcane bagasse",
+  "Groundnut shell",
+  "Wood chips",
+  "Sawdust",
+  "Corn stalks",
+  "Other agricultural residue",
+] as const;
+
+export interface BiomassForm {
+  name: string;
+  feedstock_type: string;
+  data_source: string;
+  proximate_basis: "ar" | "db";
+  moisture_ar: string;
+  volatile_matter: string;
+  fixed_carbon: string;
+  ash: string;
+  ultimate_basis: "db" | "daf";
+  carbon: string;
+  hydrogen: string;
+  nitrogen: string;
+  sulfur: string;
+  oxygen: string;
+  closure_tolerance: string;
+  particle_size_mm: string;
+  bulk_density_kg_m3: string;
+  feed_rate_kg_h: string;
+  hhv_measured_mj_kg: string;
+}
+
+export const EMPTY_FORM: BiomassForm = {
+  name: "",
+  feedstock_type: "Rice husk",
+  data_source: "",
+  proximate_basis: "ar",
+  moisture_ar: "",
+  volatile_matter: "",
+  fixed_carbon: "",
+  ash: "",
+  ultimate_basis: "db",
+  carbon: "",
+  hydrogen: "",
+  nitrogen: "",
+  sulfur: "",
+  oxygen: "",
+  closure_tolerance: "0.5",
+  particle_size_mm: "",
+  bulk_density_kg_m3: "",
+  feed_rate_kg_h: "",
+  hhv_measured_mj_kg: "",
+};
+
+const NUMERIC: (keyof BiomassForm)[] = [
+  "moisture_ar",
+  "volatile_matter",
+  "fixed_carbon",
+  "ash",
+  "carbon",
+  "hydrogen",
+  "nitrogen",
+  "sulfur",
+  "oxygen",
+  "closure_tolerance",
+  "particle_size_mm",
+  "bulk_density_kg_m3",
+  "feed_rate_kg_h",
+  "hhv_measured_mj_kg",
+];
+
+const ULTIMATE: (keyof BiomassForm)[] = ["carbon", "hydrogen", "nitrogen", "sulfur", "oxygen"];
+
+export type BuildResult =
+  | { ok: true; request: BiomassSampleIn }
+  | { ok: false; errors: FieldErrors; incomplete: boolean };
+
+/** Client-side checks for things the user must fix before the backend is asked. */
+export function buildRequest(f: BiomassForm): BuildResult {
+  const errors: FieldErrors = {};
+  const num: Partial<Record<keyof BiomassForm, number>> = {};
+  for (const k of NUMERIC) {
+    const raw = f[k].trim();
+    if (raw === "") continue;
+    const v = Number(raw);
+    if (!Number.isFinite(v)) errors[k] = "Enter a number";
+    else num[k] = v;
+  }
+  const missing: string[] = [];
+  if (num.volatile_matter === undefined) missing.push("volatile_matter");
+  if (num.ash === undefined) missing.push("ash");
+  if (f.proximate_basis === "ar" && num.moisture_ar === undefined) missing.push("moisture_ar");
+  if (Object.keys(errors).length > 0 || missing.length > 0) {
+    return { ok: false, errors, incomplete: missing.length > 0 };
+  }
+  const hasUltimate = ULTIMATE.some((k) => num[k] !== undefined);
+  const name = f.name.trim() || `${f.feedstock_type} sample`;
+  const request: BiomassSampleIn = {
+    name,
+    proximate_basis: f.proximate_basis,
+    moisture_ar: num.moisture_ar ?? null,
+    volatile_matter: num.volatile_matter!,
+    fixed_carbon: num.fixed_carbon ?? null,
+    ash: num.ash!,
+    ultimate_basis: hasUltimate ? f.ultimate_basis : null,
+    carbon: num.carbon ?? null,
+    hydrogen: num.hydrogen ?? null,
+    nitrogen: num.nitrogen ?? null,
+    sulfur: num.sulfur ?? null,
+    oxygen: num.oxygen ?? null,
+    closure_tolerance: num.closure_tolerance ?? 0.5,
+    particle_size_mm: num.particle_size_mm ?? null,
+    bulk_density_kg_m3: num.bulk_density_kg_m3 ?? null,
+    feed_rate_kg_h: num.feed_rate_kg_h ?? null,
+    hhv_measured_mj_kg: num.hhv_measured_mj_kg ?? null,
+    feedstock_type: f.feedstock_type,
+    data_source: f.data_source.trim() || null,
+  };
+  return { ok: true, request };
+}
+
+/** Restore a form from a saved run's inputs (for re-use and editing). */
+export function formFromRun(run: RunOut): BiomassForm {
+  const i = run.inputs as Record<string, unknown>;
+  const s = (k: string) => (i[k] === null || i[k] === undefined ? "" : String(i[k]));
+  return {
+    ...EMPTY_FORM,
+    name: s("name"),
+    feedstock_type: s("feedstock_type") || EMPTY_FORM.feedstock_type,
+    data_source: s("data_source"),
+    proximate_basis: i.proximate_basis === "db" ? "db" : "ar",
+    ultimate_basis: i.ultimate_basis === "daf" ? "daf" : "db",
+    ...Object.fromEntries(NUMERIC.map((k) => [k, s(k)])),
+  } as BiomassForm;
+}
+
+export const BASIS_LABEL: Record<string, string> = { ar: "As-received", db: "Dry", daf: "Dry ash-free" };
+export const COMPONENT_LABEL: Record<string, string> = {
+  moisture: "Moisture",
+  volatile_matter: "Volatile matter",
+  fixed_carbon: "Fixed carbon",
+  ash: "Ash",
+  carbon: "C",
+  hydrogen: "H",
+  nitrogen: "N",
+  sulfur: "S",
+  oxygen: "O",
+};
+
+export function asCharacterization(run: RunOut): CharacterizationOut {
+  return run.outputs as unknown as CharacterizationOut;
+}

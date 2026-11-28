@@ -1,0 +1,163 @@
+import {
+  Activity,
+  Atom,
+  Boxes,
+  BrainCircuit,
+  FileText,
+  Flame,
+  GitCompareArrows,
+  History,
+  LayoutDashboard,
+  type LucideIcon,
+  Sprout,
+  Workflow,
+} from "lucide-react";
+
+/**
+ * live:    working with real calculations or real stored data.
+ * partial: working UI and inputs; the engineering model behind it is not built yet.
+ * planned: not built yet.
+ */
+export type ModuleStatus = "live" | "partial" | "planned";
+
+export interface ModuleDef {
+  path: string;
+  code: string;
+  label: string;
+  group: string;
+  icon: LucideIcon;
+  milestone: string;
+  status: ModuleStatus;
+  summary: string;
+  available: string;
+}
+
+export const MODULES: ModuleDef[] = [
+  {
+    path: "/",
+    code: "SYS-00",
+    label: "Dashboard",
+    group: "Overview",
+    icon: LayoutDashboard,
+    milestone: "M0",
+    status: "live",
+    summary: "Platform status, recorded runs and module readiness.",
+    available: "Live service status, run counts, recent runs, model registry.",
+  },
+  {
+    path: "/biomass",
+    code: "BIO-01",
+    label: "Biomass",
+    group: "Characterization",
+    icon: Sprout,
+    milestone: "M1",
+    status: "live",
+    summary: "Proximate and ultimate analysis on as-received, dry and dry ash-free bases.",
+    available: "Basis conversion (ASTM D3180), O by difference, atomic ratios, closure checks, saved runs. Cited catalogue and HHV correlations follow the M1 specification.",
+  },
+  {
+    path: "/process",
+    code: "PRC-02",
+    label: "Process configuration",
+    group: "Process",
+    icon: Workflow,
+    milestone: "M3",
+    status: "planned",
+    summary: "Integrated pyrolysis–gasification flowsheet with configurable routing.",
+    available: "Read-only default topology with stream explanations. Flowsheet engine in M3.",
+  },
+  {
+    path: "/pyrolysis",
+    code: "PYR-03",
+    label: "Pyrolysis",
+    group: "Process",
+    icon: Flame,
+    milestone: "M2",
+    status: "partial",
+    summary: "Kinetic pyrolysis with mass and energy closure.",
+    available: "Operating-condition inputs with validation. Model awaits specification approval (D-4).",
+  },
+  {
+    path: "/gasification",
+    code: "GAS-04",
+    label: "Gasification",
+    group: "Process",
+    icon: Atom,
+    milestone: "M4",
+    status: "partial",
+    summary: "Downdraft gasifier: equilibrium baseline, then 1-D zone model.",
+    available: "Operating-condition inputs with validation. Equilibrium engine verified (Cantera spike); model awaits specification.",
+  },
+  {
+    path: "/twin",
+    code: "DTW-06",
+    label: "Digital Twin",
+    group: "Analysis",
+    icon: Boxes,
+    milestone: "M6",
+    status: "partial",
+    summary: "3D reactor driven by stored simulation results.",
+    available: "Interactive conceptual reactor geometry and zones. Simulation playback needs M4 results.",
+  },
+  {
+    path: "/analytics",
+    code: "ANL-05",
+    label: "Analytics",
+    group: "Analysis",
+    icon: Activity,
+    milestone: "M5",
+    status: "live",
+    summary: "Charts generated from recorded run results.",
+    available: "Charts from saved biomass runs; more chart types as models are added.",
+  },
+  {
+    path: "/scenarios",
+    code: "SCN-08",
+    label: "Scenario comparison",
+    group: "Analysis",
+    icon: GitCompareArrows,
+    milestone: "M8",
+    status: "live",
+    summary: "Side-by-side comparison of recorded runs.",
+    available: "Comparison of saved biomass runs. Optimization arrives in M8.",
+  },
+  {
+    path: "/ai",
+    code: "AIM-07",
+    label: "AI models",
+    group: "Analysis",
+    icon: BrainCircuit,
+    milestone: "M7",
+    status: "planned",
+    summary: "Validated prediction models and anomaly checks.",
+    available: "No models trained. Requires curated experimental datasets.",
+  },
+  {
+    path: "/reports",
+    code: "REP-09",
+    label: "Reports",
+    group: "Records",
+    icon: FileText,
+    milestone: "M9",
+    status: "live",
+    summary: "Traceable reports generated from stored runs.",
+    available: "Per-run report with inputs, outputs, provenance, checks and references; print or save as PDF.",
+  },
+  {
+    path: "/history",
+    code: "HIS-10",
+    label: "Run history",
+    group: "Records",
+    icon: History,
+    milestone: "M0",
+    status: "live",
+    summary: "All recorded runs with model and code versions.",
+    available: "Full run list; open, reload or compare any run.",
+  },
+];
+
+export const GROUPS = ["Overview", "Characterization", "Process", "Analysis", "Records"];
+
+export function moduleFor(pathname: string): ModuleDef | undefined {
+  return MODULES.filter((m) => m.path !== "/").find((m) => pathname.startsWith(m.path)) ?? MODULES.find((m) => m.path === pathname);
+}

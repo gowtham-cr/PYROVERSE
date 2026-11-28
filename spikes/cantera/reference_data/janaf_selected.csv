@@ -1,0 +1,29 @@
+# Source: NIST-JANAF Thermochemical Tables. M. W. Chase, Jr., NIST-JANAF Thermochemical Tables, 4th ed., J. Phys. Chem. Ref. Data, Monograph 9 (1998).
+# Retrieved 2026-11-28 from https://janaf.nist.gov/tables/ : CO = C-093, CO2 = C-095, H2O(g) = H-064, CH4 = C-067, H2 = H-050 (reference state).
+# Columns copied unchanged: delta-f H and delta-f G in kJ/mol at 0.1 MPa standard pressure.
+species,T_K,dfH_kJ_per_mol,dfG_kJ_per_mol
+CO,298.15,-110.527,-137.163
+CO,500,-110.003,-155.414
+CO,800,-110.905,-182.497
+CO,1000,-111.983,-200.275
+CO,1200,-113.217,-217.819
+CO2,298.15,-393.522,-394.389
+CO2,500,-393.666,-394.939
+CO2,800,-394.188,-395.586
+CO2,1000,-394.623,-395.886
+CO2,1200,-395.050,-396.098
+H2O,298.15,-241.826,-228.582
+H2O,500,-243.826,-219.051
+H2O,800,-246.443,-203.496
+H2O,1000,-247.857,-192.590
+H2O,1200,-248.997,-181.425
+CH4,298.15,-74.873,-50.768
+CH4,500,-80.802,-32.741
+CH4,800,-87.238,-2.115
+CH4,1000,-89.849,19.492
+CH4,1200,-91.437,41.524
+H2,298.15,0,0
+H2,500,0,0
+H2,800,0,0
+H2,1000,0,0
+H2,1200,0,0

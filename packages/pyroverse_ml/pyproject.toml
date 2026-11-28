@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyroverse-ml"
+version = "0.0.1"
+description = "PYROVERSE ML: dataset curation, training, evaluation and inference. Implemented in M7."
+requires-python = ">=3.12,<3.15"
+dependencies = ["pyroverse-sim"]
+
+[project.optional-dependencies]
+train = ["pandas>=2.2", "scikit-learn>=1.9", "xgboost>=3.4", "shap>=0.54"]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

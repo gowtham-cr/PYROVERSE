@@ -1,0 +1,31 @@
+# Decision log
+
+## Approved by the project team (2026-11-28)
+
+| ID | Decision |
+|---|---|
+| A-1 | Downdraft gasification first; architecture supports updraft later; fluidized bed as a future extension. |
+| A-2 | Anomaly detection starts with physics-based checks; ML later on clearly labelled simulated fault data and validated datasets. |
+| A-3 | Steady-state Digital Twin v1 (synchronized biomass and gas flow, temperature distribution, zones, controls); transient simulation later. |
+| A-4 | Supabase managed PostgreSQL; architecture kept portable. |
+| A-5 | Cantera to be investigated (compatibility, installation, deployment) before use in gasification models. **Spike result (2026-11-28): pass on Windows/Python 3.12 and 3.14 and Linux container; recommendation to adopt with usage rules — awaiting team confirmation.** See [spikes/cantera/README.md](../spikes/cantera/README.md). |
+| A-6 | Published experimental datasets and documented references only; no fabricated experimental data; experimental validation kept separate from verification and literature reproduction. |
+| A-7 | Incremental, module-by-module development; priorities: scientific accuracy, integrated process modelling, dynamic visualization, functional Digital Twin. |
+| A-8 | Integrated pyrolysis–gasification flowsheet with configurable routing; each downstream unit receives the correct upstream streams. |
+| A-9 | Charts from actual simulation outputs only; Digital Twin driven by simulation results only. |
+| A-10 | Premium dark industrial UI theme throughout. |
+
+## Open — defaults used in M0 until the team decides
+
+| ID | Question | Default applied in M0 |
+|---|---|---|
+| D-1 | Python version: 3.12 or 3.14 | 3.12 for containers and CI; the Cantera spike tests both |
+| D-2 | Pin TypeScript 5.x for the OpenAPI client generator | Pinned to 5.x |
+| D-3 | Backend host (Render / Fly.io / Railway / VM) | None yet; local Docker only |
+| D-4 | Pyrolysis method: Shafizadeh–Chin-type kinetics + Neves et al. (2011) product distribution | Not implemented in M0 |
+| D-5 | Pyrolysis reactor types for v1 (fixed bed, fluidized bed?) | Not implemented in M0 |
+| D-6 | Scale-up module alongside M4 or after the twin | Recommended alongside M4 |
+| D-7 | Full-text access to chosen validation papers (e.g. Jayah et al. 2003) | — |
+| D-8 | Auth: Supabase Auth from v1, or single-user first | Single-user in M0 |
+| D-9 | PDF reports: dark only, or dark + print-friendly | — |
+| D-10 | Deadline and team size | — |

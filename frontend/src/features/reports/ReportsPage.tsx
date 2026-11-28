@@ -1,0 +1,213 @@
+import { useQuery } from "@tanstack/react-query";
+import { Printer } from "lucide-react";
+import { useSearchParams } from "react-router";
+import { api, type RunOut } from "../../api/client";
+import { ModuleStatusBadge } from "../../components/StatusBadge";
+import { Badge } from "../../components/ui/Badge";
+import { Button } from "../../components/ui/Button";
+import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
+import { fmt } from "../../components/ui/Readout";
+import { asCharacterization } from "../biomass/model";
+import { ProximateTable, UltimateTable } from "../biomass/ResultTables";
+import { formatTime, KIND_LABEL, shortId } from "../history/RunTable";
+
+const INPUT_LABELS: Record<string, string> = {
+  name: "Sample name",
+  feedstock_type: "Feedstock type",
+  data_source: "Data source",
+  proximate_basis: "Proximate basis",
+  moisture_ar: "Moisture (wt% ar)",
+  volatile_matter: "Volatile matter (wt%, proximate basis)",
+  fixed_carbon: "Fixed carbon (wt%, proximate basis)",
+  ash: "Ash (wt%, proximate basis)",
+  ultimate_basis: "Ultimate basis",
+  carbon: "C (wt%, ultimate basis)",
+  hydrogen: "H (wt%, ultimate basis)",
+  nitrogen: "N (wt%, ultimate basis)",
+  sulfur: "S (wt%, ultimate basis)",
+  oxygen: "O (wt%, ultimate basis)",
+  closure_tolerance: "Closure tolerance (± wt%)",
+  particle_size_mm: "Particle size (mm)",
+  bulk_density_kg_m3: "Bulk density (kg/m³)",
+  feed_rate_kg_h: "Feed rate (kg/h)",
+  hhv_measured_mj_kg: "HHV measured (MJ/kg db)",
+};
+
+function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <section className="break-inside-avoid border-t border-border py-5">
+      <h3 className="label mb-3 !text-text-primary">
+        <span className="text-accent">{String(n).padStart(2, "0")}</span> {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function BiomassReport({ run }: { run: RunOut }) {
+  const r = asCharacterization(run);
+  // Show inputs in a fixed, logical order (stored JSON key order is not meaningful).
+  const order = Object.keys(INPUT_LABELS);
+  const rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
+  const inputs = Object.entries(run.inputs)
+    .filter(([, v]) => v !== null && v !== "")
+    .sort(([a], [b]) => rank(a) - rank(b));
+  const omitted = Object.entries(run.inputs).filter(([, v]) => v === null).map(([k]) => INPUT_LABELS[k] ?? k);
+  return (
+    <article className="panel px-8 py-6">
+      <header className="flex flex-wrap items-start justify-between gap-4 pb-4">
+        <div>
+          <div className="label text-accent">PYROVERSE · Simulation report</div>
+          <h2 className="mt-1 text-[20px] font-semibold">{run.name}</h2>
+          <p className="text-[12.5px] text-text-secondary">{KIND_LABEL[run.kind] ?? run.kind}</p>
+        </div>
+        <dl className="num grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 text-[11px]">
+          <dt className="text-text-secondary">Run ID</dt>
+          <dd>{run.id}</dd>
+          <dt className="text-text-secondary">Recorded</dt>
+          <dd>{formatTime(run.created_at)}</dd>
+          <dt className="text-text-secondary">Model</dt>
+          <dd>
+            {run.model_id} {run.model_version}
+          </dd>
+          <dt className="text-text-secondary">Code version</dt>
+          <dd>{run.code_version}</dd>
+          <dt className="text-text-secondary">Status</dt>
+          <dd>{run.status}</dd>
+        </dl>
+      </header>
+
+      <Section n={1} title="Input parameters">
+        <table className="w-full text-[12px]">
+          <tbody>
+            {inputs.map(([k, v]) => (
+              <tr key={k} className="border-b border-border last:border-0">
+                <td className="py-1.5 pr-4 text-text-secondary">{INPUT_LABELS[k] ?? k}</td>
+                <td className="num py-1.5 text-right">{String(v)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {omitted.length > 0 && <p className="mt-2 text-[11px] text-text-secondary">Not reported (not estimated): {omitted.join(", ")}.</p>}
+      </Section>
+
+      <Section n={2} title="Calculated results">
+        <div className="grid gap-6">
+          <ProximateTable r={r} />
+          <UltimateTable r={r} />
+        </div>
+        {r.empirical_formula && (
+          <p className="mt-4 text-[12.5px]">
+            Atomic ratios (daf): H/C <span className="num">{fmt(r.atomic_ratios["H/C"]?.value, 3)}</span>, O/C{" "}
+            <span className="num">{fmt(r.atomic_ratios["O/C"]?.value, 3)}</span> mol/mol · Empirical formula{" "}
+            <span className="num text-accent-2">{r.empirical_formula}</span>
+          </p>
+        )}
+      </Section>
+
+      <Section n={3} title="Mass closure checks">
+        {r.checks.length === 0 ? (
+          <p className="text-[12px] text-text-secondary">No closure check: a component was calculated by difference.</p>
+        ) : (
+          <ul className="text-[12px]">
+            {r.checks.map((c) => (
+              <li key={c.name} className="flex justify-between border-b border-border py-1.5 last:border-0">
+                <span className="text-text-secondary">{c.name}</span>
+                <span className="num">
+                  {fmt(c.total, 3)} / 100 ± {c.tolerance} <Badge tone={c.passed ? "accent" : "error"}>{c.passed ? "pass" : "fail"}</Badge>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section n={4} title="Assumptions and limitations">
+        <ul className="list-disc pl-5 text-[12px] text-text-secondary">
+          {r.assumptions.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+          {r.warnings.map((w) => (
+            <li key={w} className="text-warn">
+              {w}
+            </li>
+          ))}
+          <li>Definitional calculations only: no empirical correlations, no AI predictions are included in this run.</li>
+        </ul>
+      </Section>
+
+      <Section n={5} title="Methods and references">
+        <ul className="text-[12px] text-text-secondary">
+          {Object.entries(r.references).map(([k, v]) => (
+            <li key={k} className="py-0.5">
+              <span className="num text-text-primary">[{k}]</span> {v}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section n={6} title="Provenance legend">
+        <p className="text-[12px] text-text-secondary">
+          <Badge>Input</Badge> value entered by the user on its reported basis · <Badge tone="accent">Calc</Badge> engineering
+          calculation · <Badge tone="accent">Calc·Δ</Badge> calculated by difference. AI predictions: none.
+        </p>
+      </Section>
+    </article>
+  );
+}
+
+export function ReportsPage() {
+  const [params, setParams] = useSearchParams();
+  const runId = params.get("run");
+  const runs = useQuery({ queryKey: ["runs"], queryFn: () => api.runs(), retry: false });
+  const run = useQuery({ queryKey: ["run", runId], queryFn: () => api.run(runId!), enabled: !!runId, retry: false });
+
+  return (
+    <div>
+      <div className="no-print">
+        <PageHeader
+          code="REP-09"
+          title="Reports"
+          description="A traceable report for any recorded run: inputs, results with provenance, closure checks, assumptions and references. Use Print to save it as PDF."
+          status={<ModuleStatusBadge status="live" milestone="M9" />}
+          actions={
+            <Button variant="primary" icon={<Printer className="size-3.5" />} disabled={!run.data} onClick={() => window.print()}>
+              Print / save PDF
+            </Button>
+          }
+        />
+      </div>
+      <div className="grid items-start gap-5 xl:grid-cols-[300px_1fr]">
+        <Panel code="REP-SEL" title="Recorded runs" bodyClassName="p-0" className="no-print">
+          {runs.data?.length === 0 && (
+            <div className="p-4">
+              <EmptyState title="No runs recorded" />
+            </div>
+          )}
+          {runs.isError && <div className="p-4 text-[12px] text-error">Runs unavailable.</div>}
+          <ul>
+            {(runs.data ?? []).map((r) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => setParams({ run: r.id })}
+                  className={`flex w-full flex-col border-b border-border px-4 py-2 text-left hover:bg-raised/40 ${r.id === runId ? "bg-raised shadow-[inset_2px_0_0_var(--color-accent)]" : ""}`}
+                >
+                  <span className="truncate text-[12.5px]">{r.name}</span>
+                  <span className="num text-[10.5px] text-text-secondary">
+                    {shortId(r.id)} · {formatTime(r.created_at)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <div>
+          {!runId && <EmptyState title="Select a run">Choose a recorded run to generate its report.</EmptyState>}
+          {run.isError && <EmptyState title="Run not found">{run.error.message}</EmptyState>}
+          {run.data?.kind === "biomass_characterization" && <BiomassReport run={run.data} />}
+        </div>
+      </div>
+    </div>
+  );
+}

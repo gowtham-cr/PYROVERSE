@@ -1,0 +1,57 @@
+# Local development stack. Postgres stands in for Supabase (same engine);
+# point DATABASE_URL at Supabase to use the managed database instead.
+name: pyroverse
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: pyroverse
+      POSTGRES_PASSWORD: pyroverse
+      POSTGRES_DB: pyroverse
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pyroverse -d pyroverse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-bookworm
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    environment:
+      DATABASE_URL: postgresql+psycopg://pyroverse:pyroverse@db:5432/pyroverse
+      REDIS_URL: redis://redis:6379/0
+      API_CORS_ORIGINS: http://localhost:5173
+      ENVIRONMENT: development
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    command: ["python", "-m", "app.workers.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://pyroverse:pyroverse@db:5432/pyroverse
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      api: { condition: service_started }
+
+volumes:
+  pgdata:

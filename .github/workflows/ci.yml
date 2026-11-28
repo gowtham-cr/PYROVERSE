@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: pyroverse
+          POSTGRES_PASSWORD: pyroverse
+          POSTGRES_DB: pyroverse
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pyroverse" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://pyroverse:pyroverse@localhost:5432/pyroverse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "packages/pyroverse_sim[test,thermo]" -e "packages/pyroverse_ml[test]" \
+                      -e "packages/pyroverse_opt[test]" -e "backend[test,dev]"
+      - name: Lint
+        run: ruff check packages backend spikes
+      - name: Physics library tests
+        run: pytest packages/pyroverse_sim
+      - name: Backend tests
+        working-directory: backend
+        run: pytest
+      - name: Migrations apply and match the models
+        working-directory: backend
+        run: |
+          alembic upgrade head
+          alembic check
+      - name: OpenAPI schema is up to date
+        working-directory: backend
+        run: |
+          python scripts/export_openapi.py
+          git diff --exit-code openapi.json
+      - name: Cantera spike (thermo vs NIST-JANAF)
+        run: python spikes/cantera/cantera_spike.py
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: API types match the OpenAPI schema
+        run: |
+          npm run gen:api
+          git diff --exit-code src/api/schema.d.ts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

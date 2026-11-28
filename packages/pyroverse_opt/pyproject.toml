@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyroverse-opt"
+version = "0.0.1"
+description = "PYROVERSE scenario comparison and multi-objective optimization. Implemented in M8."
+requires-python = ">=3.12,<3.15"
+dependencies = ["pyroverse-sim"]
+
+[project.optional-dependencies]
+optim = ["pymoo>=0.6.2"]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
