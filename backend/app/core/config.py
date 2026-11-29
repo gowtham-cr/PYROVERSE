@@ -18,7 +18,9 @@ LOCAL_DB_DEFAULT = "postgresql+psycopg://pyroverse:pyroverse@localhost:5432/pyro
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # hide_input_in_errors: validation errors must never echo DATABASE_URL or REDIS_URL,
+    # which contain passwords in deployed environments.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     environment: Literal["development", "test", "production"] = "development"
     database_url: str = LOCAL_DB_DEFAULT

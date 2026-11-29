@@ -50,15 +50,20 @@ def test_unknown_kind_is_rejected(client):
     assert r.json()["errors"][0]["field"] == "kind"
 
 
-def test_queue_outage_marks_job_failed_and_returns_503(client, maker):
+def test_queue_outage_marks_job_failed_and_returns_503(client, maker, monkeypatch):
+    from app.api.v1 import jobs as jobs_api
     from app.api.v1.jobs import get_enqueuer
 
     def broken(_):
         raise ConnectionError("redis down")
 
     client.app.dependency_overrides[get_enqueuer] = lambda: broken
+    logged = []
+    monkeypatch.setattr(jobs_api.log, "error", lambda msg, *a, **kw: logged.append((msg, kw.get("extra"))))
     r = _submit(client, [SAMPLE])
     assert r.status_code == 503
+    assert logged and logged[0][0].startswith("job queue unavailable")
+    assert logged[0][1]["error"] == "ConnectionError"
     assert r.json()["title"] == "Service unavailable"
     with maker() as db:
         job = db.query(Job).one()

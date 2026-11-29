@@ -82,3 +82,25 @@ def test_json_logs_include_request_id_and_extras():
     assert out["msg"] == "hello world"
     assert out["request_id"] == "rid-1"
     assert out["duration_ms"] == 3.2
+
+
+def test_settings_errors_never_echo_secrets():
+    secret = "FAKE-SECRET-9f3c"
+    url = f"postgresql+psycopg://user:{secret}@db.example.org:5432/x"
+    with pytest.raises(ValidationError) as type_error:
+        Settings(database_url=url, db_connect_timeout_s="not-a-number")
+    with pytest.raises(ValidationError) as safety_error:
+        Settings(environment="production", database_url=url, api_cors_origins="*")
+    for e in (type_error.value, safety_error.value):
+        assert secret not in str(e)
+        assert "input_value" not in str(e)
+
+
+def test_openapi_file_is_current_and_uses_lf():
+    from pathlib import Path
+
+    from app.main import create_app
+
+    raw = (Path(__file__).resolve().parents[1] / "openapi.json").read_bytes()
+    assert b"\r" not in raw, "openapi.json has CRLF line endings; regenerate with scripts/export_openapi.py"
+    assert json.loads(raw) == json.loads(json.dumps(create_app().openapi())), "openapi.json is out of date"

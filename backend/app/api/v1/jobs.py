@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 import uuid
 from collections.abc import Iterator
@@ -21,7 +22,8 @@ from app.jobs.runner import Enqueuer, rq_enqueue
 from app.schemas.job import JobCreate, JobKindOut, JobOut
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
-Db = Annotated[Session, Depends(get_db)]
+log = logging.getLogger("pyroverse.jobs")
+Db =Annotated[Session, Depends(get_db)]
 
 
 def get_enqueuer() -> Enqueuer:
@@ -72,6 +74,7 @@ def submit_job(body: JobCreate, db: Db, enqueue: Annotated[Enqueuer, Depends(get
     try:
         enqueue(str(job.id))
     except Exception as e:
+        log.error("job queue unavailable; job marked failed", extra={"job_id": str(job.id), "error": type(e).__name__})
         job.status = "failed"
         job.error = {
             "type": "QueueUnavailable",
