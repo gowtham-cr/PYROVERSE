@@ -36,3 +36,6 @@ reports_out/
 Thumbs.db
 .vscode/
 .idea/
+
+# Docker Desktop disk images (storage moved into the project folder; never commit)
+DockerDesktopWSL/

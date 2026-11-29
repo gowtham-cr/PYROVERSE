@@ -2,7 +2,10 @@ import { Link } from "react-router";
 import type { RunSummary } from "../../api/client";
 import { Badge } from "../../components/ui/Badge";
 
-export const KIND_LABEL: Record<string, string> = { biomass_characterization: "Biomass characterization" };
+export const KIND_LABEL: Record<string, string> = {
+  biomass_characterization: "Biomass characterization",
+  pyrolysis: "Pyrolysis",
+};
 
 export function formatTime(iso: string): string {
   const d = new Date(iso);

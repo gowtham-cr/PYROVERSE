@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useSearchParams } from "react-router";
-import { api, type RunOut } from "../../api/client";
+import { api, type PyrolysisOut, type RunOut } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -11,6 +11,7 @@ import { asCharacterization } from "../biomass/model";
 import { HeatingValuePanel } from "../biomass/HeatingValuePanel";
 import { ProximateTable, UltimateTable } from "../biomass/ResultTables";
 import { formatTime, KIND_LABEL, shortId } from "../history/RunTable";
+import { PyrolysisResults } from "../pyrolysis/PyrolysisResults";
 
 const INPUT_LABELS: Record<string, string> = {
   name: "Sample name",
@@ -49,6 +50,79 @@ function Section({ n, title, children }: { n: number; title: string; children: R
       </h3>
       {children}
     </section>
+  );
+}
+
+function RunHeader({ run }: { run: RunOut }) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-4 pb-4">
+      <div>
+        <div className="label text-accent">PYROVERSE · Simulation report</div>
+        <h2 className="mt-1 text-[20px] font-semibold">{run.name}</h2>
+        <p className="text-[12.5px] text-text-secondary">{KIND_LABEL[run.kind] ?? run.kind}</p>
+      </div>
+      <dl className="num grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 text-[11px]">
+        <dt className="text-text-secondary">Run ID</dt>
+        <dd>{run.id}</dd>
+        <dt className="text-text-secondary">Recorded</dt>
+        <dd>{formatTime(run.created_at)}</dd>
+        <dt className="text-text-secondary">Model</dt>
+        <dd>
+          {run.model_id} {run.model_version}
+        </dd>
+        <dt className="text-text-secondary">Code version</dt>
+        <dd>{run.code_version}</dd>
+      </dl>
+    </header>
+  );
+}
+
+function PyrolysisReport({ run }: { run: RunOut }) {
+  const r = run.outputs as unknown as PyrolysisOut;
+  const i = run.inputs as Record<string, unknown>;
+  const prog = i.programme as Record<string, number>;
+  const products = (i.products ?? {}) as Record<string, unknown>;
+  const gas = products.gas_composition_mol_pct as Record<string, number> | null | undefined;
+  const rows: [string, string][] = [
+    ["Feed (biomass run)", `${r.feed_name} · ${shortId(String(i.feed_run_id))}`],
+    ["Feed rate", `${i.feed_rate_kg_h} kg/h (${i.feed_rate_basis === "db" ? "dry" : "as-received"})`],
+    ["Temperature programme", `${prog.t0_c} → ${prog.tf_c} °C at ${prog.heating_rate_k_min} K/min, hold ${prog.hold_min} min`],
+    ["Pressure", `${i.pressure_kpa} kPa`],
+    ["Particle size", i.particle_size_mm == null ? "not reported" : `${i.particle_size_mm} mm`],
+    ["Gas composition (mol%, dry, N₂-free)", gas ? Object.entries(gas).map(([k, v]) => `${k} ${v}`).join(", ") : "not available"],
+    ["Char HHV", products.char_hhv_mj_kg == null ? "not available" : `${products.char_hhv_mj_kg} MJ/kg`],
+    ["Tar HHV", products.tar_hhv_mj_kg == null ? "not available" : `${products.tar_hhv_mj_kg} MJ/kg`],
+    ["Solid residue c_p", products.solid_cp_kj_kg_k == null ? "not available" : `${products.solid_cp_kj_kg_k} kJ/(kg K)`],
+    ["Tar enthalpy rise", products.tar_enthalpy_rise_mj_kg == null ? "not available" : `${products.tar_enthalpy_rise_mj_kg} MJ/kg`],
+  ];
+  return (
+    <article className="panel px-8 py-6">
+      <RunHeader run={run} />
+      <Section n={1} title="Input parameters">
+        <table className="w-full text-[12px]">
+          <tbody>
+            {rows.map(([k, v]) => (
+              <tr key={k} className="border-b border-border last:border-0">
+                <td className="py-1.5 pr-4 text-text-secondary">{k}</td>
+                <td className="num py-1.5 text-right">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Section>
+      <Section n={2} title="Results, balances and validity">
+        <PyrolysisResults r={r} />
+      </Section>
+      <Section n={3} title="Methods and references">
+        <ul className="text-[12px] text-text-secondary">
+          {Object.entries(r.references).map(([k, v]) => (
+            <li key={k} className="py-0.5">
+              <span className="num text-text-primary">[{k}]</span> {v}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </article>
   );
 }
 
@@ -229,6 +303,7 @@ export function ReportsPage() {
           {!runId && <EmptyState title="Select a run">Choose a recorded run to generate its report.</EmptyState>}
           {run.isError && <EmptyState title="Run not found">{run.error.message}</EmptyState>}
           {run.data?.kind === "biomass_characterization" && <BiomassReport run={run.data} />}
+          {run.data?.kind === "pyrolysis" && <PyrolysisReport run={run.data} />}
         </div>
       </div>
     </div>

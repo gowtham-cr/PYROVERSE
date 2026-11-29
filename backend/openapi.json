@@ -454,6 +454,88 @@
         "title": "ComponentStatus",
         "type": "object"
       },
+      "EnergyOut": {
+        "properties": {
+          "drying_kw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gas_hhv_mj_kg": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "reaction_25c_kw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reaction_25c_mj_per_kg_converted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sensible_kw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_kw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "drying_kw",
+          "reaction_25c_kw",
+          "reaction_25c_mj_per_kg_converted",
+          "sensible_kw",
+          "total_kw",
+          "gas_hhv_mj_kg",
+          "missing"
+        ],
+        "title": "EnergyOut",
+        "type": "object"
+      },
       "FeedstockInputs": {
         "additionalProperties": false,
         "description": "Values PYROVERSE loads into the calculator \u2014 a subset of the published values, never adjusted.",
@@ -1032,6 +1114,87 @@
         "title": "JobOut",
         "type": "object"
       },
+      "KineticSetOut": {
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "fitted_range_c": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Fitted Range C",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "investigated_range_c": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Investigated Range C",
+            "type": "array"
+          },
+          "kinetic_control_below_c": {
+            "title": "Kinetic Control Below C",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "reactions": {
+            "items": {
+              "$ref": "#/components/schemas/ReactionOut"
+            },
+            "title": "Reactions",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "label",
+          "citation",
+          "location",
+          "material",
+          "fitted_range_c",
+          "investigated_range_c",
+          "kinetic_control_below_c",
+          "reactions"
+        ],
+        "title": "KineticSetOut",
+        "type": "object"
+      },
       "LibraryCheck": {
         "description": "Result of running the record's inputs through biomass.characterization (default tolerance).",
         "properties": {
@@ -1193,6 +1356,96 @@
         "title": "Problem",
         "type": "object"
       },
+      "ProductDataIn": {
+        "additionalProperties": false,
+        "description": "Measured product properties (optional). Missing values leave parts of the energy balance incomplete.",
+        "properties": {
+          "char_hhv_mj_kg": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 60.0,
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gross HHV of ash-free char, MJ/kg",
+            "title": "Char Hhv Mj Kg"
+          },
+          "gas_composition_mol_pct": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "CO",
+                    "CO2",
+                    "CH4",
+                    "H2",
+                    "C2H4",
+                    "C2H6",
+                    "C3H8"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dry, N2-free non-condensable gas composition, mol%",
+            "title": "Gas Composition Mol Pct"
+          },
+          "solid_cp_kj_kg_k": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 10.0,
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean c_p of the solid residue",
+            "title": "Solid Cp Kj Kg K"
+          },
+          "tar_enthalpy_rise_mj_kg": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": -5.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Condensate: liquid at 25 \u00b0C to vapour at the reactor temperature, MJ/kg",
+            "title": "Tar Enthalpy Rise Mj Kg"
+          },
+          "tar_hhv_mj_kg": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 60.0,
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gross HHV of the condensate, MJ/kg",
+            "title": "Tar Hhv Mj Kg"
+          }
+        },
+        "title": "ProductDataIn",
+        "type": "object"
+      },
       "Provenance": {
         "description": "Origin of a reported value.",
         "enum": [
@@ -1205,6 +1458,173 @@
         ],
         "title": "Provenance",
         "type": "string"
+      },
+      "PyrolysisIn": {
+        "additionalProperties": false,
+        "properties": {
+          "feed_rate_basis": {
+            "default": "ar",
+            "enum": [
+              "ar",
+              "db"
+            ],
+            "title": "Feed Rate Basis",
+            "type": "string"
+          },
+          "feed_rate_kg_h": {
+            "description": "Feed rate, kg/h on feed_rate_basis",
+            "exclusiveMinimum": 0.0,
+            "title": "Feed Rate Kg H",
+            "type": "number"
+          },
+          "feed_run_id": {
+            "description": "Saved biomass characterization run used as the feed",
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "particle_size_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Particle Size Mm"
+          },
+          "pressure_kpa": {
+            "default": 101.325,
+            "exclusiveMinimum": 0.0,
+            "title": "Pressure Kpa",
+            "type": "number"
+          },
+          "products": {
+            "$ref": "#/components/schemas/ProductDataIn"
+          },
+          "programme": {
+            "$ref": "#/components/schemas/TemperatureProgrammeIn"
+          }
+        },
+        "required": [
+          "name",
+          "feed_run_id",
+          "programme",
+          "feed_rate_kg_h"
+        ],
+        "title": "PyrolysisIn",
+        "type": "object"
+      },
+      "PyrolysisOut": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "conversion_outside_fitted": {
+            "title": "Conversion Outside Fitted",
+            "type": "number"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/EnergyOut"
+          },
+          "feed_heating_value_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feed Heating Value Method"
+          },
+          "feed_name": {
+            "title": "Feed Name",
+            "type": "string"
+          },
+          "feed_run_id": {
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "flows_kg_h": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuantityOut"
+            },
+            "title": "Flows Kg H",
+            "type": "object"
+          },
+          "kinetics": {
+            "$ref": "#/components/schemas/KineticSetOut"
+          },
+          "mass_balance_residual_kg_h": {
+            "title": "Mass Balance Residual Kg H",
+            "type": "number"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "references": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "References",
+            "type": "object"
+          },
+          "series": {
+            "$ref": "#/components/schemas/SeriesOut"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "yields_daf": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuantityOut"
+            },
+            "title": "Yields Daf",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_version",
+          "feed_run_id",
+          "feed_name",
+          "series",
+          "yields_daf",
+          "flows_kg_h",
+          "mass_balance_residual_kg_h",
+          "energy",
+          "conversion_outside_fitted",
+          "kinetics",
+          "feed_heating_value_method",
+          "warnings",
+          "assumptions",
+          "references"
+        ],
+        "title": "PyrolysisOut",
+        "type": "object"
       },
       "QuantityOut": {
         "description": "Every number the API returns uses this shape.",
@@ -1263,6 +1683,44 @@
           "provenance"
         ],
         "title": "QuantityOut",
+        "type": "object"
+      },
+      "ReactionOut": {
+        "properties": {
+          "a_per_s": {
+            "title": "A Per S",
+            "type": "number"
+          },
+          "a_printed": {
+            "title": "A Printed",
+            "type": "number"
+          },
+          "a_unit_printed": {
+            "title": "A Unit Printed",
+            "type": "string"
+          },
+          "e_ci90_kj_mol": {
+            "title": "E Ci90 Kj Mol",
+            "type": "number"
+          },
+          "e_kj_mol": {
+            "title": "E Kj Mol",
+            "type": "number"
+          },
+          "product": {
+            "title": "Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "a_printed",
+          "a_unit_printed",
+          "a_per_s",
+          "e_kj_mol",
+          "e_ci90_kj_mol"
+        ],
+        "title": "ReactionOut",
         "type": "object"
       },
       "ReferenceInfo": {
@@ -1503,6 +1961,98 @@
           "reason"
         ],
         "title": "ScreenedOut",
+        "type": "object"
+      },
+      "SeriesOut": {
+        "properties": {
+          "char": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Char",
+            "type": "array"
+          },
+          "gas": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Gas",
+            "type": "array"
+          },
+          "t_min": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T Min",
+            "type": "array"
+          },
+          "tar": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Tar",
+            "type": "array"
+          },
+          "temperature_c": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Temperature C",
+            "type": "array"
+          },
+          "wood": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Wood",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t_min",
+          "temperature_c",
+          "wood",
+          "gas",
+          "tar",
+          "char"
+        ],
+        "title": "SeriesOut",
+        "type": "object"
+      },
+      "TemperatureProgrammeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "heating_rate_k_min": {
+            "description": "Linear heating rate, K/min",
+            "exclusiveMinimum": 0.0,
+            "title": "Heating Rate K Min",
+            "type": "number"
+          },
+          "hold_min": {
+            "description": "Hold time at the final temperature, min",
+            "minimum": 0.0,
+            "title": "Hold Min",
+            "type": "number"
+          },
+          "t0_c": {
+            "default": 25.0,
+            "description": "Initial temperature, \u00b0C",
+            "minimum": 0.0,
+            "title": "T0 C",
+            "type": "number"
+          },
+          "tf_c": {
+            "description": "Final (hold) temperature, \u00b0C",
+            "title": "Tf C",
+            "type": "number"
+          }
+        },
+        "required": [
+          "tf_c",
+          "heating_rate_k_min",
+          "hold_min"
+        ],
+        "title": "TemperatureProgrammeIn",
         "type": "object"
       }
     }
@@ -2062,6 +2612,60 @@
         ]
       }
     },
+    "/api/v1/pyrolysis/simulate": {
+      "post": {
+        "description": "Simulate the pyrolyzer for a saved biomass feed without saving a run.",
+        "operationId": "simulate_pyrolysis_api_v1_pyrolysis_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PyrolysisIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PyrolysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Simulate Pyrolysis",
+        "tags": [
+          "pyrolysis"
+        ]
+      }
+    },
     "/api/v1/references": {
       "get": {
         "operationId": "list_references_api_v1_references_get",
@@ -2369,6 +2973,60 @@
         "summary": "List Runs Full",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/pyrolysis": {
+      "post": {
+        "description": "Simulate the pyrolyzer and store the result as a reproducible run.",
+        "operationId": "create_pyrolysis_run_api_v1_runs_pyrolysis_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PyrolysisIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Create Pyrolysis Run",
+        "tags": [
+          "pyrolysis"
         ]
       }
     },

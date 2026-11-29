@@ -1,124 +1,169 @@
-import { Play } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Play, Save } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Link } from "react-router";
+import { ApiError, api, type FieldErrors } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
-import { UnavailableAction } from "../../components/ui/Button";
-import { NumberField, RangeField, Segmented } from "../../components/ui/Fields";
-import { PageHeader, Panel } from "../../components/ui/Panel";
+import { Badge } from "../../components/ui/Badge";
+import { Button } from "../../components/ui/Button";
+import { NumberField, RangeField, Segmented, TextField } from "../../components/ui/Fields";
+import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
 import { fmt, Readout } from "../../components/ui/Readout";
+import { shortId } from "../history/RunTable";
 import { FeedstockSelect } from "../process/FeedstockSelect";
-import { ModelPlan } from "../process/ModelPlan";
-import { toKelvin, validateAll } from "../process/validate";
+import { toKelvin } from "../process/validate";
+import { buildRequest, EMPTY_FORM, GAS_SPECIES, type GasSpecies, type PyrolysisForm } from "./model";
+import { PyrolysisResults } from "./PyrolysisResults";
 
-type Reactor = "fixed_bed" | "fluidized_bed";
-type Key = "t0" | "tf" | "beta" | "hold" | "tauV" | "p" | "dp";
-
-const RULES = {
-  t0: { label: "Initial temperature", required: true, gt: -273.15, unit: "°C" },
-  tf: { label: "Final temperature", required: true, gt: -273.15, unit: "°C" },
-  beta: { label: "Heating rate", required: true, gt: 0, unit: "K/min" },
-  hold: { label: "Hold time", required: true, ge: 0, unit: "min" },
-  tauV: { label: "Vapour residence time", required: true, gt: 0, unit: "s" },
-  p: { label: "Pressure", required: true, gt: 0, unit: "kPa" },
-  dp: { label: "Particle size", required: true, gt: 0, unit: "mm" },
-};
+type NumKey = Exclude<keyof PyrolysisForm, "name" | "feed_run_id" | "feed_rate_basis" | "gas">;
 
 export function PyrolysisPage() {
-  const [feed, setFeed] = useState("");
-  const [reactor, setReactor] = useState<Reactor>("fixed_bed");
-  const [v, setV] = useState<Record<Key, string>>({ t0: "25", tf: "500", beta: "10", hold: "30", tauV: "2", p: "101.325", dp: "1" });
-  const set = (k: Key) => (x: string) => setV((s) => ({ ...s, [k]: x }));
+  const [form, setForm] = useState<PyrolysisForm>(EMPTY_FORM);
+  const qc = useQueryClient();
+  const set = (k: NumKey | "name") => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const setGas = (s: GasSpecies) => (v: string) => setForm((f) => ({ ...f, gas: { ...f.gas, [s]: v } }));
 
-  const errors = useMemo(() => {
-    const e = validateAll(v, RULES);
-    if (!e.tf && !e.t0 && Number(v.tf) <= Number(v.t0)) e.tf = "Must exceed the initial temperature";
-    return e;
-  }, [v]);
-  const valid = Object.keys(errors).length === 0;
+  const built = useMemo(() => buildRequest(form), [form]);
+  const sim = useMutation({ mutationFn: api.simulatePyrolysis });
+  const save = useMutation({
+    mutationFn: api.savePyrolysisRun,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["runs"] });
+      qc.invalidateQueries({ queryKey: ["overview"] });
+    },
+  });
 
-  // Pure arithmetic from the inputs (no model): duration of a linear heating ramp.
-  const ramp = valid ? (Number(v.tf) - Number(v.t0)) / Number(v.beta) : null;
-  const total = ramp !== null ? ramp + Number(v.hold) : null;
+  const serverErrors: FieldErrors = sim.error instanceof ApiError ? sim.error.fieldErrors : {};
+  const errors: FieldErrors = { ...serverErrors, ...(built.ok ? {} : built.errors) };
+  const e = (k: string) => errors[k] ?? null;
+  const result = sim.data;
+  const stale = !!result && (!built.ok || JSON.stringify(built.request) !== JSON.stringify(sim.variables));
+
+  const tf = Number(form.tf_c);
+  const ramp = built.ok ? (tf - Number(form.t0_c)) / Number(form.heating_rate_k_min) : null;
+  const total = ramp !== null ? ramp + Number(form.hold_min) : null;
 
   return (
     <div>
       <PageHeader
         code="PYR-03 · M2"
         title="Pyrolysis simulation"
-        description="Configure the pyrolysis operating conditions. The kinetic model is not implemented yet: it starts once its Model Specification (scheme, Arrhenius parameter sets, product-distribution model) is approved."
-        status={<ModuleStatusBadge status="partial" milestone="M2" />}
+        description="Primary wood pyrolysis kinetics (Thurner, Mann & Beck 1980: three parallel first-order reactions to gas, tar and char) along a heating ramp and hold, with mass balance and an energy balance from measured product data. Valid for final temperatures 300–450 °C; fitted 325–385 °C."
+        status={<ModuleStatusBadge status="live" milestone="M2" />}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-5">
-          <Panel code="PYR-IN" title="Feed and reactor">
+          <Panel code="PYR-IN" title="Feed and operation">
             <div className="grid gap-4 md:grid-cols-2">
-              <FeedstockSelect value={feed} onChange={setFeed} />
+              <div className="flex flex-col gap-1">
+                <FeedstockSelect value={form.feed_run_id} onChange={(v) => setForm((f) => ({ ...f, feed_run_id: v }))} />
+                {e("feed_run_id") && <span className="text-[11.5px] text-error">{e("feed_run_id")}</span>}
+              </div>
+              <TextField label="Run name" value={form.name} onChange={set("name")} placeholder="Pyrolysis run" />
+              <NumberField label="Feed rate" unit={`kg/h ${form.feed_rate_basis}`} value={form.feed_rate_kg_h} onChange={set("feed_rate_kg_h")} error={e("feed_rate_kg_h")} />
               <Segmented
-                label="Reactor type"
-                value={reactor}
-                onChange={setReactor}
+                label="Feed rate basis"
+                value={form.feed_rate_basis}
+                onChange={(v) => setForm((f) => ({ ...f, feed_rate_basis: v }))}
                 options={[
-                  { value: "fixed_bed", label: "Fixed bed" },
-                  { value: "fluidized_bed", label: "Fluidized bed" },
+                  { value: "ar", label: "As-received" },
+                  { value: "db", label: "Dry" },
                 ]}
               />
-              <NumberField label="Particle size" unit="mm" value={v.dp} onChange={set("dp")} error={errors.dp} hint="Used for the thermally-thin check once the model exists" />
-              <NumberField label="Pressure (absolute)" unit="kPa" value={v.p} onChange={set("p")} error={errors.p} />
+              <NumberField label="Particle size" unit="mm" value={form.particle_size_mm} onChange={set("particle_size_mm")} error={e("particle_size_mm")} hint="Kinetic control established below 2 mm" />
+              <NumberField label="Pressure (absolute)" unit="kPa" value={form.pressure_kpa} onChange={set("pressure_kpa")} error={e("pressure_kpa")} hint="Kinetics measured at atmospheric pressure" />
             </div>
+            {e("feed_rate_basis") && <p className="mt-3 text-[11.5px] text-error">{e("feed_rate_basis")}</p>}
           </Panel>
           <Panel code="PYR-OP" title="Temperature programme">
             <div className="grid gap-x-6 gap-y-4 md:grid-cols-2">
-              <RangeField label="Initial temperature" unit="°C" value={v.t0} onChange={set("t0")} min={0} max={200} step={1} error={errors.t0} />
-              <RangeField label="Final temperature" unit="°C" value={v.tf} onChange={set("tf")} min={200} max={1000} step={5} error={errors.tf} />
-              <RangeField label="Heating rate" unit="K/min" value={v.beta} onChange={set("beta")} min={1} max={1000} step={1} error={errors.beta} />
-              <RangeField label="Hold time at final T" unit="min" value={v.hold} onChange={set("hold")} min={0} max={240} step={1} error={errors.hold} />
-              <RangeField label="Vapour residence time" unit="s" value={v.tauV} onChange={set("tauV")} min={0.1} max={30} step={0.1} error={errors.tauV} />
+              <RangeField label="Initial temperature" unit="°C" value={form.t0_c} onChange={set("t0_c")} min={0} max={200} step={1} error={e("t0_c")} />
+              <RangeField label="Final temperature" unit="°C" value={form.tf_c} onChange={set("tf_c")} min={300} max={450} step={5} error={e("tf_c")} />
+              <RangeField label="Heating rate" unit="K/min" value={form.heating_rate_k_min} onChange={set("heating_rate_k_min")} min={1} max={100} step={1} error={e("heating_rate_k_min")} />
+              <RangeField label="Hold time at final T" unit="min" value={form.hold_min} onChange={set("hold_min")} min={0} max={240} step={1} error={e("hold_min")} />
             </div>
-            <p className="mt-4 text-[11px] text-text-secondary">
-              Slider limits are interface ranges only, not model validity limits; any physically admissible value can be typed.
-            </p>
-          </Panel>
-          <Panel code="PYR-D" title="Derived from inputs">
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-              <Readout label="Final temperature" value={valid ? fmt(toKelvin(Number(v.tf)), 2) : "—"} unit="K" />
+            <div className="mt-4 grid grid-cols-2 gap-5 md:grid-cols-4">
+              <Readout label="Final temperature" value={Number.isFinite(tf) && !e("tf_c") ? fmt(toKelvin(tf), 2) : "—"} unit="K" />
               <Readout label="Ramp duration" value={fmt(ramp, 1)} unit="min" sub="(T_f − T_0) / β" />
               <Readout label="Solid residence" value={fmt(total, 1)} unit="min" sub="ramp + hold" />
-              <Readout label="Heating rate" value={valid ? fmt(Number(v.beta) / 60, 3) : "—"} unit="K/s" />
+              <Readout label="Heating rate" value={built.ok ? fmt(Number(form.heating_rate_k_min) / 60, 3) : "—"} unit="K/s" />
             </div>
-            <p className="mt-3 text-[11px] text-text-secondary">Unit conversions and ramp arithmetic only. No yields are shown until the model is implemented.</p>
+          </Panel>
+          <Panel code="PYR-P" title="Measured product data (optional, for the energy balance)">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {GAS_SPECIES.map((s) => (
+                <NumberField key={s} label={`Gas ${s}`} unit="mol%" value={form.gas[s]} onChange={setGas(s)} placeholder="—" />
+              ))}
+            </div>
+            {e("gas_composition_mol_pct") && <p className="mt-2 text-[11.5px] text-error">{e("gas_composition_mol_pct")}</p>}
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <NumberField label="Char HHV" unit="MJ/kg daf char" value={form.char_hhv_mj_kg} onChange={set("char_hhv_mj_kg")} error={e("char_hhv_mj_kg")} />
+              <NumberField label="Tar HHV" unit="MJ/kg condensate" value={form.tar_hhv_mj_kg} onChange={set("tar_hhv_mj_kg")} error={e("tar_hhv_mj_kg")} />
+              <NumberField label="Solid residue c_p" unit="kJ/(kg K)" value={form.solid_cp_kj_kg_k} onChange={set("solid_cp_kj_kg_k")} error={e("solid_cp_kj_kg_k")} hint="Mean, 25 °C to final T" />
+              <NumberField label="Tar enthalpy rise" unit="MJ/kg" value={form.tar_enthalpy_rise_mj_kg} onChange={set("tar_enthalpy_rise_mj_kg")} error={e("tar_enthalpy_rise_mj_kg")} hint="Liquid at 25 °C to vapour at T" />
+            </div>
+            <p className="mt-3 text-[11px] leading-snug text-text-secondary">
+              Gas: dry, N₂-free mol%, summing to 100. These are measured properties of your products; PYROVERSE does not
+              estimate them. Without them the energy balance shows what is missing.
+            </p>
           </Panel>
         </div>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 xl:sticky xl:top-0">
           <Panel code="PYR-RUN" title="Simulation">
-            <UnavailableAction
-              label="Run pyrolysis"
-              icon={<Play className="size-3.5" />}
-              reason={
-                !feed
-                  ? "Select a feedstock. The pyrolysis model is also not implemented yet (M2), pending approval of decision D-4."
-                  : "The pyrolysis model is not implemented yet (M2). It is built after its Model Specification is approved (decision D-4)."
-              }
-            />
+            <div className="flex flex-col gap-3">
+              <Button
+                variant="primary"
+                icon={<Play className="size-3.5" />}
+                loading={sim.isPending}
+                disabled={!built.ok}
+                onClick={() => built.ok && sim.mutate(built.request)}
+              >
+                {sim.isPending ? "Simulating…" : "Run simulation"}
+              </Button>
+              <Button
+                variant="ghost"
+                icon={<Save className="size-3.5" />}
+                loading={save.isPending}
+                disabled={!result || stale || !built.ok}
+                onClick={() => built.ok && save.mutate(built.request)}
+              >
+                Save run
+              </Button>
+              <p aria-live="polite" className="text-[12px]">
+                {!built.ok ? (
+                  <span className="text-text-secondary">Complete the highlighted inputs.</span>
+                ) : sim.isError ? (
+                  <span className="text-error">{sim.error.message}</span>
+                ) : stale ? (
+                  <span className="text-text-secondary">Inputs changed: run the simulation again.</span>
+                ) : result ? (
+                  <span className="text-accent">Calculated by backend</span>
+                ) : (
+                  <span className="text-text-secondary">Ready to run.</span>
+                )}
+              </p>
+              {save.isSuccess && (
+                <div role="status" className="flex flex-wrap items-center gap-2 border border-accent/40 bg-accent/10 px-3 py-2 text-[12px]">
+                  <Badge tone="accent">Saved</Badge>
+                  Run <span className="num text-accent-2">{shortId(save.data.id)}</span>, code {save.data.code_version}.
+                  <Link to={`/reports?run=${save.data.id}`} className="label ml-auto hover:!text-accent-2">
+                    Open report →
+                  </Link>
+                </div>
+              )}
+              {save.isError && <p className="text-[12px] text-error">Save failed: {save.error.message}</p>}
+            </div>
           </Panel>
-          <ModelPlan
-            code="PYR-M"
-            items={[
-              { label: "Feedstock characterization", detail: "Bases, closure, elemental composition (live).", state: "done" },
-              {
-                label: "Kinetic scheme",
-                detail: "Competitive Shafizadeh–Chin-type scheme with secondary tar cracking; published Arrhenius parameter sets.",
-                state: "pending",
-              },
-              {
-                label: "Product distribution",
-                detail: "Char, oil and gas composition for elemental and energy closure (candidate: Neves et al. 2011).",
-                state: "pending",
-              },
-              { label: "Mass and energy balances", detail: "Closure checks on every run; heat of pyrolysis from enthalpy balance.", state: "planned" },
-              { label: "Literature reproduction and validation", detail: "Against published kinetic curves and independent yield data.", state: "planned" },
-            ]}
-            footer="Outputs planned: conversion, char / bio-oil / gas yields, vapour production, product composition where supported, energy requirement, mass and energy balance."
-          />
         </div>
+      </div>
+      <div className={`mt-5 transition-opacity ${stale ? "opacity-45" : ""}`}>
+        {result ? (
+          <PyrolysisResults r={result} />
+        ) : (
+          <Panel code="PYR-R" title="Results">
+            <EmptyState title="No results yet">Select a characterized feedstock and run the simulation.</EmptyState>
+          </Panel>
+        )}
       </div>
     </div>
   );

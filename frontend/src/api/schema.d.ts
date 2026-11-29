@@ -167,6 +167,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pyrolysis/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simulate Pyrolysis
+         * @description Simulate the pyrolyzer for a saved biomass feed without saving a run.
+         */
+        post: operations["simulate_pyrolysis_api_v1_pyrolysis_simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/references": {
         parameters: {
             query?: never;
@@ -252,6 +272,26 @@ export interface paths {
         get: operations["list_runs_full_api_v1_runs_full_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/pyrolysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Pyrolysis Run
+         * @description Simulate the pyrolyzer and store the result as a reproducible run.
+         */
+        post: operations["create_pyrolysis_run_api_v1_runs_pyrolysis_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -451,6 +491,17 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /** EnergyOut */
+        EnergyOut: {
+            drying_kw: components["schemas"]["QuantityOut"] | null;
+            gas_hhv_mj_kg: components["schemas"]["QuantityOut"] | null;
+            /** Missing */
+            missing: string[];
+            reaction_25c_kw: components["schemas"]["QuantityOut"] | null;
+            reaction_25c_mj_per_kg_converted: components["schemas"]["QuantityOut"] | null;
+            sensible_kw: components["schemas"]["QuantityOut"] | null;
+            total_kw: components["schemas"]["QuantityOut"] | null;
+        };
         /**
          * FeedstockInputs
          * @description Values PYROVERSE loads into the calculator — a subset of the published values, never adjusted.
@@ -643,6 +694,35 @@ export interface components {
              */
             status: "queued" | "running" | "succeeded" | "failed";
         };
+        /** KineticSetOut */
+        KineticSetOut: {
+            /** Citation */
+            citation: string;
+            /** Fitted Range C */
+            fitted_range_c: [
+                number,
+                number
+            ];
+            /** Id */
+            id: string;
+            /** Investigated Range C */
+            investigated_range_c: [
+                number,
+                number
+            ];
+            /** Kinetic Control Below C */
+            kinetic_control_below_c: number;
+            /** Label */
+            label: string;
+            /** Location */
+            location: string;
+            /** Material */
+            material: string;
+            /** Reactions */
+            reactions: components["schemas"]["ReactionOut"][];
+            /** Version */
+            version: string;
+        };
         /**
          * LibraryCheck
          * @description Result of running the record's inputs through biomass.characterization (default tolerance).
@@ -701,11 +781,114 @@ export interface components {
             type: string;
         };
         /**
+         * ProductDataIn
+         * @description Measured product properties (optional). Missing values leave parts of the energy balance incomplete.
+         */
+        ProductDataIn: {
+            /**
+             * Char Hhv Mj Kg
+             * @description Gross HHV of ash-free char, MJ/kg
+             */
+            char_hhv_mj_kg?: number | null;
+            /**
+             * Gas Composition Mol Pct
+             * @description Dry, N2-free non-condensable gas composition, mol%
+             */
+            gas_composition_mol_pct?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Solid Cp Kj Kg K
+             * @description Mean c_p of the solid residue
+             */
+            solid_cp_kj_kg_k?: number | null;
+            /**
+             * Tar Enthalpy Rise Mj Kg
+             * @description Condensate: liquid at 25 °C to vapour at the reactor temperature, MJ/kg
+             */
+            tar_enthalpy_rise_mj_kg?: number | null;
+            /**
+             * Tar Hhv Mj Kg
+             * @description Gross HHV of the condensate, MJ/kg
+             */
+            tar_hhv_mj_kg?: number | null;
+        };
+        /**
          * Provenance
          * @description Origin of a reported value.
          * @enum {string}
          */
         Provenance: "engineering_calculation" | "ml_prediction" | "hybrid" | "experimental" | "user_input" | "estimated_correlation";
+        /** PyrolysisIn */
+        PyrolysisIn: {
+            /**
+             * Feed Rate Basis
+             * @default ar
+             * @enum {string}
+             */
+            feed_rate_basis: "ar" | "db";
+            /**
+             * Feed Rate Kg H
+             * @description Feed rate, kg/h on feed_rate_basis
+             */
+            feed_rate_kg_h: number;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             * @description Saved biomass characterization run used as the feed
+             */
+            feed_run_id: string;
+            /** Name */
+            name: string;
+            /** Particle Size Mm */
+            particle_size_mm?: number | null;
+            /**
+             * Pressure Kpa
+             * @default 101.325
+             */
+            pressure_kpa: number;
+            products?: components["schemas"]["ProductDataIn"];
+            programme: components["schemas"]["TemperatureProgrammeIn"];
+        };
+        /** PyrolysisOut */
+        PyrolysisOut: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Conversion Outside Fitted */
+            conversion_outside_fitted: number;
+            energy: components["schemas"]["EnergyOut"];
+            /** Feed Heating Value Method */
+            feed_heating_value_method: string | null;
+            /** Feed Name */
+            feed_name: string;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             */
+            feed_run_id: string;
+            /** Flows Kg H */
+            flows_kg_h: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            kinetics: components["schemas"]["KineticSetOut"];
+            /** Mass Balance Residual Kg H */
+            mass_balance_residual_kg_h: number;
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** References */
+            references: {
+                [key: string]: string;
+            };
+            series: components["schemas"]["SeriesOut"];
+            /** Warnings */
+            warnings: string[];
+            /** Yields Daf */
+            yields_daf: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+        };
         /**
          * QuantityOut
          * @description Every number the API returns uses this shape.
@@ -724,6 +907,21 @@ export interface components {
             value: number;
             /** Warnings */
             warnings?: string[];
+        };
+        /** ReactionOut */
+        ReactionOut: {
+            /** A Per S */
+            a_per_s: number;
+            /** A Printed */
+            a_printed: number;
+            /** A Unit Printed */
+            a_unit_printed: string;
+            /** E Ci90 Kj Mol */
+            e_ci90_kj_mol: number;
+            /** E Kj Mol */
+            e_kj_mol: number;
+            /** Product */
+            product: string;
         };
         /** ReferenceInfo */
         ReferenceInfo: {
@@ -823,6 +1021,45 @@ export interface components {
             reported: {
                 [key: string]: unknown;
             };
+        };
+        /** SeriesOut */
+        SeriesOut: {
+            /** Char */
+            char: number[];
+            /** Gas */
+            gas: number[];
+            /** T Min */
+            t_min: number[];
+            /** Tar */
+            tar: number[];
+            /** Temperature C */
+            temperature_c: number[];
+            /** Wood */
+            wood: number[];
+        };
+        /** TemperatureProgrammeIn */
+        TemperatureProgrammeIn: {
+            /**
+             * Heating Rate K Min
+             * @description Linear heating rate, K/min
+             */
+            heating_rate_k_min: number;
+            /**
+             * Hold Min
+             * @description Hold time at the final temperature, min
+             */
+            hold_min: number;
+            /**
+             * T0 C
+             * @description Initial temperature, °C
+             * @default 25
+             */
+            t0_c: number;
+            /**
+             * Tf C
+             * @description Final (hold) temperature, °C
+             */
+            tf_c: number;
         };
     };
     responses: never;
@@ -1251,6 +1488,50 @@ export interface operations {
             };
         };
     };
+    simulate_pyrolysis_api_v1_pyrolysis_simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PyrolysisIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PyrolysisOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     list_references_api_v1_references_get: {
         parameters: {
             query?: never;
@@ -1439,6 +1720,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunOut"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    create_pyrolysis_run_api_v1_runs_pyrolysis_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PyrolysisIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
                 };
             };
             /** @description Validation failed */

@@ -73,9 +73,9 @@ export const MODULES: ModuleDef[] = [
     group: "Process",
     icon: Flame,
     milestone: "M2",
-    status: "partial",
+    status: "live",
     summary: "Kinetic pyrolysis with mass and energy closure.",
-    available: "Operating-condition inputs with validation. Model awaits specification approval (D-4).",
+    available: "Primary kinetics (Thurner, Mann & Beck 1980) along a temperature programme, mass balance and energy balance from measured product data.",
   },
   {
     path: "/gasification",

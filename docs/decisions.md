@@ -30,6 +30,7 @@
 | D-9 | PDF reports: dark only, or dark + print-friendly | — |
 | D-10 | Deadline and team size | — |
 | D-11 | Heating-value MSD (HHV/LHV): decisions D-HV-1 … D-HV-14 in [methodology/biomass-heating-value.md](methodology/biomass-heating-value.md) §16 | Implemented 2026-11-29. D-HV-1 and D-HV-7 resolved (open-access sources; IPCC cross-check). D-HV-2 and D-HV-5 confirmed by the team's instruction. Recommended options applied as defaults for D-HV-3, -4, -6 and -8 … -13, awaiting confirmation (MSD §16.1) |
+| D-12 | M2 pyrolyzer: decisions D-PY-1 … D-PY-6 in [methodology/pyrolysis-unit.md](methodology/pyrolysis-unit.md) §9 (product composition model, temperature range of the kinetics, secondary tar cracking, heat capacities, validation data, reactor types; supersedes the open parts of D-4 and D-5) | Approved 2026-11-29 (recommended options); implemented as M2 v1.0.0. Primary kinetics verified against the original DOE report (OSTI 6809951). Open: validation dataset (D-PY-5) |
 
 ## M0 implementation notes (2026-11-28)
 

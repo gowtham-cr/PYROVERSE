@@ -8,7 +8,9 @@ from app.services.feedstocks import differing_fields, get_record
 from pyroverse_sim.biomass import (
     BiomassSample,
     CharacterizationError,
+    CharacterizationResult,
     HeatingValueInput,
+    HeatingValueResult,
     characterize,
     heating_value,
 )
@@ -30,6 +32,21 @@ PHYSICS_FIELDS = {
 }
 
 
+def physics_results(sample: BiomassSampleIn) -> tuple[CharacterizationResult, HeatingValueResult]:
+    """Characterization and heating value of a sample (physics objects, for downstream units)."""
+    r = characterize(BiomassSample(**sample.model_dump(include=PHYSICS_FIELDS)))
+    hv = heating_value(
+        HeatingValueInput(
+            hhv_measured=sample.hhv_measured_mj_kg,
+            hhv_basis=sample.hhv_basis,
+            hhv_condition=sample.hhv_condition,
+            estimate_method=sample.hhv_estimate_method,
+        ),
+        r,
+    )
+    return r, hv
+
+
 def run_characterization(sample: BiomassSampleIn) -> CharacterizationOut:
     """Raises pyroverse_sim.biomass.CharacterizationError on invalid input."""
     library_notes: list[str] = []
@@ -48,16 +65,7 @@ def run_characterization(sample: BiomassSampleIn) -> CharacterizationOut:
                 "This result is not the published composition."
             )
 
-    r = characterize(BiomassSample(**sample.model_dump(include=PHYSICS_FIELDS)))
-    hv = heating_value(
-        HeatingValueInput(
-            hhv_measured=sample.hhv_measured_mj_kg,
-            hhv_basis=sample.hhv_basis,
-            hhv_condition=sample.hhv_condition,
-            estimate_method=sample.hhv_estimate_method,
-        ),
-        r,
-    )
+    r, hv = physics_results(sample)
 
     def section(d):
         return {b: {k: QuantityOut.from_quantity(q) for k, q in vals.items()} for b, vals in d.items()}

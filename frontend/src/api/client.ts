@@ -5,6 +5,8 @@ export type HealthOut = S["HealthOut"];
 export type BiomassSampleIn = S["BiomassSampleIn"];
 export type CharacterizationOut = S["CharacterizationOut"];
 export type HeatingValueOut = S["HeatingValueOut"];
+export type PyrolysisIn = S["PyrolysisIn"];
+export type PyrolysisOut = S["PyrolysisOut"];
 export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];
@@ -74,6 +76,10 @@ export const api = {
     request<CharacterizationOut>("/api/v1/biomass/characterize", { method: "POST", body: JSON.stringify(s) }),
   saveBiomassRun: (s: BiomassSampleIn) =>
     request<RunOut>("/api/v1/runs/biomass", { method: "POST", body: JSON.stringify(s) }),
+  simulatePyrolysis: (b: PyrolysisIn) =>
+    request<PyrolysisOut>("/api/v1/pyrolysis/simulate", { method: "POST", body: JSON.stringify(b) }),
+  savePyrolysisRun: (b: PyrolysisIn) =>
+    request<RunOut>("/api/v1/runs/pyrolysis", { method: "POST", body: JSON.stringify(b) }),
   runs: (kind?: string) => request<RunSummary[]>(`/api/v1/runs${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
