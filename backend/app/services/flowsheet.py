@@ -16,8 +16,8 @@ from pyroverse_sim.gasification import GasifierInput
 from pyroverse_sim.pyrolysis import ProductData, TemperatureProgramme
 
 
-def run_flowsheet(db: Session, body: FlowsheetIn) -> FlowsheetOut:
-    """Raises CharacterizationError (field may be dotted, e.g. 'gasifier.temperature_c') on invalid input."""
+def flowsheet_input(db: Session, body: FlowsheetIn):
+    """The feed run, its M1 results and the physics input of a flowsheet request (shared with the M5 audit)."""
     feed = db.get(SimulationRun, body.feed_run_id)
     if feed is None or feed.kind != "biomass_characterization":
         raise CharacterizationError("feed_run_id", "no saved biomass characterization run with this id")
@@ -35,6 +35,12 @@ def run_flowsheet(db: Session, body: FlowsheetIn) -> FlowsheetOut:
         gasifier=GasifierInput(**body.gasifier.model_dump()) if body.gasifier else None,
         char=CharProperties(**body.char.model_dump()) if body.char else None,
     )
+    return feed, char, hv, inp
+
+
+def run_flowsheet(db: Session, body: FlowsheetIn) -> FlowsheetOut:
+    """Raises CharacterizationError (field may be dotted, e.g. 'gasifier.temperature_c') on invalid input."""
+    feed, char, hv, inp = flowsheet_input(db, body)
     r = run(char, hv, inp)
     return FlowsheetOut(
         model_id=r.model_id,

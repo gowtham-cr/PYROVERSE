@@ -24,6 +24,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calc/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Audit
+         * @description Mass, element and energy balances of a saved pyrolysis, gasification or flowsheet run (M5).
+         */
+        post: operations["audit_api_v1_calc_audit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calc/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Operation
+         * @description Mix gas streams of saved runs (adiabatic or to a set temperature), or heat or cool one stream (M5).
+         */
+        post: operations["operation_api_v1_calc_operations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/feedstocks": {
         parameters: {
             query?: never;
@@ -399,6 +439,75 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdjustmentOut */
+        AdjustmentOut: {
+            /** Kw */
+            kw: number;
+            /** Label */
+            label: string;
+        };
+        /** AuditIn */
+        AuditIn: {
+            /**
+             * Run Id
+             * Format: uuid
+             * @description Saved pyrolysis, gasification or flowsheet run to audit
+             */
+            run_id: string;
+        };
+        /** AuditOut */
+        AuditOut: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Basis Note */
+            basis_note: string | null;
+            /** Checks Passed */
+            checks_passed: boolean;
+            /** Code Version */
+            code_version: string;
+            /** Consistent */
+            consistent: boolean;
+            /** Feed Name */
+            feed_name: string;
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Model Warnings */
+            model_warnings: string[];
+            /** Notes */
+            notes: {
+                [key: string]: string[];
+            };
+            overall: components["schemas"]["UnitBalanceOut"];
+            /** Reference Energy Kw */
+            reference_energy_kw: number | null;
+            /** Reproduced */
+            reproduced: boolean;
+            /** Reproduction */
+            reproduction: components["schemas"]["ReproductionOut"][];
+            /** Route */
+            route: string;
+            /** Run Code Version */
+            run_code_version: string | null;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Run Kind */
+            run_kind: string;
+            /** Run Name */
+            run_name: string;
+            /** Streams */
+            streams: components["schemas"]["EngineStreamOut"][];
+            /** Tolerances */
+            tolerances: {
+                [key: string]: number;
+            };
+            /** Units */
+            units: components["schemas"]["UnitBalanceOut"][];
+        };
         /** BalanceOut */
         BalanceOut: {
             /** Element Residual */
@@ -612,6 +721,23 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ComponentOut */
+        ComponentOut: {
+            /** Composition Known */
+            composition_known: boolean;
+            /** Kind */
+            kind: string;
+            /** Mass Kg H */
+            mass_kg_h: number;
+            /** Method */
+            method: string | null;
+            /** Name */
+            name: string;
+            /** Provenance */
+            provenance: {
+                [key: string]: string;
+            };
+        };
         /** ComponentStatus */
         ComponentStatus: {
             /** Detail */
@@ -621,6 +747,17 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "unavailable";
+        };
+        /** ElementRowOut */
+        ElementRowOut: {
+            /** Element */
+            element: string;
+            /** In Kg H */
+            in_kg_h: number;
+            /** Out Kg H */
+            out_kg_h: number;
+            /** Residual */
+            residual: number;
         };
         /** EnergyOut */
         EnergyOut: {
@@ -632,6 +769,61 @@ export interface components {
             reaction_25c_mj_per_kg_converted: components["schemas"]["QuantityOut"] | null;
             sensible_kw: components["schemas"]["QuantityOut"] | null;
             total_kw: components["schemas"]["QuantityOut"] | null;
+        };
+        /** EngineStreamOut */
+        EngineStreamOut: {
+            /** Chemical Kw */
+            chemical_kw: number | null;
+            /** Closure Kg H */
+            closure_kg_h: number;
+            /** Components */
+            components: components["schemas"]["ComponentOut"][];
+            /**
+             * Cross Check
+             * @description |engine − reported| / E_ref
+             */
+            cross_check: number | null;
+            /** Cross Check Agrees */
+            cross_check_agrees: boolean;
+            /** Elements Kg H */
+            elements_kg_h: {
+                [key: string]: number;
+            };
+            /** Energy Kw */
+            energy_kw: number | null;
+            /** Energy Missing */
+            energy_missing: string[];
+            /** Excluded */
+            excluded: string[];
+            gas: components["schemas"]["GasPropertiesOut"] | null;
+            /** Id */
+            id: string;
+            /** Mass Kg H */
+            mass_kg_h: number;
+            /** Name */
+            name: string;
+            /** Operable */
+            operable: boolean;
+            /** Operable Note */
+            operable_note: string | null;
+            /** Phase */
+            phase: string;
+            /** Pressure Kpa */
+            pressure_kpa: number | null;
+            /** Reported Energy Kw */
+            reported_energy_kw: number | null;
+            /** Sensible Kw */
+            sensible_kw: number | null;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Temperature C */
+            temperature_c: number;
+            /** Unresolved Kg H */
+            unresolved_kg_h: {
+                [key: string]: number;
+            };
         };
         /**
          * FeedstockInputs
@@ -797,6 +989,31 @@ export interface components {
             units: components["schemas"]["UnitOut"][];
             /** Warnings */
             warnings: string[];
+        };
+        /** GasPropertiesOut */
+        GasPropertiesOut: {
+            /** Dew Point C */
+            dew_point_c: number | null;
+            /** Dew Point Note */
+            dew_point_note: string | null;
+            /** Hhv Mj Nm3 Dry */
+            hhv_mj_nm3_dry: number | null;
+            /** Lhv Mj Nm3 Dry */
+            lhv_mj_nm3_dry: number | null;
+            /** Molar Mass G Mol */
+            molar_mass_g_mol: number;
+            /** Nm3 H Dry */
+            nm3_h_dry: number;
+            /** Nm3 H Wet */
+            nm3_h_wet: number;
+            /** Y Dry */
+            y_dry: {
+                [key: string]: number;
+            };
+            /** Y Wet */
+            y_wet: {
+                [key: string]: number;
+            };
         };
         /** GasificationIn */
         GasificationIn: {
@@ -1023,6 +1240,24 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** ImpliedOut */
+        ImpliedOut: {
+            /** Components */
+            components: {
+                [key: string]: number;
+            };
+            /** Flows Kg H */
+            flows_kg_h: {
+                [key: string]: number;
+            };
+            /** Negative */
+            negative: string[];
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "outlet" | "inlet";
+        };
         /** JobCreate */
         JobCreate: {
             /** Kind */
@@ -1132,12 +1367,77 @@ export interface components {
              */
             ultimate_total: number | null;
         };
+        /** MethodDifferenceOut */
+        MethodDifferenceOut: {
+            /** Difference Kw */
+            difference_kw: number;
+            /** Method */
+            method: string;
+            /** Nasa Kw */
+            nasa_kw: number;
+            /** Reported Kw */
+            reported_kw: number;
+            /** Stream */
+            stream: string;
+        };
         /** NoVerifiedRecord */
         NoVerifiedRecord: {
             /** Feedstock Type */
             feedstock_type: string;
             /** Reason */
             reason: string;
+        };
+        /** OperationIn */
+        OperationIn: {
+            /**
+             * Operation
+             * @description mix: 2-6 gas streams; heat: heat or cool one gas stream
+             * @enum {string}
+             */
+            operation: "mix" | "heat";
+            /**
+             * Outlet Pressure Kpa
+             * @description Default: the lowest inlet pressure
+             */
+            outlet_pressure_kpa?: number | null;
+            /**
+             * Outlet Temperature C
+             * @description Outlet temperature, °C; required for heat; for mix, empty means adiabatic
+             */
+            outlet_temperature_c?: number | null;
+            /** Sources */
+            sources: components["schemas"]["StreamRef"][];
+        };
+        /** OperationOut */
+        OperationOut: {
+            /** Assumptions */
+            assumptions: string[];
+            balance: components["schemas"]["UnitBalanceOut"];
+            /** Checks Passed */
+            checks_passed: boolean;
+            /** Heat Kw */
+            heat_kw: number;
+            /** Inlets */
+            inlets: components["schemas"]["EngineStreamOut"][];
+            /** Label */
+            label: string;
+            /** Method Differences */
+            method_differences: components["schemas"]["MethodDifferenceOut"][];
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Operation */
+            operation: string;
+            outlet: components["schemas"]["EngineStreamOut"];
+            /** Reference Energy Kw */
+            reference_energy_kw: number;
+            /** Tolerances */
+            tolerances: {
+                [key: string]: number;
+            };
+            /** Warnings */
+            warnings: string[];
         };
         /** OverviewOut */
         OverviewOut: {
@@ -1341,6 +1641,19 @@ export interface components {
             /** Url */
             url: string | null;
         };
+        /** ReproductionOut */
+        ReproductionOut: {
+            /** Difference */
+            difference: number | null;
+            /** Passed */
+            passed: boolean;
+            /** Quantity */
+            quantity: string;
+            /** Recomputed */
+            recomputed: number | null;
+            /** Stored */
+            stored: number | null;
+        };
         /** RunOut */
         RunOut: {
             /** Code Version */
@@ -1475,6 +1788,16 @@ export interface components {
             /** Temperature C */
             temperature_c: number;
         };
+        /** StreamRef */
+        StreamRef: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Stream Id */
+            stream_id: string;
+        };
         /** TemperatureProgrammeIn */
         TemperatureProgrammeIn: {
             /**
@@ -1498,6 +1821,48 @@ export interface components {
              * @description Final (hold) temperature, °C
              */
             tf_c: number;
+        };
+        /** UnitBalanceOut */
+        UnitBalanceOut: {
+            /** Adjustments */
+            adjustments: components["schemas"]["AdjustmentOut"][];
+            /** Closure Kg H */
+            closure_kg_h: number | null;
+            /** Element Note */
+            element_note: string | null;
+            /** Element Residual */
+            element_residual: number | null;
+            /** Elements */
+            elements: components["schemas"]["ElementRowOut"][] | null;
+            /** Energy In Kw */
+            energy_in_kw: number | null;
+            /** Energy Note */
+            energy_note: string | null;
+            /** Energy Out Kw */
+            energy_out_kw: number | null;
+            /** Energy Residual */
+            energy_residual: number | null;
+            /** Heat Kw */
+            heat_kw: number | null;
+            /** Heat Note */
+            heat_note: string | null;
+            /** Id */
+            id: string;
+            implied: components["schemas"]["ImpliedOut"] | null;
+            /** Inlets */
+            inlets: string[];
+            /** Mass In Kg H */
+            mass_in_kg_h: number;
+            /** Mass Out Kg H */
+            mass_out_kg_h: number;
+            /** Mass Residual */
+            mass_residual: number;
+            /** Name */
+            name: string;
+            /** Outlets */
+            outlets: string[];
+            /** Passed */
+            passed: boolean;
         };
         /** UnitOut */
         UnitOut: {
@@ -1557,6 +1922,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CharacterizationOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    audit_api_v1_calc_audit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    operation_api_v1_calc_operations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationOut"];
                 };
             };
             /** @description Validation failed */

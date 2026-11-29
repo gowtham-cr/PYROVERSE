@@ -5,6 +5,7 @@ import { AiPage } from "../features/ai/AiPage";
 import { AnalyticsPage } from "../features/analytics/AnalyticsPage";
 import { BiomassPage } from "../features/biomass/BiomassPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { CalculationsPage } from "../features/calc/CalculationsPage";
 import { GasificationPage } from "../features/gasification/GasificationPage";
 import { HistoryPage } from "../features/history/HistoryPage";
 import { ProcessPage } from "../features/process/ProcessPage";
@@ -28,6 +29,7 @@ export const routes = [
       { path: "process", element: <ProcessPage /> },
       { path: "pyrolysis", element: <PyrolysisPage /> },
       { path: "gasification", element: <GasificationPage /> },
+      { path: "calculations", element: <CalculationsPage /> },
       {
         path: "twin",
         element: (

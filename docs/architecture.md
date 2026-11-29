@@ -215,7 +215,7 @@ CI runs all suites on every push.
 | M2 | Pyrolyzer unit with energy closure |
 | M3 | Flowsheet engine, PFD editor, stream table, Sankey |
 | M4 | Downdraft gasifier: equilibrium → reformer → 1-D zone model (+ scale-up, pending D-6) |
-| M5 | Visualization engine and multi-run comparison |
+| M5 | Engineering calculation engine: mass, element and energy balances on actual model outputs; stream mixing and enthalpy (redefined by the team 2026-11-29, D-15). Visualization engine and multi-run comparison: milestone to be assigned (D-15) |
 | M6 | Digital Twin v1 |
 | M7 | AI models and physics-based anomaly checks (dataset curation runs in parallel from M1) |
 | M8 | Optimization |

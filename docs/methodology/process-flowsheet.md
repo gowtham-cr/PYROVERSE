@@ -118,6 +118,7 @@ All checks below are **code verification**: the flowsheet reproduces its verifie
 | Mass Sankey | Every unit node balances, including analysis closure |
 | Analysis closure | A feed analysis closing to 100.05 wt% gives a reported, non-zero closure term with a warning; the mass residual stays within 10⁻⁸ |
 | Invalid configurations (8 cases) and as-received rate without moisture | Each refusal names its field |
+| Dry-basis feed rate (added 2026-11-29, §12) | Routes A and D close; the feed stream and the gasifier both exclude the moisture |
 
 **Backend:** `backend/tests/test_flowsheet.py`, 13 tests.
 - Every route solves with closed balances.
@@ -185,3 +186,15 @@ Screenshots are in `reports/2026-11-29_m3_flowsheet_verification/` (kept out of 
 - **No recycles** (D-FS-3). Free-form routing is not available (D-FS-4).
 - Every limitation of the unit models carries over unchanged: M2 (Thurner, Mann & Beck kinetics, 300–450 °C) and M4 (0-D equilibrium, 600–1200 °C, no tar, no kinetics).
 - **No experimental validation.** The verification in §9 shows that the flowsheet reproduces its unit models and closes its balances. It does not show agreement with a real plant (D-7).
+
+## 12. Correction found by the M5 cross-check (2026-11-29)
+
+**Defect.** In routes A and D with a **dry-basis** feed rate and a feed whose moisture is known, the unit closure failed (R-301 mass residual 3·10⁻², flagged "Fail"). The two units used different conventions:
+- The feed stream followed the M2 convention (moisture not included).
+- The gasifier received M4's feed, which carries the moisture.
+
+As-received rates, used in all earlier verification, were not affected.
+
+**Correction.** With a dry-basis rate the gasifier now receives the same dry feed as the feed stream. A warning states that the moisture is excluded, and the cold gas efficiency uses the dry-basis fuel LHV. A physics test covers routes A and D on a dry basis (§9.1).
+
+**Audits of M4 runs.** An M4 run given on a dry basis keeps M4's own convention (dry fuel with its moisture). The M5 audit therefore passes it to the flowsheet as the equivalent as-received rate.

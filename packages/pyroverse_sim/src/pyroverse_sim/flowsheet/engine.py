@@ -613,6 +613,11 @@ def run(char: CharacterizationResult, hv: HeatingValueResult | None, inp: Flowsh
 
     def gasify(feed_stream: Stream, dry_rate: float, uid: str, prefix: str):
         g_feed = feed_from(char)
+        # A dry-basis feed rate excludes the feed moisture from the feed stream (as M2 does); the gasifier must
+        # receive the same dry feed, or its balances do not close (found by the M5 cross-check, 2026-11-29).
+        dry_feed = inp.feed_rate_basis == "db" and g_feed.moisture_kg > 0
+        if dry_feed:
+            g_feed = replace(g_feed, moisture_kg=0.0, moisture_known=False)
         agent, syngas, solid, unit, r = _gasifier(
             uid,
             feed_stream,
@@ -627,7 +632,14 @@ def run(char: CharacterizationResult, hv: HeatingValueResult | None, inp: Flowsh
         units.append(unit)
         boundary_in.append(agent)
         terminals.extend([syngas, solid])
-        warnings.extend(f"Gasifier: {w}" for w in r.warnings)
+        warnings.extend(
+            f"Gasifier: {w}" for w in r.warnings if not (dry_feed and w.startswith("Feed moisture not reported"))
+        )
+        if dry_feed:
+            warnings.append(
+                "Feed rate given on dry basis: the feed moisture is not included in the gasifier feed, as in the feed "
+                "stream and the pyrolyzer (M2); the cold gas efficiency uses the dry-basis fuel LHV."
+            )
 
     def pyrolyse(feed_stream: Stream, rate: float, solid_target: str, products: ProductData):
         mix, solid, vapour, pyro, sep, r = _pyrolyzer(

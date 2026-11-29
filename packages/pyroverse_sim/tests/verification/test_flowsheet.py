@@ -157,6 +157,23 @@ def test_analysis_closure_is_reported_not_hidden(feed):
     assert r.mass_residual <= MASS_TOL
 
 
+def test_dry_basis_feed_rate_gives_the_gasifier_the_same_dry_feed(feed):
+    # Found by the M5 cross-check: with a dry-basis rate the feed stream carries no moisture (as in M2), so the
+    # gasifier must not add it back; before the fix routes A and D failed their closure checks.
+    c, hv = feed
+    for inp in (
+        FlowsheetInput("A", 100, "db", gasifier=GAS),
+        FlowsheetInput("D", 100, "db", programme=PROG, products=PROD, gasifier=GAS, split_to_gasifier=0.4),
+    ):
+        r = run(c, hv, inp)
+        assert_closed(r)
+        assert by_id(r, "S1").components_kg_h["moisture"] == 0.0
+        assert any("dry basis" in w and "gasifier feed" in w for w in r.warnings)
+    wet = run(c, hv, FlowsheetInput("A", 100 / 0.92, gasifier=GAS))  # same dry solids with 8 wt% moisture
+    dry = run(c, hv, FlowsheetInput("A", 100, "db", gasifier=GAS))
+    assert by_id(dry, "S2-syngas").components_kg_h["H2O"] < by_id(wet, "S2-syngas").components_kg_h["H2O"]
+
+
 # ---- Validation -------------------------------------------------------------------------------------------------
 
 

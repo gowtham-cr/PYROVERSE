@@ -11,6 +11,11 @@ export type GasificationIn = S["GasificationIn"];
 export type GasificationOut = S["GasificationOut"];
 export type FlowsheetIn = S["FlowsheetIn"];
 export type FlowsheetOut = S["FlowsheetOut"];
+export type AuditOut = S["AuditOut"];
+export type UnitBalanceOut = S["UnitBalanceOut"];
+export type EngineStreamOut = S["EngineStreamOut"];
+export type OperationIn = S["OperationIn"];
+export type OperationOut = S["OperationOut"];
 export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];
@@ -92,6 +97,10 @@ export const api = {
     request<FlowsheetOut>("/api/v1/flowsheets/solve", { method: "POST", body: JSON.stringify(b) }),
   saveFlowsheetRun: (b: FlowsheetIn) =>
     request<RunOut>("/api/v1/runs/flowsheet", { method: "POST", body: JSON.stringify(b) }),
+  auditRun: (runId: string) =>
+    request<AuditOut>("/api/v1/calc/audit", { method: "POST", body: JSON.stringify({ run_id: runId }) }),
+  operate: (b: OperationIn) =>
+    request<OperationOut>("/api/v1/calc/operations", { method: "POST", body: JSON.stringify(b) }),
   runs: (kind?: string) => request<RunSummary[]>(`/api/v1/runs${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
