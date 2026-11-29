@@ -114,6 +114,9 @@ describe("biomass workspace", () => {
     expect(alerts.length).toBeGreaterThan(0);
     expect(field(/Fixed carbon/)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("button", { name: /Save run/ })).toBeDisabled();
+    // The results area explains the rejection instead of asking for inputs that are already entered.
+    expect(screen.getByText("No results for these inputs")).toBeInTheDocument();
+    expect(screen.queryByText("No results yet")).not.toBeInTheDocument();
   });
 });
 

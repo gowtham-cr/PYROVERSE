@@ -392,7 +392,15 @@ export function BiomassPage() {
       )}
 
       <div className="grid items-start gap-5 xl:grid-cols-[400px_1fr]">
-        <Panel code="BIO-IN" title="Sample definition" bodyClassName="p-0" className="xl:sticky xl:top-0">
+        {/* Sticky on wide screens; capped to the visible area (viewport minus top and status bars).
+            The body scrolls inside the panel, so lower inputs stay reachable while the header and
+            panel corners stay in place. */}
+        <Panel
+          code="BIO-IN"
+          title="Sample definition"
+          bodyClassName="p-0 xl:min-h-0 xl:overflow-y-auto"
+          className="xl:sticky xl:top-0 xl:max-h-[calc(100vh-84px)]"
+        >
           <InputsPanel
             form={form}
             set={set}
@@ -417,10 +425,17 @@ export function BiomassPage() {
             <Results r={result} savedPoints={savedPoints} />
           ) : (
             <Panel code="BIO-R" title="Results">
-              <EmptyState title="No results yet">
-                Results are calculated by the backend as soon as moisture (for as-received data), volatile matter and ash
-                are entered.
-              </EmptyState>
+              {status.tone === "error" ? (
+                <EmptyState title="No results for these inputs">
+                  {calc.isError ? `The backend rejected the inputs: ${status.text}.` : "Some inputs are invalid."} Results
+                  appear once the highlighted inputs are corrected.
+                </EmptyState>
+              ) : (
+                <EmptyState title="No results yet">
+                  Results are calculated by the backend as soon as moisture (for as-received data), volatile matter and ash
+                  are entered.
+                </EmptyState>
+              )}
             </Panel>
           )}
         </div>
