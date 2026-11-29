@@ -60,10 +60,10 @@ describe("application shell and dashboard", () => {
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
-  it("models that do not exist have disabled run actions with a stated reason", () => {
+  it("run actions stay disabled with a stated reason until the inputs are complete", () => {
     renderAt("/gasification");
     expect(screen.getByRole("button", { name: /Run equilibrium/ })).toBeDisabled();
-    expect(screen.getByText(/not implemented yet \(M4\)/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Select a characterized feedstock/).length).toBeGreaterThan(0);
   });
 
   it("pyrolysis inputs are validated", async () => {

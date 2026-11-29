@@ -84,9 +84,9 @@ export const MODULES: ModuleDef[] = [
     group: "Process",
     icon: Atom,
     milestone: "M4",
-    status: "partial",
+    status: "live",
     summary: "Downdraft gasifier: equilibrium baseline, then 1-D zone model.",
-    available: "Operating-condition inputs with validation. Equilibrium engine verified (Cantera spike); model awaits specification.",
+    available: "0-D equilibrium (Gibbs minimization with solid carbon, NASA data verified against NIST-JANAF, 600–1200 °C) with yields, heating value, carbon conversion, cold gas efficiency and balances. 1-D zone model planned.",
   },
   {
     path: "/twin",

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useSearchParams } from "react-router";
-import { api, type PyrolysisOut, type RunOut } from "../../api/client";
+import { api, type GasificationOut, type PyrolysisOut, type RunOut } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -11,6 +11,7 @@ import { asCharacterization } from "../biomass/model";
 import { HeatingValuePanel } from "../biomass/HeatingValuePanel";
 import { ProximateTable, UltimateTable } from "../biomass/ResultTables";
 import { formatTime, KIND_LABEL, shortId } from "../history/RunTable";
+import { GasificationResults } from "../gasification/GasificationResults";
 import { PyrolysisResults } from "../pyrolysis/PyrolysisResults";
 
 const INPUT_LABELS: Record<string, string> = {
@@ -74,6 +75,51 @@ function RunHeader({ run }: { run: RunOut }) {
         <dd>{run.code_version}</dd>
       </dl>
     </header>
+  );
+}
+
+function GasificationReport({ run }: { run: RunOut }) {
+  const r = run.outputs as unknown as GasificationOut;
+  const i = run.inputs as Record<string, unknown>;
+  const agentLabel: Record<string, string> = { air: "Air", oxygen: "Oxygen", steam: "Steam", air_steam: "Air + steam" };
+  const rows: [string, string][] = [
+    ["Feed (biomass run)", `${r.feed_name} · ${shortId(String(i.feed_run_id))}`],
+    ["Gasifying agent", agentLabel[String(i.agent)] ?? String(i.agent)],
+    ["Equivalence ratio", i.equivalence_ratio == null ? "—" : String(i.equivalence_ratio)],
+    ["Steam-to-biomass ratio", i.steam_to_biomass == null ? "—" : `${i.steam_to_biomass} kg/kg dry`],
+    ["Temperature", i.temperature_mode === "adiabatic" ? `adiabatic (result ${r.temperature_c.value.toFixed(1)} °C)` : `${i.temperature_c} °C`],
+    ["Pressure", `${i.pressure_kpa} kPa`],
+    ["Feed rate", i.feed_rate_kg_h == null ? "not given (results per kg dry fuel)" : `${i.feed_rate_kg_h} kg/h (${i.feed_rate_basis === "db" ? "dry" : "as-received"})`],
+    ["Ash heat capacity", i.ash_cp_kj_kg_k == null ? "not given (ash sensible heat excluded)" : `${i.ash_cp_kj_kg_k} kJ/(kg K)`],
+  ];
+  return (
+    <article className="panel px-8 py-6">
+      <RunHeader run={run} />
+      <Section n={1} title="Input parameters">
+        <table className="w-full text-[12px]">
+          <tbody>
+            {rows.map(([k, v]) => (
+              <tr key={k} className="border-b border-border last:border-0">
+                <td className="py-1.5 pr-4 text-text-secondary">{k}</td>
+                <td className="num py-1.5 text-right">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Section>
+      <Section n={2} title="Results, balances and validity">
+        <GasificationResults r={r} />
+      </Section>
+      <Section n={3} title="Methods and references">
+        <ul className="text-[12px] text-text-secondary">
+          {Object.entries(r.references).map(([k, v]) => (
+            <li key={k} className="py-0.5">
+              <span className="num text-text-primary">[{k}]</span> {v}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </article>
   );
 }
 
@@ -304,6 +350,7 @@ export function ReportsPage() {
           {run.isError && <EmptyState title="Run not found">{run.error.message}</EmptyState>}
           {run.data?.kind === "biomass_characterization" && <BiomassReport run={run.data} />}
           {run.data?.kind === "pyrolysis" && <PyrolysisReport run={run.data} />}
+          {run.data?.kind === "gasification" && <GasificationReport run={run.data} />}
         </div>
       </div>
     </div>

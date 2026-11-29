@@ -1,6 +1,6 @@
 target-version = "py312"
 line-length = 120
-extend-exclude = ["backend/migrations/versions"]
+extend-exclude = ["backend/migrations/versions", "reports", "DockerDesktopWSL"]
 
 [lint]
 select = ["E", "F", "W", "I", "B", "UP"]

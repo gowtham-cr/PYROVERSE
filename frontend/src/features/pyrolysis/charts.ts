@@ -27,11 +27,11 @@ export function yieldsOverTimeOption(r: PyrolysisOut): EChartsCoreOption {
       valueFormatter: (v: unknown) => (typeof v === "number" ? v.toFixed(3) : String(v)),
     },
     legend: { top: 0, right: 0 },
-    grid: { left: 52, right: 52, top: 34, bottom: 40 },
+    grid: { left: 64, right: 64, top: 34, bottom: 40 },
     xAxis: { type: "value", name: "min", nameLocation: "end", nameGap: 6 },
     yAxis: [
-      { type: "value", min: 0, max: 1, name: "kg/kg daf", nameGap: 10 },
-      { type: "value", name: "°C", nameGap: 10, splitLine: { show: false } },
+      { type: "value", min: 0, max: 1, name: "kg/kg daf", nameLocation: "middle", nameGap: 40 },
+      { type: "value", name: "°C", nameLocation: "middle", nameGap: 44, splitLine: { show: false } },
     ],
     series: [
       line("wood"),

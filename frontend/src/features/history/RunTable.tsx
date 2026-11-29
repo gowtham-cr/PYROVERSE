@@ -5,6 +5,7 @@ import { Badge } from "../../components/ui/Badge";
 export const KIND_LABEL: Record<string, string> = {
   biomass_characterization: "Biomass characterization",
   pyrolysis: "Pyrolysis",
+  gasification: "Gasification (equilibrium)",
 };
 
 export function formatTime(iso: string): string {

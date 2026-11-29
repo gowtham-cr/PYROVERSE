@@ -61,6 +61,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gasification/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simulate Gasification
+         * @description Equilibrium gasification of a saved biomass feed, without saving a run.
+         */
+        post: operations["simulate_gasification_api_v1_gasification_simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -278,6 +298,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/gasification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Gasification Run
+         * @description Simulate equilibrium gasification and store the result as a reproducible run.
+         */
+        post: operations["create_gasification_run_api_v1_runs_gasification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/pyrolysis": {
         parameters: {
             query?: never;
@@ -319,6 +359,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BalanceOut */
+        BalanceOut: {
+            /** Element Residual */
+            element_residual: number;
+            /** Mass In Kg Per Kg */
+            mass_in_kg_per_kg: number;
+            /** Mass Out Kg Per Kg */
+            mass_out_kg_per_kg: number;
+            /** Mass Residual Kg Per Kg */
+            mass_residual_kg_per_kg: number;
+            /** Post Check Kj */
+            post_check_kj: number;
+        };
         /**
          * BiomassSampleIn
          * @description Composition as entered. Omitted fields mean "not reported"; nothing is estimated.
@@ -576,6 +629,137 @@ export interface components {
             message: string;
             /** Type */
             type: string;
+        };
+        /** GasificationIn */
+        GasificationIn: {
+            /**
+             * Agent
+             * @enum {string}
+             */
+            agent: "air" | "oxygen" | "steam" | "air_steam";
+            /**
+             * Agent Temperature C
+             * @description Air or oxygen inlet temperature, °C
+             * @default 25
+             */
+            agent_temperature_c: number;
+            /**
+             * Ash Cp Kj Kg K
+             * @description Mean ash heat capacity (optional)
+             */
+            ash_cp_kj_kg_k?: number | null;
+            /**
+             * Equivalence Ratio
+             * @description O2 supplied / stoichiometric O2
+             */
+            equivalence_ratio?: number | null;
+            /**
+             * Feed Rate Basis
+             * @default ar
+             * @enum {string}
+             */
+            feed_rate_basis: "ar" | "db";
+            /** Feed Rate Kg H */
+            feed_rate_kg_h?: number | null;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             * @description Saved biomass characterization run used as the feed
+             */
+            feed_run_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Pressure Kpa
+             * @default 101.325
+             */
+            pressure_kpa: number;
+            /**
+             * Steam Temperature C
+             * @description Steam inlet temperature, °C
+             * @default 150
+             */
+            steam_temperature_c: number;
+            /**
+             * Steam To Biomass
+             * @description kg steam per kg dry fuel
+             */
+            steam_to_biomass?: number | null;
+            /**
+             * Temperature C
+             * @description Equilibrium temperature, °C (specified mode)
+             */
+            temperature_c?: number | null;
+            /**
+             * Temperature Mode
+             * @default specified
+             * @enum {string}
+             */
+            temperature_mode: "specified" | "adiabatic";
+        };
+        /** GasificationOut */
+        GasificationOut: {
+            /** Assumptions */
+            assumptions: string[];
+            balance: components["schemas"]["BalanceOut"];
+            carbon_conversion: components["schemas"]["QuantityOut"];
+            char_kg_per_kg: components["schemas"]["QuantityOut"];
+            cold_gas_efficiency_hhv: components["schemas"]["QuantityOut"] | null;
+            cold_gas_efficiency_lhv: components["schemas"]["QuantityOut"] | null;
+            /** Composition Dry */
+            composition_dry: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            /** Composition Dry N2 Free */
+            composition_dry_n2_free: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            /** Composition Wet */
+            composition_wet: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            /** Feed Heating Value Method */
+            feed_heating_value_method: string | null;
+            /** Feed Name */
+            feed_name: string;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             */
+            feed_run_id: string;
+            /** Flows */
+            flows: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            gas_hhv_mj_nm3: components["schemas"]["QuantityOut"];
+            gas_lhv_mj_nm3: components["schemas"]["QuantityOut"];
+            gas_yield_dry_nm3_per_kg: components["schemas"]["QuantityOut"];
+            heat_duty_kw: components["schemas"]["QuantityOut"] | null;
+            heat_duty_mj_per_kg: components["schemas"]["QuantityOut"] | null;
+            /** Missing */
+            missing: string[];
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** References */
+            references: {
+                [key: string]: string;
+            };
+            /** Stoichiometric O2 Mol Per Kg */
+            stoichiometric_o2_mol_per_kg: number;
+            /** Sweep */
+            sweep: {
+                [key: string]: number[];
+            };
+            temperature_c: components["schemas"]["QuantityOut"];
+            /** Temperature Limits C */
+            temperature_limits_c: [
+                number,
+                number
+            ];
+            /** Warnings */
+            warnings: string[];
         };
         /** HealthOut */
         HealthOut: {
@@ -1196,6 +1380,50 @@ export interface operations {
             };
         };
     };
+    simulate_gasification_api_v1_gasification_simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GasificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GasificationOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -1720,6 +1948,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunOut"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    create_gasification_run_api_v1_runs_gasification_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GasificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
                 };
             };
             /** @description Validation failed */

@@ -3,7 +3,18 @@
 **AI-Powered Biomass Gasification & Digital Twin Simulation Platform**
 EYICPS#78 — Energy — Scale-up and digital-twin simulation for gas generation and pyrolysis systems. Theme: Agriculture.
 
-Status: **Milestone 0 complete, M1 started.** Implemented: biomass characterization (definitional basis conversions, [MSD](docs/methodology/biomass-definitional.md)) with saved runs, analytics, comparison, reports and an interactive conceptual 3D reactor. Pyrolysis and gasification models are not implemented yet; each starts with an approved [Model Specification Document](docs/methodology/README.md).
+## Progress (2026-11-29)
+
+Each engineering model has a [Model Specification Document](docs/methodology/README.md). "Verified" means automated physics/backend/frontend tests plus a browser workflow against the running stack. No model claims experimental validation yet.
+
+| Milestone | Status | What works | Still open |
+|---|---|---|---|
+| M0 Foundation | Complete | Containers, migrations, API envelope, errors, jobs, dark design system | CI never run on GitHub (no remote) |
+| M1 Biomass characterization | Implemented and verified, except import | Basis conversions ([MSD](docs/methodology/biomass-definitional.md)), cited feedstock library ([notes](docs/methodology/biomass-feedstock-library.md)), HHV/LHV ([MSD](docs/methodology/biomass-heating-value.md)) | CSV/Excel import; records for wood chips, groundnut shell, corn stalks |
+| M2 Pyrolysis | v1 implemented and verified | Verified primary kinetics, mass and energy balance ([MSD](docs/methodology/pyrolysis-unit.md)) | Validation dataset; secondary tar cracking; >450 °C kinetics |
+| M3 Process configuration | Not started | Read-only default topology page | Flowsheet engine, routing, stream table |
+| M4 Gasification | Equilibrium baseline implemented and verified | 0-D Gibbs equilibrium, 600–1200 °C ([MSD](docs/methodology/gasification-equilibrium.md)) | 1-D zone model, reformer, scale-up; experimental validation |
+| M5–M10 | Not started | Interface shells only | — |
 
 - Architecture: [docs/architecture.md](docs/architecture.md)
 - Decisions (approved and open): [docs/decisions.md](docs/decisions.md)
