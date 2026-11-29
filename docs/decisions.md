@@ -29,6 +29,7 @@
 | D-8 | Auth: Supabase Auth from v1, or single-user first | Single-user in M0 |
 | D-9 | PDF reports: dark only, or dark + print-friendly | — |
 | D-10 | Deadline and team size | — |
+| D-11 | Heating-value MSD (HHV/LHV): decisions D-HV-1 … D-HV-14 in [methodology/biomass-heating-value.md](methodology/biomass-heating-value.md) §16 | Not implemented; waiting for approval (draft 2026-11-29) |
 
 ## M0 implementation notes (2026-11-28)
 
