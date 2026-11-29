@@ -15,7 +15,8 @@ Each engineering model has a [Model Specification Document](docs/methodology/REA
 | M3 Process configuration | v1 implemented and verified (dry-basis correction 2026-11-29) | Template routes A–D linking M1, M2 and M4; stream table; mass and energy Sankey; unit and flowsheet balance checks ([MSD](docs/methodology/process-flowsheet.md)) | Free-form routing, recycles, condenser/combustor/reformer/heat recovery; char composition model (route C needs measured char data) |
 | M4 Gasification | Equilibrium baseline implemented and verified | 0-D Gibbs equilibrium, 600–1200 °C ([MSD](docs/methodology/gasification-equilibrium.md)) | 1-D zone model, reformer, scale-up; experimental validation |
 | M5 Engineering calculation engine | v1 implemented and verified | Balance audit of saved M2/M3/M4 runs (C, H, O, N, S, ash; unit and overall closure; element flows by difference; missing and estimated properties); gas mixing, heating and cooling with an IAPWS dew-point guard ([MSD](docs/methodology/engineering-calculation-engine.md)) | Condensation (tar, water) not modelled; C2/C3 hydrocarbons not in operations; experimental validation |
-| M6–M10 | Not started | Interface shells only | Visualization engine and multi-run comparison need a milestone (D-15) |
+| M6 Digital Twin v1 | v1 implemented and verified | Saved runs in 3D: units at computed temperatures, particle density from computed flows, playback of the M2 time series, inspector with M5 closure ([MSD](docs/methodology/digital-twin.md)) | Spatial fields and zones (1-D zone model), scale-up geometry (D-6), live data link |
+| M7–M10 | Not started | Interface shells only | Visualization engine and multi-run comparison need a milestone (D-15) |
 
 - Architecture: [docs/architecture.md](docs/architecture.md)
 - Decisions (approved and open): [docs/decisions.md](docs/decisions.md)

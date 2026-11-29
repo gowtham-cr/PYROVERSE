@@ -3394,6 +3394,29 @@
         "title": "ReferenceOut",
         "type": "object"
       },
+      "RepresentationNote": {
+        "properties": {
+          "badge": {
+            "title": "Badge",
+            "type": "string"
+          },
+          "element": {
+            "title": "Element",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "element",
+          "badge",
+          "text"
+        ],
+        "title": "RepresentationNote",
+        "type": "object"
+      },
       "ReproductionOut": {
         "properties": {
           "difference": {
@@ -3847,6 +3870,449 @@
           "hold_min"
         ],
         "title": "TemperatureProgrammeIn",
+        "type": "object"
+      },
+      "TwinMetric": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "unit": {
+            "default": "",
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "TwinMetric",
+        "type": "object"
+      },
+      "TwinOut": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "basis_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis Note"
+          },
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "code_version": {
+            "title": "Code Version",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "feed_name": {
+            "title": "Feed Name",
+            "type": "string"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "representation": {
+            "items": {
+              "$ref": "#/components/schemas/RepresentationNote"
+            },
+            "title": "Representation",
+            "type": "array"
+          },
+          "reproduced": {
+            "title": "Reproduced",
+            "type": "boolean"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "run_code_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Code Version"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_kind": {
+            "title": "Run Kind",
+            "type": "string"
+          },
+          "run_name": {
+            "title": "Run Name",
+            "type": "string"
+          },
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/TwinStream"
+            },
+            "title": "Streams",
+            "type": "array"
+          },
+          "temperature_scale_c": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Temperature Scale C",
+            "type": "array"
+          },
+          "timeline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwinTimeline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeline_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeline Note"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/TwinUnit"
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_version",
+          "run_id",
+          "run_kind",
+          "run_name",
+          "route",
+          "description",
+          "feed_name",
+          "run_code_version",
+          "code_version",
+          "basis_note",
+          "reproduced",
+          "checks_passed",
+          "units",
+          "streams",
+          "timeline",
+          "timeline_note",
+          "temperature_scale_c",
+          "representation",
+          "warnings",
+          "assumptions"
+        ],
+        "title": "TwinOut",
+        "type": "object"
+      },
+      "TwinStream": {
+        "properties": {
+          "components_kg_h": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Components Kg H",
+            "type": "object"
+          },
+          "energy_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kw"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "mass_kg_h": {
+            "title": "Mass Kg H",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "temperature_c": {
+            "title": "Temperature C",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "target",
+          "kind",
+          "mass_kg_h",
+          "temperature_c",
+          "energy_kw",
+          "components_kg_h"
+        ],
+        "title": "TwinStream",
+        "type": "object"
+      },
+      "TwinTimeline": {
+        "properties": {
+          "consistent": {
+            "description": "Final state equals the flowsheet's pyrolyzer products (relative 1e-9)",
+            "title": "Consistent",
+            "type": "boolean"
+          },
+          "fractions": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "description": "Mass fractions of the dry ash-free feed: wood, gas, tar, char",
+            "title": "Fractions",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "t_min": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T Min",
+            "type": "array"
+          },
+          "temperature_c": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Temperature C",
+            "type": "array"
+          },
+          "unit_id": {
+            "title": "Unit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id",
+          "source",
+          "t_min",
+          "temperature_c",
+          "fractions",
+          "consistent",
+          "note"
+        ],
+        "title": "TwinTimeline",
+        "type": "object"
+      },
+      "TwinUnit": {
+        "properties": {
+          "element_residual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Residual"
+          },
+          "energy_residual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Residual"
+          },
+          "heat_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Kw"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inlets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Inlets",
+            "type": "array"
+          },
+          "kind": {
+            "description": "splitter, pyrolyzer, separator, transfer or gasifier",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mass_residual": {
+            "title": "Mass Residual",
+            "type": "number"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/TwinMetric"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outlets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Outlets",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "representation": {
+            "title": "Representation",
+            "type": "string"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outlet temperature (0-D unit drawn uniformly); None if not single",
+            "title": "Temperature C"
+          },
+          "temperature_note": {
+            "title": "Temperature Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "temperature_c",
+          "temperature_note",
+          "heat_kw",
+          "inlets",
+          "outlets",
+          "metrics",
+          "mass_residual",
+          "element_residual",
+          "energy_residual",
+          "passed",
+          "representation"
+        ],
+        "title": "TwinUnit",
         "type": "object"
       },
       "UnitBalanceOut": {
@@ -5518,6 +5984,62 @@
         "summary": "Get Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/twin/{run_id}": {
+      "get": {
+        "description": "Stored, recomputed state of a saved pyrolysis, gasification or flowsheet run for the 3D twin (M6).",
+        "operationId": "twin_api_v1_twin__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwinOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Twin",
+        "tags": [
+          "twin"
         ]
       }
     }

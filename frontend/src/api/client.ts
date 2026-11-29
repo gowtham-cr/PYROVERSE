@@ -16,6 +16,10 @@ export type UnitBalanceOut = S["UnitBalanceOut"];
 export type EngineStreamOut = S["EngineStreamOut"];
 export type OperationIn = S["OperationIn"];
 export type OperationOut = S["OperationOut"];
+export type TwinOut = S["TwinOut"];
+export type TwinUnit = S["TwinUnit"];
+export type TwinStream = S["TwinStream"];
+export type TwinTimeline = S["TwinTimeline"];
 export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];
@@ -101,6 +105,7 @@ export const api = {
     request<AuditOut>("/api/v1/calc/audit", { method: "POST", body: JSON.stringify({ run_id: runId }) }),
   operate: (b: OperationIn) =>
     request<OperationOut>("/api/v1/calc/operations", { method: "POST", body: JSON.stringify(b) }),
+  twin: (runId: string) => request<TwinOut>(`/api/v1/twin/${encodeURIComponent(runId)}`),
   runs: (kind?: string) => request<RunSummary[]>(`/api/v1/runs${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),

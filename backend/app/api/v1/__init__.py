@@ -1,6 +1,18 @@
 from fastapi import APIRouter
 
-from app.api.v1 import biomass, calc, feedstocks, flowsheets, gasification, health, jobs, pyrolysis, references, runs
+from app.api.v1 import (
+    biomass,
+    calc,
+    feedstocks,
+    flowsheets,
+    gasification,
+    health,
+    jobs,
+    pyrolysis,
+    references,
+    runs,
+    twin,
+)
 from app.schemas.problem import PROBLEM_RESPONSES
 
 router = APIRouter(prefix="/api/v1", responses=PROBLEM_RESPONSES)
@@ -12,5 +24,6 @@ router.include_router(pyrolysis.router)
 router.include_router(gasification.router)
 router.include_router(flowsheets.router)
 router.include_router(calc.router)
+router.include_router(twin.router)
 router.include_router(jobs.router)
 router.include_router(references.router)

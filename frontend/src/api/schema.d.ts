@@ -435,6 +435,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/twin/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Twin
+         * @description Stored, recomputed state of a saved pyrolysis, gasification or flowsheet run for the 3D twin (M6).
+         */
+        get: operations["twin_api_v1_twin__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1641,6 +1661,15 @@ export interface components {
             /** Url */
             url: string | null;
         };
+        /** RepresentationNote */
+        RepresentationNote: {
+            /** Badge */
+            badge: string;
+            /** Element */
+            element: string;
+            /** Text */
+            text: string;
+        };
         /** ReproductionOut */
         ReproductionOut: {
             /** Difference */
@@ -1821,6 +1850,155 @@ export interface components {
              * @description Final (hold) temperature, °C
              */
             tf_c: number;
+        };
+        /** TwinMetric */
+        TwinMetric: {
+            /** Label */
+            label: string;
+            /** Text */
+            text?: string | null;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /** Value */
+            value?: number | null;
+        };
+        /** TwinOut */
+        TwinOut: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Basis Note */
+            basis_note: string | null;
+            /** Checks Passed */
+            checks_passed: boolean;
+            /** Code Version */
+            code_version: string;
+            /** Description */
+            description: string;
+            /** Feed Name */
+            feed_name: string;
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Representation */
+            representation: components["schemas"]["RepresentationNote"][];
+            /** Reproduced */
+            reproduced: boolean;
+            /** Route */
+            route: string;
+            /** Run Code Version */
+            run_code_version: string | null;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Run Kind */
+            run_kind: string;
+            /** Run Name */
+            run_name: string;
+            /** Streams */
+            streams: components["schemas"]["TwinStream"][];
+            /** Temperature Scale C */
+            temperature_scale_c: [
+                number,
+                number
+            ];
+            timeline: components["schemas"]["TwinTimeline"] | null;
+            /** Timeline Note */
+            timeline_note: string | null;
+            /** Units */
+            units: components["schemas"]["TwinUnit"][];
+            /** Warnings */
+            warnings: string[];
+        };
+        /** TwinStream */
+        TwinStream: {
+            /** Components Kg H */
+            components_kg_h: {
+                [key: string]: number;
+            };
+            /** Energy Kw */
+            energy_kw: number | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Mass Kg H */
+            mass_kg_h: number;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Temperature C */
+            temperature_c: number;
+        };
+        /** TwinTimeline */
+        TwinTimeline: {
+            /**
+             * Consistent
+             * @description Final state equals the flowsheet's pyrolyzer products (relative 1e-9)
+             */
+            consistent: boolean;
+            /**
+             * Fractions
+             * @description Mass fractions of the dry ash-free feed: wood, gas, tar, char
+             */
+            fractions: {
+                [key: string]: number[];
+            };
+            /** Note */
+            note: string;
+            /** Source */
+            source: string;
+            /** T Min */
+            t_min: number[];
+            /** Temperature C */
+            temperature_c: number[];
+            /** Unit Id */
+            unit_id: string;
+        };
+        /** TwinUnit */
+        TwinUnit: {
+            /** Element Residual */
+            element_residual: number | null;
+            /** Energy Residual */
+            energy_residual: number | null;
+            /** Heat Kw */
+            heat_kw: number | null;
+            /** Id */
+            id: string;
+            /** Inlets */
+            inlets: string[];
+            /**
+             * Kind
+             * @description splitter, pyrolyzer, separator, transfer or gasifier
+             */
+            kind: string;
+            /** Mass Residual */
+            mass_residual: number;
+            /** Metrics */
+            metrics: components["schemas"]["TwinMetric"][];
+            /** Name */
+            name: string;
+            /** Outlets */
+            outlets: string[];
+            /** Passed */
+            passed: boolean;
+            /** Representation */
+            representation: string;
+            /**
+             * Temperature C
+             * @description Outlet temperature (0-D unit drawn uniformly); None if not single
+             */
+            temperature_c: number | null;
+            /** Temperature Note */
+            temperature_note: string;
         };
         /** UnitBalanceOut */
         UnitBalanceOut: {
@@ -2902,6 +3080,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    twin_api_v1_twin__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinOut"];
                 };
             };
             /** @description Validation failed */

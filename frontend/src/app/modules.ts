@@ -107,9 +107,9 @@ export const MODULES: ModuleDef[] = [
     group: "Analysis",
     icon: Boxes,
     milestone: "M6",
-    status: "partial",
-    summary: "3D reactor driven by stored simulation results.",
-    available: "Interactive conceptual reactor geometry and zones. Simulation playback needs M4 results.",
+    status: "live",
+    summary: "3D virtual twin driven by stored simulation results.",
+    available: "Saved pyrolysis, gasification and flowsheet runs in 3D: units at their computed temperatures, particle density from computed mass flows, playback of the computed pyrolysis time series, inspector with M5 closure. Conceptual geometry; spatial fields need the 1-D zone model.",
   },
   {
     path: "/analytics",

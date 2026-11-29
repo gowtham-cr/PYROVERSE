@@ -20,7 +20,7 @@ export const ZONES: { key: ZoneKey; label: string; y0: number; y1: number; color
 ];
 
 /** Inner radius of the vessel as a function of height (throat at y ≈ 2.0–2.2). */
-function innerRadius(y: number): number {
+export function innerRadius(y: number): number {
   if (y <= 1.6) return 1.0;
   if (y <= 1.9) return 1.0 - ((y - 1.6) / 0.3) * 0.45;
   if (y <= 2.2) return 0.55;
@@ -28,7 +28,7 @@ function innerRadius(y: number): number {
   return 1.0;
 }
 
-function profile(y0: number, y1: number, scale = 1, steps = 40): THREE.Vector2[] {
+export function profile(y0: number, y1: number, scale = 1, steps = 40): THREE.Vector2[] {
   const pts: THREE.Vector2[] = [];
   for (let i = 0; i <= steps; i++) {
     const y = y0 + ((y1 - y0) * i) / steps;
