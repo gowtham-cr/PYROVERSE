@@ -62,9 +62,9 @@ export const MODULES: ModuleDef[] = [
     group: "Process",
     icon: Workflow,
     milestone: "M3",
-    status: "planned",
+    status: "live",
     summary: "Integrated pyrolysis–gasification flowsheet with configurable routing.",
-    available: "Read-only default topology with stream explanations. Flowsheet engine in M3.",
+    available: "Template routes A–D over the verified M1, M2 and M4 models with stream table, mass and energy Sankey diagrams and per-unit closure checks. Condenser, combustor, reformer and heat recovery not modelled yet.",
   },
   {
     path: "/pyrolysis",

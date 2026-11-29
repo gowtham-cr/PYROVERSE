@@ -106,6 +106,10 @@ class GasifierResult:
     post_check_kj: float
     stoichiometric_o2_mol_per_kg: float
     sweep: dict[str, list[float]]
+    gas_mol_per_kg: dict[str, float] = field(default_factory=dict)
+    """Equilibrium gas, mol per kg dry fuel (for flowsheet streams)."""
+    graphite_mol_per_kg: float = 0.0
+    agent_mol_per_kg: dict[str, float] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
     assumptions: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
@@ -363,6 +367,33 @@ def _products_enthalpy_kj(phases, state: EquilibriumState, feed: Feed, ash_cp: f
     return h
 
 
+@dataclass(frozen=True)
+class FuelEnergy:
+    """Heating values of the solid fuel, MJ/kg (gross values at constant pressure; net at constant pressure)."""
+
+    hhv_p_daf: float
+    hhv_p_db: float
+    lhv_p_db: float
+    lhv_p_ar: float | None = None
+    provenance: Provenance = E
+
+
+def fuel_energy_from(hv: HeatingValueResult | None) -> FuelEnergy | None:
+    """Heating values of a characterized biomass (None when no HHV or no ultimate analysis)."""
+    if hv is None:
+        return None
+    hp, lp = hv.hhv_constant_pressure, hv.lhv_constant_pressure
+    if hp.get("daf") is None or hp.get("db") is None or lp.get("db") is None:
+        return None
+    return FuelEnergy(
+        hhv_p_daf=hp["daf"].value,
+        hhv_p_db=hp["db"].value,
+        lhv_p_db=lp["db"].value,
+        lhv_p_ar=lp["ar"].value if "ar" in lp else None,
+        provenance=hp["daf"].provenance,
+    )
+
+
 # ---- Model ------------------------------------------------------------------------------------------------
 
 
@@ -410,7 +441,12 @@ def _q(value: float, unit: str, prov: Provenance = E, basis: str | None = None, 
 def simulate(char: CharacterizationResult, hv: HeatingValueResult | None, inp: GasifierInput) -> GasifierResult:
     """Equilibrium gasification of a characterized biomass. Raises CharacterizationError on invalid input."""
     _validate(inp)
-    feed = feed_from(char)
+    return simulate_fuel(feed_from(char), fuel_energy_from(hv), inp)
+
+
+def simulate_fuel(feed: Feed, energy: FuelEnergy | None, inp: GasifierInput) -> GasifierResult:
+    """Equilibrium gasification of any solid fuel given per kg dry fuel (biomass, char, or a mixture)."""
+    _validate(inp)
     agent = agent_moles(feed, inp)
     el = element_totals(feed, agent)
     phases = _phases()
@@ -418,14 +454,13 @@ def simulate(char: CharacterizationResult, hv: HeatingValueResult | None, inp: G
     warnings: list[str] = []
     missing: list[str] = []
 
-    hhv_q = hv.hhv_constant_pressure.get("daf") if hv is not None else None
-    hhv_daf = hhv_q.value if hhv_q is not None else None
+    hhv_daf = energy.hhv_p_daf if energy is not None else None
     hv_prov = (
         Provenance.ESTIMATED_CORRELATION
-        if hhv_q is not None and hhv_q.provenance is Provenance.ESTIMATED_CORRELATION
+        if energy is not None and energy.provenance is Provenance.ESTIMATED_CORRELATION
         else E
     )
-    if hhv_q is None:
+    if energy is None:
         missing.append("feed HHV (measured, or the opt-in estimate) for the energy balance and cold gas efficiency")
     elif hv_prov is Provenance.ESTIMATED_CORRELATION:
         warnings.append(
@@ -489,14 +524,10 @@ def simulate(char: CharacterizationResult, hv: HeatingValueResult | None, inp: G
 
     # ---- Efficiencies ------------------------------------------------------------------------------------
     cge_lhv = cge_hhv = None
-    if (
-        hv is not None
-        and hv.lhv_constant_pressure.get("db") is not None
-        and hv.hhv_constant_pressure.get("db") is not None
-    ):
-        lhv_db, hhv_db = hv.lhv_constant_pressure["db"].value, hv.hhv_constant_pressure["db"].value
-        if feed.moisture_known and "ar" in hv.lhv_constant_pressure:
-            fuel_lhv = hv.lhv_constant_pressure["ar"].value * (1 + feed.moisture_kg)  # per kg dry fuel
+    if energy is not None:
+        lhv_db, hhv_db = energy.lhv_p_db, energy.hhv_p_db
+        if feed.moisture_known and energy.lhv_p_ar is not None:
+            fuel_lhv = energy.lhv_p_ar * (1 + feed.moisture_kg)  # per kg dry fuel
             basis_note = "fuel LHV as-received"
         else:
             fuel_lhv = lhv_db
@@ -619,6 +650,9 @@ def simulate(char: CharacterizationResult, hv: HeatingValueResult | None, inp: G
         post_check_kj=state.post_check_kj,
         stoichiometric_o2_mol_per_kg=stoichiometric_o2(feed),
         sweep=sweep,
+        gas_mol_per_kg=dict(state.gas_mol),
+        graphite_mol_per_kg=state.graphite_mol,
+        agent_mol_per_kg=dict(agent),
         warnings=warnings,
         assumptions=assumptions,
         missing=missing,

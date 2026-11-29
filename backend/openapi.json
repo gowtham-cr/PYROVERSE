@@ -329,6 +329,58 @@
         "title": "BiomassSampleIn",
         "type": "object"
       },
+      "CharPropertiesIn": {
+        "additionalProperties": false,
+        "description": "Measured properties of the ash-free char (decision D-FS-1), needed for route C.",
+        "properties": {
+          "carbon": {
+            "description": "wt% daf",
+            "title": "Carbon",
+            "type": "number"
+          },
+          "hhv_mj_kg": {
+            "description": "Gross heating value, MJ per kg of ash-free char",
+            "title": "Hhv Mj Kg",
+            "type": "number"
+          },
+          "hydrogen": {
+            "description": "wt% daf",
+            "title": "Hydrogen",
+            "type": "number"
+          },
+          "nitrogen": {
+            "default": 0.0,
+            "description": "wt% daf",
+            "title": "Nitrogen",
+            "type": "number"
+          },
+          "oxygen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "wt% daf; omitted = by difference",
+            "title": "Oxygen"
+          },
+          "sulfur": {
+            "default": 0.0,
+            "description": "wt% daf",
+            "title": "Sulfur",
+            "type": "number"
+          }
+        },
+        "required": [
+          "carbon",
+          "hydrogen",
+          "hhv_mj_kg"
+        ],
+        "title": "CharPropertiesIn",
+        "type": "object"
+      },
       "CharacterizationOut": {
         "properties": {
           "assumptions": {
@@ -824,6 +876,288 @@
         "title": "FieldError",
         "type": "object"
       },
+      "FlowsheetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "char": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CharPropertiesIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feed_rate_basis": {
+            "default": "ar",
+            "enum": [
+              "ar",
+              "db"
+            ],
+            "title": "Feed Rate Basis",
+            "type": "string"
+          },
+          "feed_rate_kg_h": {
+            "exclusiveMinimum": 0.0,
+            "title": "Feed Rate Kg H",
+            "type": "number"
+          },
+          "feed_run_id": {
+            "description": "Saved biomass characterization run used as the feed",
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "gasifier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GasifierConditionsIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "particle_size_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Particle Size Mm"
+          },
+          "products": {
+            "$ref": "#/components/schemas/ProductDataIn"
+          },
+          "programme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemperatureProgrammeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pyrolysis_pressure_kpa": {
+            "default": 101.325,
+            "exclusiveMinimum": 0.0,
+            "title": "Pyrolysis Pressure Kpa",
+            "type": "number"
+          },
+          "route": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "split_to_gasifier": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Route D: fraction of the feed to the gasifier",
+            "title": "Split To Gasifier"
+          }
+        },
+        "required": [
+          "name",
+          "feed_run_id",
+          "route",
+          "feed_rate_kg_h"
+        ],
+        "title": "FlowsheetIn",
+        "type": "object"
+      },
+      "FlowsheetOut": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "energy_in_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy In Kw"
+          },
+          "energy_missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Energy Missing",
+            "type": "array"
+          },
+          "energy_out_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Out Kw"
+          },
+          "energy_residual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Residual"
+          },
+          "feed_name": {
+            "title": "Feed Name",
+            "type": "string"
+          },
+          "feed_run_id": {
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "heat_total_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Total Kw"
+          },
+          "mass_in_kg_h": {
+            "title": "Mass In Kg H",
+            "type": "number"
+          },
+          "mass_out_kg_h": {
+            "title": "Mass Out Kg H",
+            "type": "number"
+          },
+          "mass_residual": {
+            "title": "Mass Residual",
+            "type": "number"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "sankey_energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SankeyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sankey_mass": {
+            "$ref": "#/components/schemas/SankeyOut"
+          },
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/StreamOut"
+            },
+            "title": "Streams",
+            "type": "array"
+          },
+          "tolerances": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Tolerances",
+            "type": "object"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitOut"
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_version",
+          "feed_run_id",
+          "feed_name",
+          "route",
+          "description",
+          "streams",
+          "units",
+          "mass_in_kg_h",
+          "mass_out_kg_h",
+          "mass_residual",
+          "energy_in_kw",
+          "energy_out_kw",
+          "heat_total_kw",
+          "energy_residual",
+          "energy_missing",
+          "sankey_mass",
+          "sankey_energy",
+          "checks_passed",
+          "tolerances",
+          "warnings",
+          "assumptions"
+        ],
+        "title": "FlowsheetOut",
+        "type": "object"
+      },
       "GasificationIn": {
         "additionalProperties": false,
         "properties": {
@@ -1162,6 +1496,97 @@
           "references"
         ],
         "title": "GasificationOut",
+        "type": "object"
+      },
+      "GasifierConditionsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "enum": [
+              "air",
+              "oxygen",
+              "steam",
+              "air_steam"
+            ],
+            "title": "Agent",
+            "type": "string"
+          },
+          "agent_temperature_c": {
+            "default": 25.0,
+            "title": "Agent Temperature C",
+            "type": "number"
+          },
+          "ash_cp_kj_kg_k": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 10.0,
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ash Cp Kj Kg K"
+          },
+          "equivalence_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equivalence Ratio"
+          },
+          "pressure_kpa": {
+            "default": 101.325,
+            "exclusiveMinimum": 0.0,
+            "title": "Pressure Kpa",
+            "type": "number"
+          },
+          "steam_temperature_c": {
+            "default": 150.0,
+            "title": "Steam Temperature C",
+            "type": "number"
+          },
+          "steam_to_biomass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steam To Biomass"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "temperature_mode": {
+            "default": "specified",
+            "enum": [
+              "specified",
+              "adiabatic"
+            ],
+            "title": "Temperature Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent"
+        ],
+        "title": "GasifierConditionsIn",
         "type": "object"
       },
       "HealthOut": {
@@ -2308,6 +2733,58 @@
         "title": "RunSummary",
         "type": "object"
       },
+      "SankeyLink": {
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "value",
+          "stream"
+        ],
+        "title": "SankeyLink",
+        "type": "object"
+      },
+      "SankeyOut": {
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/SankeyLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "links"
+        ],
+        "title": "SankeyOut",
+        "type": "object"
+      },
       "ScreenedOut": {
         "properties": {
           "location": {
@@ -2392,6 +2869,101 @@
         "title": "SeriesOut",
         "type": "object"
       },
+      "StreamOut": {
+        "properties": {
+          "components_kg_h": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Components Kg H",
+            "type": "object"
+          },
+          "elements_kg_h": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elements Kg H"
+          },
+          "energy_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kw"
+          },
+          "energy_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Note"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "mass_kg_h": {
+            "title": "Mass Kg H",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "temperature_c": {
+            "title": "Temperature C",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "source",
+          "target",
+          "mass_kg_h",
+          "temperature_c",
+          "components_kg_h",
+          "elements_kg_h",
+          "energy_kw",
+          "energy_note",
+          "provenance"
+        ],
+        "title": "StreamOut",
+        "type": "object"
+      },
       "TemperatureProgrammeIn": {
         "additionalProperties": false,
         "properties": {
@@ -2426,6 +2998,128 @@
           "hold_min"
         ],
         "title": "TemperatureProgrammeIn",
+        "type": "object"
+      },
+      "UnitOut": {
+        "properties": {
+          "element_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Note"
+          },
+          "element_residual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Residual"
+          },
+          "energy_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Note"
+          },
+          "energy_residual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Residual"
+          },
+          "heat_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Kw"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inlets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Inlets",
+            "type": "array"
+          },
+          "mass_residual": {
+            "title": "Mass Residual",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outlets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Outlets",
+            "type": "array"
+          },
+          "summary": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Summary",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "model",
+          "inlets",
+          "outlets",
+          "heat_kw",
+          "mass_residual",
+          "element_residual",
+          "element_note",
+          "energy_residual",
+          "energy_note",
+          "summary"
+        ],
+        "title": "UnitOut",
         "type": "object"
       }
     }
@@ -2586,6 +3280,60 @@
         "summary": "Feedstock Record",
         "tags": [
           "feedstocks"
+        ]
+      }
+    },
+    "/api/v1/flowsheets/solve": {
+      "post": {
+        "description": "Solve a template route (A\u2013D) for a saved biomass feed, without saving a run.",
+        "operationId": "solve_flowsheet_api_v1_flowsheets_solve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowsheetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowsheetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Solve Flowsheet",
+        "tags": [
+          "flowsheets"
         ]
       }
     },
@@ -3322,6 +4070,60 @@
         "summary": "Create Biomass Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/flowsheet": {
+      "post": {
+        "description": "Solve a template route and store it as a reproducible run.",
+        "operationId": "create_flowsheet_run_api_v1_runs_flowsheet_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowsheetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Create Flowsheet Run",
+        "tags": [
+          "flowsheets"
         ]
       }
     },

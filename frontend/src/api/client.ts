@@ -9,6 +9,8 @@ export type PyrolysisIn = S["PyrolysisIn"];
 export type PyrolysisOut = S["PyrolysisOut"];
 export type GasificationIn = S["GasificationIn"];
 export type GasificationOut = S["GasificationOut"];
+export type FlowsheetIn = S["FlowsheetIn"];
+export type FlowsheetOut = S["FlowsheetOut"];
 export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];
@@ -86,6 +88,10 @@ export const api = {
     request<GasificationOut>("/api/v1/gasification/simulate", { method: "POST", body: JSON.stringify(b) }),
   saveGasificationRun: (b: GasificationIn) =>
     request<RunOut>("/api/v1/runs/gasification", { method: "POST", body: JSON.stringify(b) }),
+  solveFlowsheet: (b: FlowsheetIn) =>
+    request<FlowsheetOut>("/api/v1/flowsheets/solve", { method: "POST", body: JSON.stringify(b) }),
+  saveFlowsheetRun: (b: FlowsheetIn) =>
+    request<RunOut>("/api/v1/runs/flowsheet", { method: "POST", body: JSON.stringify(b) }),
   runs: (kind?: string) => request<RunSummary[]>(`/api/v1/runs${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),

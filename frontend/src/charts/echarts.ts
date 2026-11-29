@@ -2,7 +2,7 @@
  * ECharts setup: tree-shaken modules and the single PYROVERSE dark theme.
  * Every chart in the app uses this theme so styling stays consistent.
  */
-import { BarChart, LineChart, PieChart, ScatterChart } from "echarts/charts";
+import { BarChart, LineChart, PieChart, SankeyChart, ScatterChart } from "echarts/charts";
 import {
   DatasetComponent,
   GridComponent,
@@ -18,6 +18,7 @@ echarts.use([
   BarChart,
   LineChart,
   PieChart,
+  SankeyChart,
   ScatterChart,
   DatasetComponent,
   GridComponent,

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useSearchParams } from "react-router";
-import { api, type GasificationOut, type PyrolysisOut, type RunOut } from "../../api/client";
+import { api, type FlowsheetOut, type GasificationOut, type PyrolysisOut, type RunOut } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -12,6 +12,7 @@ import { HeatingValuePanel } from "../biomass/HeatingValuePanel";
 import { ProximateTable, UltimateTable } from "../biomass/ResultTables";
 import { formatTime, KIND_LABEL, shortId } from "../history/RunTable";
 import { GasificationResults } from "../gasification/GasificationResults";
+import { FlowsheetResults } from "../process/FlowsheetResults";
 import { PyrolysisResults } from "../pyrolysis/PyrolysisResults";
 
 const INPUT_LABELS: Record<string, string> = {
@@ -75,6 +76,44 @@ function RunHeader({ run }: { run: RunOut }) {
         <dd>{run.code_version}</dd>
       </dl>
     </header>
+  );
+}
+
+function FlowsheetReport({ run }: { run: RunOut }) {
+  const r = run.outputs as unknown as FlowsheetOut;
+  const i = run.inputs as Record<string, unknown>;
+  const rows: [string, string][] = [
+    ["Route", r.description],
+    ["Feed (biomass run)", `${r.feed_name} · ${shortId(String(i.feed_run_id))}`],
+    ["Feed rate", `${i.feed_rate_kg_h} kg/h (${i.feed_rate_basis === "db" ? "dry" : "as-received"})`],
+    ["Units", r.units.map((u) => `${u.id} ${u.name}`).join(", ")],
+  ];
+  return (
+    <article className="panel px-8 py-6">
+      <RunHeader run={run} />
+      <Section n={1} title="Configuration">
+        <table className="w-full text-[12px]">
+          <tbody>
+            {rows.map(([k, v]) => (
+              <tr key={k} className="border-b border-border last:border-0">
+                <td className="py-1.5 pr-4 text-text-secondary">{k}</td>
+                <td className="py-1.5 text-right">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Section>
+      <Section n={2} title="Streams, balances and validity">
+        <FlowsheetResults r={r} />
+      </Section>
+      <Section n={3} title="Methods">
+        <p className="text-[12px] text-text-secondary">
+          Sequential solution of the template route with the verified unit models; references and assumptions of each unit are in
+          its own model specification (biomass characterization, heating value, pyrolysis unit, gasification equilibrium) and in
+          docs/methodology/process-flowsheet.md.
+        </p>
+      </Section>
+    </article>
   );
 }
 
@@ -351,6 +390,7 @@ export function ReportsPage() {
           {run.data?.kind === "biomass_characterization" && <BiomassReport run={run.data} />}
           {run.data?.kind === "pyrolysis" && <PyrolysisReport run={run.data} />}
           {run.data?.kind === "gasification" && <GasificationReport run={run.data} />}
+          {run.data?.kind === "flowsheet" && <FlowsheetReport run={run.data} />}
         </div>
       </div>
     </div>

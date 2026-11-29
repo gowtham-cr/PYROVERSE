@@ -12,7 +12,7 @@ Each engineering model has a [Model Specification Document](docs/methodology/REA
 | M0 Foundation | Complete | Containers, migrations, API envelope, errors, jobs, dark design system | CI never run on GitHub (no remote) |
 | M1 Biomass characterization | Implemented and verified, except import | Basis conversions ([MSD](docs/methodology/biomass-definitional.md)), cited feedstock library ([notes](docs/methodology/biomass-feedstock-library.md)), HHV/LHV ([MSD](docs/methodology/biomass-heating-value.md)) | CSV/Excel import; records for wood chips, groundnut shell, corn stalks |
 | M2 Pyrolysis | v1 implemented and verified | Verified primary kinetics, mass and energy balance ([MSD](docs/methodology/pyrolysis-unit.md)) | Validation dataset; secondary tar cracking; >450 °C kinetics |
-| M3 Process configuration | Not started | Read-only default topology page | Flowsheet engine, routing, stream table |
+| M3 Process configuration | v1 implemented and verified | Template routes A–D linking M1, M2 and M4; stream table; mass and energy Sankey; unit and flowsheet balance checks ([MSD](docs/methodology/process-flowsheet.md)) | Free-form routing, recycles, condenser/combustor/reformer/heat recovery; char composition model (route C needs measured char data) |
 | M4 Gasification | Equilibrium baseline implemented and verified | 0-D Gibbs equilibrium, 600–1200 °C ([MSD](docs/methodology/gasification-equilibrium.md)) | 1-D zone model, reformer, scale-up; experimental validation |
 | M5–M10 | Not started | Interface shells only | — |
 

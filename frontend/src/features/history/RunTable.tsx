@@ -6,6 +6,7 @@ export const KIND_LABEL: Record<string, string> = {
   biomass_characterization: "Biomass characterization",
   pyrolysis: "Pyrolysis",
   gasification: "Gasification (equilibrium)",
+  flowsheet: "Process flowsheet",
 };
 
 export function formatTime(iso: string): string {

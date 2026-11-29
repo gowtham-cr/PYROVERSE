@@ -61,6 +61,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flowsheets/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Solve Flowsheet
+         * @description Solve a template route (A–D) for a saved biomass feed, without saving a run.
+         */
+        post: operations["solve_flowsheet_api_v1_flowsheets_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gasification/simulate": {
         parameters: {
             query?: never;
@@ -278,6 +298,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/flowsheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Flowsheet Run
+         * @description Solve a template route and store it as a reproducible run.
+         */
+        post: operations["create_flowsheet_run_api_v1_runs_flowsheet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/full": {
         parameters: {
             query?: never;
@@ -487,6 +527,44 @@ export interface components {
              */
             volatile_matter: number;
         };
+        /**
+         * CharPropertiesIn
+         * @description Measured properties of the ash-free char (decision D-FS-1), needed for route C.
+         */
+        CharPropertiesIn: {
+            /**
+             * Carbon
+             * @description wt% daf
+             */
+            carbon: number;
+            /**
+             * Hhv Mj Kg
+             * @description Gross heating value, MJ per kg of ash-free char
+             */
+            hhv_mj_kg: number;
+            /**
+             * Hydrogen
+             * @description wt% daf
+             */
+            hydrogen: number;
+            /**
+             * Nitrogen
+             * @description wt% daf
+             * @default 0
+             */
+            nitrogen: number;
+            /**
+             * Oxygen
+             * @description wt% daf; omitted = by difference
+             */
+            oxygen?: number | null;
+            /**
+             * Sulfur
+             * @description wt% daf
+             * @default 0
+             */
+            sulfur: number;
+        };
         /** CharacterizationOut */
         CharacterizationOut: {
             /** Assumptions */
@@ -630,6 +708,96 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** FlowsheetIn */
+        FlowsheetIn: {
+            char?: components["schemas"]["CharPropertiesIn"] | null;
+            /**
+             * Feed Rate Basis
+             * @default ar
+             * @enum {string}
+             */
+            feed_rate_basis: "ar" | "db";
+            /** Feed Rate Kg H */
+            feed_rate_kg_h: number;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             * @description Saved biomass characterization run used as the feed
+             */
+            feed_run_id: string;
+            gasifier?: components["schemas"]["GasifierConditionsIn"] | null;
+            /** Name */
+            name: string;
+            /** Particle Size Mm */
+            particle_size_mm?: number | null;
+            products?: components["schemas"]["ProductDataIn"];
+            programme?: components["schemas"]["TemperatureProgrammeIn"] | null;
+            /**
+             * Pyrolysis Pressure Kpa
+             * @default 101.325
+             */
+            pyrolysis_pressure_kpa: number;
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "A" | "B" | "C" | "D";
+            /**
+             * Split To Gasifier
+             * @description Route D: fraction of the feed to the gasifier
+             */
+            split_to_gasifier?: number | null;
+        };
+        /** FlowsheetOut */
+        FlowsheetOut: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Checks Passed */
+            checks_passed: boolean;
+            /** Description */
+            description: string;
+            /** Energy In Kw */
+            energy_in_kw: number | null;
+            /** Energy Missing */
+            energy_missing: string[];
+            /** Energy Out Kw */
+            energy_out_kw: number | null;
+            /** Energy Residual */
+            energy_residual: number | null;
+            /** Feed Name */
+            feed_name: string;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             */
+            feed_run_id: string;
+            /** Heat Total Kw */
+            heat_total_kw: number | null;
+            /** Mass In Kg H */
+            mass_in_kg_h: number;
+            /** Mass Out Kg H */
+            mass_out_kg_h: number;
+            /** Mass Residual */
+            mass_residual: number;
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Route */
+            route: string;
+            sankey_energy: components["schemas"]["SankeyOut"] | null;
+            sankey_mass: components["schemas"]["SankeyOut"];
+            /** Streams */
+            streams: components["schemas"]["StreamOut"][];
+            /** Tolerances */
+            tolerances: {
+                [key: string]: number;
+            };
+            /** Units */
+            units: components["schemas"]["UnitOut"][];
+            /** Warnings */
+            warnings: string[];
+        };
         /** GasificationIn */
         GasificationIn: {
             /**
@@ -760,6 +928,43 @@ export interface components {
             ];
             /** Warnings */
             warnings: string[];
+        };
+        /** GasifierConditionsIn */
+        GasifierConditionsIn: {
+            /**
+             * Agent
+             * @enum {string}
+             */
+            agent: "air" | "oxygen" | "steam" | "air_steam";
+            /**
+             * Agent Temperature C
+             * @default 25
+             */
+            agent_temperature_c: number;
+            /** Ash Cp Kj Kg K */
+            ash_cp_kj_kg_k?: number | null;
+            /** Equivalence Ratio */
+            equivalence_ratio?: number | null;
+            /**
+             * Pressure Kpa
+             * @default 101.325
+             */
+            pressure_kpa: number;
+            /**
+             * Steam Temperature C
+             * @default 150
+             */
+            steam_temperature_c: number;
+            /** Steam To Biomass */
+            steam_to_biomass?: number | null;
+            /** Temperature C */
+            temperature_c?: number | null;
+            /**
+             * Temperature Mode
+             * @default specified
+             * @enum {string}
+             */
+            temperature_mode: "specified" | "adiabatic";
         };
         /** HealthOut */
         HealthOut: {
@@ -1194,6 +1399,24 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SankeyLink */
+        SankeyLink: {
+            /** Source */
+            source: string;
+            /** Stream */
+            stream: string;
+            /** Target */
+            target: string;
+            /** Value */
+            value: number;
+        };
+        /** SankeyOut */
+        SankeyOut: {
+            /** Links */
+            links: components["schemas"]["SankeyLink"][];
+            /** Nodes */
+            nodes: string[];
+        };
         /** ScreenedOut */
         ScreenedOut: {
             /** Location */
@@ -1221,6 +1444,37 @@ export interface components {
             /** Wood */
             wood: number[];
         };
+        /** StreamOut */
+        StreamOut: {
+            /** Components Kg H */
+            components_kg_h: {
+                [key: string]: number;
+            };
+            /** Elements Kg H */
+            elements_kg_h: {
+                [key: string]: number;
+            } | null;
+            /** Energy Kw */
+            energy_kw: number | null;
+            /** Energy Note */
+            energy_note: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Mass Kg H */
+            mass_kg_h: number;
+            /** Name */
+            name: string;
+            /** Provenance */
+            provenance: string;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Temperature C */
+            temperature_c: number;
+        };
         /** TemperatureProgrammeIn */
         TemperatureProgrammeIn: {
             /**
@@ -1244,6 +1498,35 @@ export interface components {
              * @description Final (hold) temperature, °C
              */
             tf_c: number;
+        };
+        /** UnitOut */
+        UnitOut: {
+            /** Element Note */
+            element_note: string | null;
+            /** Element Residual */
+            element_residual: number | null;
+            /** Energy Note */
+            energy_note: string | null;
+            /** Energy Residual */
+            energy_residual: number | null;
+            /** Heat Kw */
+            heat_kw: number | null;
+            /** Id */
+            id: string;
+            /** Inlets */
+            inlets: string[];
+            /** Mass Residual */
+            mass_residual: number;
+            /** Model */
+            model: string;
+            /** Name */
+            name: string;
+            /** Outlets */
+            outlets: string[];
+            /** Summary */
+            summary: {
+                [key: string]: number | string | null;
+            };
         };
     };
     responses: never;
@@ -1356,6 +1639,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeedstockRecordOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    solve_flowsheet_api_v1_flowsheets_solve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowsheetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowsheetOut"];
                 };
             };
             /** @description Validation failed */
@@ -1895,6 +2222,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["BiomassSampleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    create_flowsheet_run_api_v1_runs_flowsheet_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowsheetIn"];
             };
         };
         responses: {
