@@ -116,3 +116,87 @@ describe("biomass workspace", () => {
     expect(screen.getByRole("button", { name: /Save run/ })).toBeDisabled();
   });
 });
+
+const LIBRARY = {
+  version: "test",
+  records: [
+    {
+      id: "rice-husk-paethanom-2012",
+      feedstock_type: "Rice husk",
+      label: "Rice husk — Paethanom & Yoshikawa (2012)",
+      reference: { key: "paethanom2012", citation: "A. Paethanom and K. Yoshikawa, Energies 5 (2012) 4941.", doi: "10.3390/en5124941", url: null },
+      location: "Table 1 (rice husk feedstock)",
+      reported: {},
+      basis_note: "Both analyses are stated on a dry basis in the source table.",
+      inputs: {
+        proximate_basis: "db", moisture_ar: null, volatile_matter: 69.7, fixed_carbon: 9.8, ash: 20.6,
+        ultimate_basis: "db", carbon: 37.9, hydrogen: 3.9, nitrogen: 0.4, sulfur: null, oxygen: null,
+      },
+      notes: ["Moisture is not reported, so as-received values cannot be calculated."],
+      check: { passes: true, proximate_total: 100.1, ultimate_total: null, message: null },
+    },
+  ],
+  no_verified_record: [{ feedstock_type: "Wood chips", reason: "none found" }],
+  screened_out: [],
+};
+
+describe("feedstock library", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("loads published values with provenance and sends the record id", async () => {
+    const fetchMock = mockApi({
+      "GET /api/v1/health": HEALTHY,
+      "GET /api/v1/runs/full": [],
+      "GET /api/v1/feedstocks": LIBRARY,
+      "POST /api/v1/biomass/characterize": RESULT,
+    });
+    renderBiomass();
+    const picker = await screen.findByRole("combobox", { name: /Published composition/ });
+    expect(await screen.findByRole("option", { name: /Wood chips — no verified published record yet/ })).toBeDisabled();
+
+    fireEvent.change(picker, { target: { value: "rice-husk-paethanom-2012" } });
+
+    expect(field(/Volatile matter/)).toHaveValue(69.7);
+    expect(field(/^Ash/)).toHaveValue(20.6);
+    expect(field(/Moisture/)).toHaveValue(null); // not reported -> left empty, never estimated
+    expect(screen.getByTestId("library-provenance")).toHaveTextContent("doi:10.3390/en5124941");
+    expect(screen.getByTestId("library-provenance")).toHaveTextContent("Closes as published");
+
+    await screen.findByText("Calculated by backend", {}, { timeout: 2000 });
+    const call = fetchMock.mock.calls.find(([u]) => String(u).includes("characterize"));
+    expect(JSON.parse(String(call![1]!.body))).toMatchObject({
+      feedstock_id: "rice-husk-paethanom-2012",
+      proximate_basis: "db",
+      volatile_matter: 69.7,
+      carbon: 37.9,
+      oxygen: null,
+      moisture_ar: null,
+    });
+  });
+
+  it("marks the tab that holds a field with a backend error", async () => {
+    mockApi({
+      "GET /api/v1/health": HEALTHY,
+      "GET /api/v1/runs/full": [],
+      "GET /api/v1/feedstocks": LIBRARY,
+      "POST /api/v1/biomass/characterize": () => ({
+        status: 422,
+        json: {
+          title: "Validation failed",
+          status: 422,
+          detail: "oxygen: ultimate analysis sums to 103.000 wt%, outside 100 ± 0.5 wt%",
+          request_id: "r2",
+          errors: [{ field: "oxygen", loc: ["body", "oxygen"], message: "ultimate analysis sums to 103.000 wt%", type: "characterization_error" }],
+        },
+      }),
+    });
+    renderBiomass();
+    fireEvent.change(field(/Moisture/), { target: { value: "10" } });
+    fireEvent.change(field(/Volatile matter/), { target: { value: "63" } });
+    fireEvent.change(field(/^Ash/), { target: { value: "9" } });
+    // The error belongs to the Ultimate tab while the Proximate tab is open.
+    const ultimateTab = await screen.findByRole("tab", { name: /Ultimate.*has errors/ }, { timeout: 2000 });
+    expect(ultimateTab).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /^Proximate$/ })).toBeInTheDocument();
+  });
+});

@@ -71,6 +71,19 @@
             "description": "kg/h",
             "title": "Feed Rate Kg H"
           },
+          "feedstock_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Feedstock library record the inputs were loaded from, if any",
+            "title": "Feedstock Id"
+          },
           "feedstock_type": {
             "anyOf": [
               {
@@ -386,6 +399,223 @@
         "title": "ComponentStatus",
         "type": "object"
       },
+      "FeedstockInputs": {
+        "additionalProperties": false,
+        "description": "Values PYROVERSE loads into the calculator \u2014 a subset of the published values, never adjusted.",
+        "properties": {
+          "ash": {
+            "title": "Ash",
+            "type": "number"
+          },
+          "carbon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbon"
+          },
+          "fixed_carbon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Carbon"
+          },
+          "hydrogen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hydrogen"
+          },
+          "moisture_ar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moisture Ar"
+          },
+          "nitrogen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nitrogen"
+          },
+          "oxygen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oxygen"
+          },
+          "proximate_basis": {
+            "enum": [
+              "ar",
+              "db"
+            ],
+            "title": "Proximate Basis",
+            "type": "string"
+          },
+          "sulfur": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sulfur"
+          },
+          "ultimate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimate Basis"
+          },
+          "volatile_matter": {
+            "title": "Volatile Matter",
+            "type": "number"
+          }
+        },
+        "required": [
+          "proximate_basis",
+          "volatile_matter",
+          "ash"
+        ],
+        "title": "FeedstockInputs",
+        "type": "object"
+      },
+      "FeedstockLibraryOut": {
+        "properties": {
+          "no_verified_record": {
+            "items": {
+              "$ref": "#/components/schemas/NoVerifiedRecord"
+            },
+            "title": "No Verified Record",
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/FeedstockRecordOut"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "screened_out": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenedOut"
+            },
+            "title": "Screened Out",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "records",
+          "no_verified_record",
+          "screened_out"
+        ],
+        "title": "FeedstockLibraryOut",
+        "type": "object"
+      },
+      "FeedstockRecordOut": {
+        "properties": {
+          "basis_note": {
+            "title": "Basis Note",
+            "type": "string"
+          },
+          "check": {
+            "$ref": "#/components/schemas/LibraryCheck"
+          },
+          "feedstock_type": {
+            "title": "Feedstock Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/FeedstockInputs"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceInfo"
+          },
+          "reported": {
+            "additionalProperties": true,
+            "title": "Reported",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "feedstock_type",
+          "label",
+          "reference",
+          "location",
+          "reported",
+          "basis_note",
+          "inputs",
+          "notes",
+          "check"
+        ],
+        "title": "FeedstockRecordOut",
+        "type": "object"
+      },
       "FieldError": {
         "properties": {
           "field": {
@@ -635,6 +865,75 @@
         "title": "JobOut",
         "type": "object"
       },
+      "LibraryCheck": {
+        "description": "Result of running the record's inputs through biomass.characterization (default tolerance).",
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "passes": {
+            "title": "Passes",
+            "type": "boolean"
+          },
+          "proximate_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Closure total of the entered proximate analysis, if FC was reported",
+            "title": "Proximate Total"
+          },
+          "ultimate_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Closure total of the entered ultimate analysis, if O was reported",
+            "title": "Ultimate Total"
+          }
+        },
+        "required": [
+          "passes",
+          "proximate_total",
+          "ultimate_total"
+        ],
+        "title": "LibraryCheck",
+        "type": "object"
+      },
+      "NoVerifiedRecord": {
+        "properties": {
+          "feedstock_type": {
+            "title": "Feedstock Type",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedstock_type",
+          "reason"
+        ],
+        "title": "NoVerifiedRecord",
+        "type": "object"
+      },
       "OverviewOut": {
         "properties": {
           "latest_run": {
@@ -797,6 +1096,46 @@
           "provenance"
         ],
         "title": "QuantityOut",
+        "type": "object"
+      },
+      "ReferenceInfo": {
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "key",
+          "citation"
+        ],
+        "title": "ReferenceInfo",
         "type": "object"
       },
       "ReferenceOut": {
@@ -970,6 +1309,34 @@
         ],
         "title": "RunSummary",
         "type": "object"
+      },
+      "ScreenedOut": {
+        "properties": {
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceInfo"
+          },
+          "reported": {
+            "additionalProperties": true,
+            "title": "Reported",
+            "type": "object"
+          }
+        },
+        "required": [
+          "reference",
+          "location",
+          "reported",
+          "reason"
+        ],
+        "title": "ScreenedOut",
+        "type": "object"
       }
     }
   },
@@ -1031,6 +1398,104 @@
         "summary": "Characterize Sample",
         "tags": [
           "biomass"
+        ]
+      }
+    },
+    "/api/v1/feedstocks": {
+      "get": {
+        "description": "Published feedstock compositions with references, basis notes and closure-check results.",
+        "operationId": "feedstock_library_api_v1_feedstocks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedstockLibraryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Feedstock Library",
+        "tags": [
+          "feedstocks"
+        ]
+      }
+    },
+    "/api/v1/feedstocks/{record_id}": {
+      "get": {
+        "operationId": "feedstock_record_api_v1_feedstocks__record_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedstockRecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Feedstock Record",
+        "tags": [
+          "feedstocks"
         ]
       }
     },

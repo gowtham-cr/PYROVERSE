@@ -1,0 +1,136 @@
+{
+  "_comment": "PYROVERSE feedstock library (M1). Every record copies published values exactly ('reported'), states the analysis basis given by the source or the reason a basis is inferred, and lists the subset of values PYROVERSE loads into the calculator ('inputs'). Values are never adjusted. A record is included only if its 'inputs' pass PYROVERSE closure checks at the default tolerance (0.5 wt%); records that fail are listed in 'screened_out' with the reason. Retrieved from the publishers' open-access pages on 29 Nov 2026. See docs/methodology/biomass-feedstock-library.md.",
+  "version": "2026-11-29",
+  "records": [
+    {
+      "id": "rice-husk-paethanom-2012",
+      "feedstock_type": "Rice husk",
+      "label": "Rice husk — Paethanom & Yoshikawa (2012)",
+      "reference_key": "paethanom2012",
+      "location": "Table 1 (rice husk feedstock)",
+      "reported": {
+        "proximate": {"basis_as_published": "wt% dry basis", "volatile_matter": 69.7, "fixed_carbon": 9.8, "ash": 20.6},
+        "ultimate": {"basis_as_published": "wt% dry basis", "carbon": 37.9, "hydrogen": 3.9, "nitrogen": 0.4, "chlorine": 0.1}
+      },
+      "basis_note": "Both analyses are stated on a dry basis in the source table.",
+      "inputs": {
+        "proximate_basis": "db", "moisture_ar": null, "volatile_matter": 69.7, "fixed_carbon": 9.8, "ash": 20.6,
+        "ultimate_basis": "db", "carbon": 37.9, "hydrogen": 3.9, "nitrogen": 0.4, "sulfur": null, "oxygen": null
+      },
+      "notes": [
+        "Moisture is not reported, so as-received values cannot be calculated.",
+        "Sulfur and oxygen are not reported. PYROVERSE calculates oxygen by difference; that value therefore also contains the reported chlorine (0.1 wt% db) and any sulfur."
+      ]
+    },
+    {
+      "id": "coconut-shell-jiang-2024",
+      "feedstock_type": "Coconut shell",
+      "label": "Coconut shell — Jiang, Morgan & Tsai (2024)",
+      "reference_key": "jiang2024",
+      "location": "Table 1 (coconut shell, CS)",
+      "reported": {
+        "proximate": {"basis_as_published": "wt%, dry weight basis (stated in Section 2; ASTM D3172; FC by difference)", "volatile_matter": 81.58, "ash": 0.45, "fixed_carbon": 17.97},
+        "ultimate": {"basis_as_published": "wt% (basis not stated)", "carbon": 50.92, "hydrogen": 6.43, "oxygen": 41.98, "nitrogen": 0.18, "sulfur": 0.09},
+        "calorific_value_mj_kg": 20.92
+      },
+      "basis_note": "Proximate analysis is stated on a dry basis. The elemental analysis basis is not stated; it is treated as dry basis because the samples were dried before analysis and C + H + N + S + O + ash closes to 100.05 wt% on that basis.",
+      "inputs": {
+        "proximate_basis": "db", "moisture_ar": null, "volatile_matter": 81.58, "fixed_carbon": 17.97, "ash": 0.45,
+        "ultimate_basis": "db", "carbon": 50.92, "hydrogen": 6.43, "nitrogen": 0.18, "sulfur": 0.09, "oxygen": 41.98
+      },
+      "notes": [
+        "Moisture is not reported, so as-received values cannot be calculated.",
+        "The published table prints the volatile-matter uncertainty as '± 30468', apparently a typesetting error; the mean value is used as published.",
+        "The calorific value (20.92 MJ/kg) is not loaded as a measured HHV because its basis is not stated."
+      ]
+    },
+    {
+      "id": "coconut-shell-nunes-2021",
+      "feedstock_type": "Coconut shell",
+      "label": "Coconut shell — Nunes et al. (2021)",
+      "reference_key": "nunes2021",
+      "location": "Tables 2 and 3 (coconut shells, untreated sample labelled 'As received')",
+      "reported": {
+        "proximate": {"basis_as_published": "wt% (basis not stated; 'As received' denotes the untreated sample)", "moisture": 6.50, "volatile_matter": 70.72, "ash": 6.38, "fixed_carbon": 22.91},
+        "ultimate": {"basis_as_published": "wt% (basis not stated)", "carbon": 46.70, "hydrogen": 5.35, "nitrogen": 0.869, "oxygen": 47.08},
+        "hhv_calculated_mj_kg": 17.59
+      },
+      "basis_note": "The source does not state the basis. Volatile matter, ash and fixed carbon sum to 100.01 wt% with moisture reported separately, which is consistent with a dry basis; the elemental analysis is treated as dry basis.",
+      "inputs": {
+        "proximate_basis": "db", "moisture_ar": 6.50, "volatile_matter": 70.72, "fixed_carbon": 22.91, "ash": 6.38,
+        "ultimate_basis": "db", "carbon": 46.70, "hydrogen": 5.35, "nitrogen": 0.869, "sulfur": null, "oxygen": null
+      },
+      "notes": [
+        "Published oxygen (47.08) was calculated as 100 − C − H − N − S without subtracting ash, so it is not loaded; PYROVERSE calculates oxygen by difference including ash.",
+        "The authors assumed sulfur to be nil rather than measuring it, so sulfur is left as not reported.",
+        "The moisture value is that of the untreated sample as tested (EN 14774-3) and is used as the as-received moisture.",
+        "The published HHV (17.59 MJ/kg) was calculated with a correlation, not measured, so it is not loaded."
+      ]
+    },
+    {
+      "id": "sugarcane-bagasse-nunes-2021",
+      "feedstock_type": "Sugarcane bagasse",
+      "label": "Sugarcane bagasse — Nunes et al. (2021)",
+      "reference_key": "nunes2021",
+      "location": "Tables 2 and 3 (sugarcane bagasse, untreated sample labelled 'As received')",
+      "reported": {
+        "proximate": {"basis_as_published": "wt% (basis not stated; 'As received' denotes the untreated sample)", "moisture": 3.31, "volatile_matter": 82.25, "ash": 1.36, "fixed_carbon": 16.38},
+        "ultimate": {"basis_as_published": "wt% (basis not stated)", "carbon": 47.30, "hydrogen": 6.56, "nitrogen": 0.601, "oxygen": 45.54},
+        "hhv_calculated_mj_kg": 19.45
+      },
+      "basis_note": "The source does not state the basis. Volatile matter, ash and fixed carbon sum to 99.99 wt% with moisture reported separately, which is consistent with a dry basis; the elemental analysis is treated as dry basis.",
+      "inputs": {
+        "proximate_basis": "db", "moisture_ar": 3.31, "volatile_matter": 82.25, "fixed_carbon": 16.38, "ash": 1.36,
+        "ultimate_basis": "db", "carbon": 47.30, "hydrogen": 6.56, "nitrogen": 0.601, "sulfur": null, "oxygen": null
+      },
+      "notes": [
+        "Published oxygen (45.54) was calculated as 100 − C − H − N − S without subtracting ash, so it is not loaded; PYROVERSE calculates oxygen by difference including ash.",
+        "The authors assumed sulfur to be nil rather than measuring it, so sulfur is left as not reported.",
+        "The moisture value is that of the untreated sample as tested (EN 14774-3) and is used as the as-received moisture.",
+        "The published HHV (19.45 MJ/kg) was calculated with a correlation, not measured, so it is not loaded."
+      ]
+    },
+    {
+      "id": "pine-sawdust-zhang-2022",
+      "feedstock_type": "Sawdust",
+      "label": "Sawdust (pine) — Zhang et al. (2022)",
+      "reference_key": "zhang2022",
+      "location": "Table 1 (pine sawdust)",
+      "reported": {
+        "proximate": {"basis_as_published": "wt% dry basis (GB/T 28731-2012; fixed carbon by difference)", "volatile_matter": 81.89, "fixed_carbon": 15.84, "ash": 2.27},
+        "ultimate": {"basis_as_published": "wt% (basis not stated; oxygen by difference)", "carbon": 49.56, "hydrogen": 5.63, "oxygen": 44.74, "sulfur": 0.02, "nitrogen": 0.05}
+      },
+      "basis_note": "Proximate analysis is stated on a dry basis. The elemental analysis basis is not stated; it is treated as dry basis because the samples were dried at 105 °C before analysis and no dry ash-free conversion is reported.",
+      "inputs": {
+        "proximate_basis": "db", "moisture_ar": null, "volatile_matter": 81.89, "fixed_carbon": 15.84, "ash": 2.27,
+        "ultimate_basis": "db", "carbon": 49.56, "hydrogen": 5.63, "nitrogen": 0.05, "sulfur": 0.02, "oxygen": null
+      },
+      "notes": [
+        "Moisture is not reported for the analysed (dried) sample, so as-received values cannot be calculated.",
+        "Published oxygen (44.74) closes C + H + O + S + N to 100 wt% without the ash, so it is not loaded; PYROVERSE calculates oxygen by difference including ash."
+      ]
+    }
+  ],
+  "no_verified_record": [
+    {"feedstock_type": "Wood chips", "reason": "No open-access source with a complete, internally consistent proximate and ultimate analysis of wood chips was found in this search. Enter measured values, or add a cited record."},
+    {"feedstock_type": "Groundnut shell", "reason": "Not yet searched."},
+    {"feedstock_type": "Corn stalks", "reason": "Not yet searched."}
+  ],
+  "screened_out": [
+    {
+      "reference_key": "jiang2024", "location": "Table 1 (rice husk, RH)",
+      "reported": {"volatile_matter": 68.59, "ash": 13.38, "fixed_carbon": 10.69, "basis_as_published": "dry basis, fixed carbon by difference"},
+      "reason": "VM + ash + FC = 92.66 wt%, inconsistent with the paper's own rule FC = 100 − VM − ash on a dry basis. The values are not used and not corrected."
+    },
+    {
+      "reference_key": "ali2021", "location": "Table 2 (rubberwood sawdust, RWS)",
+      "reported": {"moisture": 5.38, "volatile_matter": 77.47, "fixed_carbon": 17.50, "ash": 2.01, "basis_as_published": "as-received basis"},
+      "reason": "Moisture + VM + FC + ash = 102.36 wt% on the stated as-received basis, outside the 0.5 wt% closure tolerance."
+    },
+    {
+      "reference_key": "beidaghy2019", "location": "Table 1 (rice husk, compiled means)",
+      "reported": {"ash_db": 16.30, "volatile_matter_db": 65.77, "fixed_carbon_db": 15.92},
+      "reason": "Values are means of different numbers of literature data sets (n = 5–48 per property), not one sample; the dry-basis proximate means sum to 97.99 wt% and the dry ash-free element means to 86.34 wt%."
+    }
+  ]
+}

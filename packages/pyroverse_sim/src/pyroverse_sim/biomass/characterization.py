@@ -231,6 +231,10 @@ def characterize(s: BiomassSample) -> CharacterizationResult:
                     "oxygen", f"by difference would be negative ({o:.3f} wt%): C + H + N + S exceed the available mass"
                 )
             assumptions.append("Oxygen calculated by difference.")
+            assumptions.append(
+                "Oxygen by difference also contains every element not entered "
+                "(for example chlorine, or sulfur/nitrogen if not reported)."
+            )
         else:
             o = float(s.oxygen)  # type: ignore[arg-type]
             total = sum(reported.values()) + o + ash_on_basis

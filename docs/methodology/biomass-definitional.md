@@ -45,6 +45,7 @@ Outputs: proximate on ar (if M given), db, daf; ultimate on db and daf; H/C, O/C
 2. Dry and dry ash-free ultimate analyses exclude moisture hydrogen and oxygen.
 3. Ultimate analysis is not produced on an as-received basis (it needs a convention for moisture H and O that the user has not chosen).
 4. When N or S is not reported, oxygen by difference includes it; a warning is shown.
+5. Oxygen by difference also contains every element without an input field (for example chlorine); this is stated in the result's assumptions.
 
 ## 7. Validity range and limitations
 Definitions only: no empirical correlations, no fitted parameters, so there is no experimental validation to perform. Correctness is established by verification tests. HHV estimation and the cited feedstock catalogue are **not** part of this model and wait for the full M1 MSD.

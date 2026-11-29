@@ -30,6 +30,9 @@ class BiomassSampleIn(BaseModel):
     feed_rate_kg_h: float | None = Field(default=None, gt=0, description="kg/h")
     hhv_measured_mj_kg: float | None = Field(default=None, gt=0, lt=60, description="MJ/kg, dry basis, measured")
     feedstock_type: str | None = Field(default=None, max_length=100, description="Feedstock category label")
+    feedstock_id: str | None = Field(
+        default=None, max_length=100, description="Feedstock library record the inputs were loaded from, if any"
+    )
     data_source: str | None = Field(default=None, max_length=500, description="Citation or lab record")
 
 

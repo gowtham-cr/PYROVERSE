@@ -3,7 +3,7 @@
  * The form keeps raw strings so users can type freely; empty = "not reported".
  * Nothing here estimates or fills in missing values.
  */
-import type { BiomassSampleIn, CharacterizationOut, FieldErrors, RunOut } from "../../api/client";
+import type { BiomassSampleIn, CharacterizationOut, FeedstockRecordOut, FieldErrors, RunOut } from "../../api/client";
 
 export const FEEDSTOCK_TYPES = [
   "Rice husk",
@@ -19,6 +19,8 @@ export const FEEDSTOCK_TYPES = [
 export interface BiomassForm {
   name: string;
   feedstock_type: string;
+  /** Library record the composition was loaded from; empty for manual entry. */
+  feedstock_id: string;
   data_source: string;
   proximate_basis: "ar" | "db";
   moisture_ar: string;
@@ -41,6 +43,7 @@ export interface BiomassForm {
 export const EMPTY_FORM: BiomassForm = {
   name: "",
   feedstock_type: "Rice husk",
+  feedstock_id: "",
   data_source: "",
   proximate_basis: "ar",
   moisture_ar: "",
@@ -122,6 +125,7 @@ export function buildRequest(f: BiomassForm): BuildResult {
     feed_rate_kg_h: num.feed_rate_kg_h ?? null,
     hhv_measured_mj_kg: num.hhv_measured_mj_kg ?? null,
     feedstock_type: f.feedstock_type,
+    feedstock_id: f.feedstock_id || null,
     data_source: f.data_source.trim() || null,
   };
   return { ok: true, request };
@@ -135,12 +139,58 @@ export function formFromRun(run: RunOut): BiomassForm {
     ...EMPTY_FORM,
     name: s("name"),
     feedstock_type: s("feedstock_type") || EMPTY_FORM.feedstock_type,
+    feedstock_id: s("feedstock_id"),
     data_source: s("data_source"),
     proximate_basis: i.proximate_basis === "db" ? "db" : "ar",
     ultimate_basis: i.ultimate_basis === "daf" ? "daf" : "db",
     ...Object.fromEntries(NUMERIC.map((k) => [k, s(k)])),
   } as BiomassForm;
 }
+
+/** Fill the form with a library record's published values (as strings); everything else is reset. */
+export function formFromLibrary(rec: FeedstockRecordOut): BiomassForm {
+  const i = rec.inputs;
+  const s = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
+  const doi = rec.reference.doi ? ` https://doi.org/${rec.reference.doi}` : "";
+  return {
+    ...EMPTY_FORM,
+    name: rec.label,
+    feedstock_type: rec.feedstock_type,
+    feedstock_id: rec.id,
+    data_source: `${rec.reference.citation}${doi} (${rec.location})`.slice(0, 500),
+    proximate_basis: i.proximate_basis,
+    ultimate_basis: i.ultimate_basis ?? "db",
+    moisture_ar: s(i.moisture_ar),
+    volatile_matter: s(i.volatile_matter),
+    fixed_carbon: s(i.fixed_carbon),
+    ash: s(i.ash),
+    carbon: s(i.carbon),
+    hydrogen: s(i.hydrogen),
+    nitrogen: s(i.nitrogen),
+    sulfur: s(i.sulfur),
+    oxygen: s(i.oxygen),
+  };
+}
+
+/** Which input tab each field lives on, so tab headers can flag errors. */
+export const FIELD_TAB: Record<string, "proximate" | "ultimate" | "properties"> = {
+  moisture_ar: "proximate",
+  volatile_matter: "proximate",
+  fixed_carbon: "proximate",
+  ash: "proximate",
+  closure_tolerance: "proximate",
+  proximate_basis: "proximate",
+  carbon: "ultimate",
+  hydrogen: "ultimate",
+  nitrogen: "ultimate",
+  sulfur: "ultimate",
+  oxygen: "ultimate",
+  ultimate_basis: "ultimate",
+  particle_size_mm: "properties",
+  bulk_density_kg_m3: "properties",
+  feed_rate_kg_h: "properties",
+  hhv_measured_mj_kg: "properties",
+};
 
 export const BASIS_LABEL: Record<string, string> = { ar: "As-received", db: "Dry", daf: "Dry ash-free" };
 export const COMPONENT_LABEL: Record<string, string> = {

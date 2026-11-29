@@ -21,6 +21,48 @@
       "doi": null,
       "url": "https://janaf.nist.gov/",
       "notes": "Independent reference for thermodynamic data verification (Cantera spike)."
+    },
+    {
+      "key": "paethanom2012",
+      "citation": "A. Paethanom and K. Yoshikawa, \"Influence of Pyrolysis Temperature on Rice Husk Char Characteristics and Its Tar Adsorption Capability,\" Energies, vol. 5, no. 12, p. 4941, 2012.",
+      "doi": "10.3390/en5124941",
+      "url": "https://www.mdpi.com/1996-1073/5/12/4941",
+      "notes": "Feedstock library: rice husk (Table 1). Open access, CC BY."
+    },
+    {
+      "key": "jiang2024",
+      "citation": "T.-J. Jiang, H. M. Morgan and W.-T. Tsai, \"Optimization of Vertical Fixed-Bed Pyrolysis for Enhanced Biochar Production from Diverse Agricultural Residues,\" Materials, vol. 17, no. 12, p. 3030, 2024.",
+      "doi": "10.3390/ma17123030",
+      "url": "https://www.mdpi.com/1996-1944/17/12/3030",
+      "notes": "Feedstock library: coconut shell (Table 1). Rice husk row screened out (closure). Open access, CC BY."
+    },
+    {
+      "key": "nunes2021",
+      "citation": "L. J. R. Nunes, J. C. O. Matias, L. M. E. F. Loureiro, L. C. R. Sá, H. F. C. Silva, A. M. Rodrigues, T. P. Causer, D. B. DeVallance and D. E. Ciolkosz, \"Evaluation of the Potential of Agricultural Waste Recovery: Energy Densification as a Factor for Residual Biomass Logistics Optimization,\" Applied Sciences, vol. 11, no. 1, p. 20, 2021.",
+      "doi": "10.3390/app11010020",
+      "url": "https://www.mdpi.com/2076-3417/11/1/20",
+      "notes": "Feedstock library: coconut shell and sugarcane bagasse (Tables 2 and 3). Open access, CC BY."
+    },
+    {
+      "key": "zhang2022",
+      "citation": "J. Zhang, D. T. Sekyere, N. Niwamanya, Y. Huang, A. Barigye and Y. Tian, \"Study on the Staged and Direct Fast Pyrolysis Behavior of Waste Pine Sawdust Using High Heating Rate TG-FTIR and Py-GC/MS,\" ACS Omega, vol. 7, no. 5, p. 4245, 2022.",
+      "doi": "10.1021/acsomega.1c05907",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8829856/",
+      "notes": "Feedstock library: pine sawdust (Table 1). Open access via PubMed Central."
+    },
+    {
+      "key": "ali2021",
+      "citation": "L. Ali, K. Ahmed Baloch, A. Palamanit, S. A. Raza, S. Laohaprapanon and K. Techato, \"Physicochemical Characterisation and the Prospects of Biofuel Production from Rubberwood Sawdust and Sewage Sludge,\" Sustainability, vol. 13, no. 11, p. 5942, 2021.",
+      "doi": "10.3390/su13115942",
+      "url": "https://www.mdpi.com/2071-1050/13/11/5942",
+      "notes": "Screened out of the feedstock library: proximate analysis does not close (102.36 wt% as received)."
+    },
+    {
+      "key": "beidaghy2019",
+      "citation": "H. Beidaghy Dizaji, T. Zeng, I. Hartmann, D. Enke, T. Schliermann, V. Lenz and M. Bidabadi, \"Generation of High Quality Biogenic Silica by Combustion of Rice Husk and Rice Straw Combined with Pre- and Post-Treatment Strategies—A Review,\" Applied Sciences, vol. 9, no. 6, p. 1083, 2019.",
+      "doi": "10.3390/app9061083",
+      "url": "https://www.mdpi.com/2076-3417/9/6/1083",
+      "notes": "Screened out of the feedstock library: compiled means, not a single sample."
     }
   ]
 }

@@ -24,6 +24,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/feedstocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feedstock Library
+         * @description Published feedstock compositions with references, basis notes and closure-check results.
+         */
+        get: operations["feedstock_library_api_v1_feedstocks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedstocks/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Feedstock Record */
+        get: operations["feedstock_record_api_v1_feedstocks__record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -276,6 +313,11 @@ export interface components {
              */
             feed_rate_kg_h?: number | null;
             /**
+             * Feedstock Id
+             * @description Feedstock library record the inputs were loaded from, if any
+             */
+            feedstock_id?: string | null;
+            /**
              * Feedstock Type
              * @description Feedstock category label
              */
@@ -382,6 +424,70 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /**
+         * FeedstockInputs
+         * @description Values PYROVERSE loads into the calculator — a subset of the published values, never adjusted.
+         */
+        FeedstockInputs: {
+            /** Ash */
+            ash: number;
+            /** Carbon */
+            carbon?: number | null;
+            /** Fixed Carbon */
+            fixed_carbon?: number | null;
+            /** Hydrogen */
+            hydrogen?: number | null;
+            /** Moisture Ar */
+            moisture_ar?: number | null;
+            /** Nitrogen */
+            nitrogen?: number | null;
+            /** Oxygen */
+            oxygen?: number | null;
+            /**
+             * Proximate Basis
+             * @enum {string}
+             */
+            proximate_basis: "ar" | "db";
+            /** Sulfur */
+            sulfur?: number | null;
+            /** Ultimate Basis */
+            ultimate_basis?: ("db" | "daf") | null;
+            /** Volatile Matter */
+            volatile_matter: number;
+        };
+        /** FeedstockLibraryOut */
+        FeedstockLibraryOut: {
+            /** No Verified Record */
+            no_verified_record: components["schemas"]["NoVerifiedRecord"][];
+            /** Records */
+            records: components["schemas"]["FeedstockRecordOut"][];
+            /** Screened Out */
+            screened_out: components["schemas"]["ScreenedOut"][];
+            /** Version */
+            version: string;
+        };
+        /** FeedstockRecordOut */
+        FeedstockRecordOut: {
+            /** Basis Note */
+            basis_note: string;
+            check: components["schemas"]["LibraryCheck"];
+            /** Feedstock Type */
+            feedstock_type: string;
+            /** Id */
+            id: string;
+            inputs: components["schemas"]["FeedstockInputs"];
+            /** Label */
+            label: string;
+            /** Location */
+            location: string;
+            /** Notes */
+            notes: string[];
+            reference: components["schemas"]["ReferenceInfo"];
+            /** Reported */
+            reported: {
+                [key: string]: unknown;
+            };
+        };
         /** FieldError */
         FieldError: {
             /** Field */
@@ -473,6 +579,33 @@ export interface components {
              */
             status: "queued" | "running" | "succeeded" | "failed";
         };
+        /**
+         * LibraryCheck
+         * @description Result of running the record's inputs through biomass.characterization (default tolerance).
+         */
+        LibraryCheck: {
+            /** Message */
+            message?: string | null;
+            /** Passes */
+            passes: boolean;
+            /**
+             * Proximate Total
+             * @description Closure total of the entered proximate analysis, if FC was reported
+             */
+            proximate_total: number | null;
+            /**
+             * Ultimate Total
+             * @description Closure total of the entered ultimate analysis, if O was reported
+             */
+            ultimate_total: number | null;
+        };
+        /** NoVerifiedRecord */
+        NoVerifiedRecord: {
+            /** Feedstock Type */
+            feedstock_type: string;
+            /** Reason */
+            reason: string;
+        };
         /** OverviewOut */
         OverviewOut: {
             latest_run: components["schemas"]["RunSummary"] | null;
@@ -527,6 +660,17 @@ export interface components {
             value: number;
             /** Warnings */
             warnings?: string[];
+        };
+        /** ReferenceInfo */
+        ReferenceInfo: {
+            /** Citation */
+            citation: string;
+            /** Doi */
+            doi?: string | null;
+            /** Key */
+            key: string;
+            /** Url */
+            url?: string | null;
         };
         /** ReferenceOut */
         ReferenceOut: {
@@ -604,6 +748,18 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ScreenedOut */
+        ScreenedOut: {
+            /** Location */
+            location: string;
+            /** Reason */
+            reason: string;
+            reference: components["schemas"]["ReferenceInfo"];
+            /** Reported */
+            reported: {
+                [key: string]: unknown;
+            };
+        };
     };
     responses: never;
     parameters: never;
@@ -633,6 +789,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CharacterizationOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    feedstock_library_api_v1_feedstocks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedstockLibraryOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    feedstock_record_api_v1_feedstocks__record_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedstockRecordOut"];
                 };
             };
             /** @description Validation failed */

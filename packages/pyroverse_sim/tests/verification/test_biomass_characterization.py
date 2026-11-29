@@ -107,3 +107,45 @@ def test_every_basis_closes_to_100(m, vm, a, c, h, n, s):
     ))
     assert sum(q.value for q in r2.ultimate["db"].values()) == pytest.approx(100, abs=1e-8)
     assert sum(q.value for q in r2.ultimate["daf"].values()) == pytest.approx(100, abs=1e-8)
+
+
+# ---- Independent check from absolute masses ----------------------------------
+# Build a sample from masses (kg) of water, ash, volatile matter, fixed carbon and
+# elements, express it in percent on each basis *by definition* (component mass /
+# basis mass), and require characterize() to reproduce every number. This does not
+# reuse the conversion factors of ASTM D3180, so it verifies them.
+
+
+@given(
+    water=st.floats(0, 40), ash=st.floats(0.5, 30), vm=st.floats(10, 80), fc=st.floats(1, 40),
+    c_frac=st.floats(0.40, 0.60), h_frac=st.floats(0.04, 0.08), n_frac=st.floats(0, 0.03), s_frac=st.floats(0, 0.01),
+)
+def test_matches_mass_based_definitions(water, ash, vm, fc, c_frac, h_frac, n_frac, s_frac):
+    total = water + ash + vm + fc
+    dry = total - water
+    daf = dry - ash
+    # elemental masses of the dry ash-free organic matter (C, H, N, S; O is the rest)
+    c, h, n, s = (f * daf for f in (c_frac, h_frac, n_frac, s_frac))
+    o = daf - c - h - n - s
+
+    sample = BiomassSample(
+        "mass-based", "ar",
+        moisture_ar=100 * water / total, volatile_matter=100 * vm / total, ash=100 * ash / total,
+        fixed_carbon=100 * fc / total,
+        ultimate_basis="db", carbon=100 * c / dry, hydrogen=100 * h / dry, nitrogen=100 * n / dry, sulfur=100 * s / dry,
+    )
+    r = characterize(sample)
+
+    tol = dict(rel=1e-9, abs=1e-9)
+    assert _v(r, "proximate", "db", "volatile_matter") == pytest.approx(100 * vm / dry, **tol)
+    assert _v(r, "proximate", "db", "ash") == pytest.approx(100 * ash / dry, **tol)
+    assert _v(r, "proximate", "daf", "volatile_matter") == pytest.approx(100 * vm / daf, **tol)
+    assert _v(r, "proximate", "daf", "fixed_carbon") == pytest.approx(100 * fc / daf, **tol)
+    assert _v(r, "ultimate", "daf", "carbon") == pytest.approx(100 * c / daf, **tol)
+    assert _v(r, "ultimate", "db", "oxygen") == pytest.approx(100 * o / dry, **tol)
+    assert _v(r, "ultimate", "daf", "oxygen") == pytest.approx(100 * o / daf, **tol)
+
+    # molar ratios from absolute moles
+    mol_c = c / ATOMIC_WEIGHTS["C"]
+    assert r.atomic_ratios["H/C"].value == pytest.approx((h / ATOMIC_WEIGHTS["H"]) / mol_c, **tol)
+    assert r.atomic_ratios["O/C"].value == pytest.approx((o / ATOMIC_WEIGHTS["O"]) / mol_c, **tol)

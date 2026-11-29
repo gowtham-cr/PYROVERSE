@@ -14,7 +14,7 @@ export function Tabs<T extends string>({
 }: {
   /** Stable id prefix linking tabs and panels. */
   id: string;
-  tabs: { value: T; label: string; badge?: string }[];
+  tabs: { value: T; label: string; badge?: string; alert?: boolean }[];
   value: T;
   onChange: (v: T) => void;
   label: string;
@@ -40,6 +40,11 @@ export function Tabs<T extends string>({
           >
             {t.label}
             {t.badge && <span className="ml-1.5 text-accent-2">{t.badge}</span>}
+            {t.alert && (
+              <span className="ml-1.5 text-error" aria-label="has errors" title="This tab has input errors">
+                ●
+              </span>
+            )}
             {selected && <span className="absolute inset-x-2 -bottom-px h-px bg-accent" />}
           </button>
         );

@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Calculator, RotateCcw, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ApiError, api, type CharacterizationOut, type FieldErrors } from "../../api/client";
+import { ApiError, api, type CharacterizationOut, type FeedstockRecordOut, type FieldErrors } from "../../api/client";
 import { Chart } from "../../charts/Chart";
 import { Detail } from "../../components/Detail";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
@@ -16,7 +16,17 @@ import { TabPanel, Tabs } from "../../components/ui/Tabs";
 import { useDebounced } from "../../hooks/useDebounced";
 import { shortId } from "../history/RunTable";
 import { proximateByBasisOption, ultimateOption, vanKrevelenOption, vkPointFrom } from "./charts";
-import { asCharacterization, type BiomassForm, buildRequest, EMPTY_FORM, FEEDSTOCK_TYPES, formFromRun } from "./model";
+import { LibraryPicker } from "./LibraryPicker";
+import {
+  asCharacterization,
+  type BiomassForm,
+  buildRequest,
+  EMPTY_FORM,
+  FEEDSTOCK_TYPES,
+  FIELD_TAB,
+  formFromLibrary,
+  formFromRun,
+} from "./model";
 import { ProximateTable, UltimateTable } from "./ResultTables";
 
 type Tab = "proximate" | "ultimate" | "properties";
@@ -33,19 +43,25 @@ function InputsPanel({
   errors,
   tab,
   setTab,
+  onLoadLibrary,
 }: {
   form: BiomassForm;
   set: <K extends keyof BiomassForm>(k: K) => (v: BiomassForm[K]) => void;
   errors: FieldErrors;
   tab: Tab;
   setTab: (t: Tab) => void;
+  onLoadLibrary: (rec: FeedstockRecordOut) => void;
 }) {
+  const tabHasError = (t: Tab) => Object.keys(errors).some((f) => FIELD_TAB[f] === t);
   const e = (k: string) => errors[k] ?? null;
   const proxUnit = form.proximate_basis === "ar" ? "wt% ar" : "wt% db";
   const ultUnit = form.ultimate_basis === "db" ? "wt% db" : "wt% daf";
   return (
     <>
       <div className="grid grid-cols-2 gap-3 p-4">
+        <div className="col-span-2">
+          <LibraryPicker value={form.feedstock_id} onLoad={onLoadLibrary} onManual={() => set("feedstock_id")("")} />
+        </div>
         <div className="col-span-2">
           <TextField label="Sample name" value={form.name} onChange={set("name")} placeholder={`${form.feedstock_type} sample`} />
         </div>
@@ -64,9 +80,9 @@ function InputsPanel({
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: "proximate", label: "Proximate" },
-          { value: "ultimate", label: "Ultimate" },
-          { value: "properties", label: "Properties" },
+          { value: "proximate", label: "Proximate", alert: tabHasError("proximate") },
+          { value: "ultimate", label: "Ultimate", alert: tabHasError("ultimate") },
+          { value: "properties", label: "Properties", alert: tabHasError("properties") },
         ]}
       />
       <TabPanel id="bio-analysis" value={tab} className="p-4 outline-none">
@@ -300,18 +316,25 @@ export function BiomassPage() {
   const serverErrors = calc.error instanceof ApiError ? calc.error.fieldErrors : {};
   const errors: FieldErrors = { ...(built.ok ? {} : built.errors), ...(request && calc.isError ? serverErrors : {}) };
   const result = calc.data;
-  const resultStale = calc.isError || !built.ok || calc.isPlaceholderData;
-  const canSave = built.ok && calc.isSuccess && !calc.isPlaceholderData;
+  // The debounced request lags the form by 250 ms; until it catches up, the shown
+  // result belongs to the previous inputs and must not be reported or saved as current.
+  const pending = built.ok && JSON.stringify(request) !== JSON.stringify(built.request);
+  const current = calc.isSuccess && !calc.isPlaceholderData && !pending;
+  const resultStale = calc.isError || !built.ok || calc.isPlaceholderData || pending;
+  const canSave = built.ok && current;
 
+  const required = form.proximate_basis === "ar" ? "moisture, volatile matter, ash" : "volatile matter, ash";
   const status = !built.ok
     ? built.incomplete
-      ? { tone: "neutral" as const, text: "Awaiting required inputs (moisture, volatile matter, ash)" }
+      ? { tone: "neutral" as const, text: `Awaiting required inputs (${required})` }
       : { tone: "error" as const, text: "Fix highlighted inputs" }
-    : calc.isFetching
+    : pending || calc.isFetching
       ? { tone: "neutral" as const, text: "Calculating…" }
       : calc.isError
         ? { tone: "error" as const, text: calc.error instanceof ApiError ? calc.error.message : "Calculation failed" }
-        : { tone: "accent" as const, text: "Calculated by backend" };
+        : current
+          ? { tone: "accent" as const, text: "Calculated by backend" }
+          : { tone: "neutral" as const, text: "Calculating…" };
 
   return (
     <div>
@@ -370,7 +393,17 @@ export function BiomassPage() {
 
       <div className="grid items-start gap-5 xl:grid-cols-[400px_1fr]">
         <Panel code="BIO-IN" title="Sample definition" bodyClassName="p-0" className="xl:sticky xl:top-0">
-          <InputsPanel form={form} set={set} errors={errors} tab={tab} setTab={setTab} />
+          <InputsPanel
+            form={form}
+            set={set}
+            errors={errors}
+            tab={tab}
+            setTab={setTab}
+            onLoadLibrary={(rec) => {
+              setForm(formFromLibrary(rec));
+              save.reset();
+            }}
+          />
           <div className="flex items-center gap-2 border-t border-border px-4 py-2.5 text-[11.5px]" aria-live="polite">
             <Calculator className="size-3.5 text-text-secondary" aria-hidden />
             <span className={status.tone === "error" ? "text-error" : status.tone === "accent" ? "text-accent" : "text-text-secondary"}>

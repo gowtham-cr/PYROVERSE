@@ -15,6 +15,8 @@ export type FieldErrors = Record<string, string>;
 export type JobOut = S["JobOut"];
 export type JobKindOut = S["JobKindOut"];
 export type ReferenceOut = S["ReferenceOut"];
+export type FeedstockLibraryOut = S["FeedstockLibraryOut"];
+export type FeedstockRecordOut = S["FeedstockRecordOut"];
 
 /** Every API failure is an RFC 9457 problem (see backend app/core/errors.py). */
 interface ProblemBody {
@@ -82,4 +84,5 @@ export const api = {
   submitJob: (kind: string, params: Record<string, unknown>) =>
     request<JobOut>("/api/v1/jobs", { method: "POST", body: JSON.stringify({ kind, params }) }),
   references: () => request<ReferenceOut[]>("/api/v1/references"),
+  feedstockLibrary: () => request<FeedstockLibraryOut>("/api/v1/feedstocks"),
 };
