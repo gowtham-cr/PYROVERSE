@@ -328,10 +328,36 @@ export interface components {
              */
             fixed_carbon?: number | null;
             /**
+             * Hhv Basis
+             * @description Basis of hhv_measured_mj_kg
+             * @default db
+             * @enum {string}
+             */
+            hhv_basis: "db" | "ar" | "daf";
+            /**
+             * Hhv Condition
+             * @description Measurement condition; not_stated is treated as constant volume (bomb)
+             * @default not_stated
+             * @enum {string}
+             */
+            hhv_condition: "constant_volume" | "constant_pressure" | "not_stated";
+            /**
+             * Hhv Estimate Method
+             * @description Opt-in HHV estimate by correlation; the result is labelled as an estimate
+             * @default none
+             * @enum {string}
+             */
+            hhv_estimate_method: "none" | "channiwala_parikh_2002";
+            /**
              * Hhv Measured Mj Kg
-             * @description MJ/kg, dry basis, measured
+             * @description Measured gross calorific value (HHV), MJ/kg on hhv_basis
              */
             hhv_measured_mj_kg?: number | null;
+            /**
+             * Hhv Source
+             * @description Laboratory, standard or publication
+             */
+            hhv_source?: string | null;
             /** Hydrogen */
             hydrogen?: number | null;
             /**
@@ -380,6 +406,7 @@ export interface components {
             checks: components["schemas"]["ClosureCheckOut"][];
             /** Empirical Formula */
             empirical_formula: string | null;
+            heating_value?: components["schemas"]["HeatingValueOut"] | null;
             /** Model Id */
             model_id: string;
             /** Model Version */
@@ -518,6 +545,43 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "degraded";
+        };
+        /**
+         * HeatingValueOut
+         * @description Heating values (MJ/kg) by basis. Provenance says whether each number is measured, calculated or estimated.
+         */
+        HeatingValueOut: {
+            /** Assumptions */
+            assumptions: string[];
+            estimate_comparison: components["schemas"]["QuantityOut"] | null;
+            /** Hhv Constant Pressure */
+            hhv_constant_pressure: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            /** Hhv Constant Volume */
+            hhv_constant_volume: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            /** Lhv Constant Pressure */
+            lhv_constant_pressure: {
+                [key: string]: components["schemas"]["QuantityOut"];
+            };
+            /** Method */
+            method: ("measured" | "channiwala_parikh_2002") | null;
+            /** Models */
+            models: {
+                [key: string]: string;
+            };
+            /** Notes */
+            notes: string[];
+            /** Published Error */
+            published_error: string | null;
+            /** References */
+            references: {
+                [key: string]: string;
+            };
+            /** Warnings */
+            warnings: string[];
         };
         /** JobCreate */
         JobCreate: {

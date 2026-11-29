@@ -8,6 +8,7 @@ import { Button } from "../../components/ui/Button";
 import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
 import { fmt } from "../../components/ui/Readout";
 import { asCharacterization } from "../biomass/model";
+import { HeatingValuePanel } from "../biomass/HeatingValuePanel";
 import { ProximateTable, UltimateTable } from "../biomass/ResultTables";
 import { formatTime, KIND_LABEL, shortId } from "../history/RunTable";
 
@@ -30,8 +31,15 @@ const INPUT_LABELS: Record<string, string> = {
   particle_size_mm: "Particle size (mm)",
   bulk_density_kg_m3: "Bulk density (kg/m³)",
   feed_rate_kg_h: "Feed rate (kg/h)",
-  hhv_measured_mj_kg: "HHV measured (MJ/kg db)",
+  hhv_measured_mj_kg: "HHV measured (MJ/kg, HHV basis)",
+  hhv_basis: "HHV basis",
+  hhv_condition: "HHV measurement condition",
+  hhv_source: "HHV source",
+  hhv_estimate_method: "HHV correlation estimate",
 };
+
+/** Options that only describe a measured HHV; hidden when none was entered. */
+const HHV_OPTIONS = ["hhv_basis", "hhv_condition"];
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -49,8 +57,10 @@ function BiomassReport({ run }: { run: RunOut }) {
   // Show inputs in a fixed, logical order (stored JSON key order is not meaningful).
   const order = Object.keys(INPUT_LABELS);
   const rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
+  const noMeasuredHhv = run.inputs.hhv_measured_mj_kg === null || run.inputs.hhv_measured_mj_kg === undefined;
+  const usedEstimate = r.heating_value?.method === "channiwala_parikh_2002" || !!r.heating_value?.estimate_comparison;
   const inputs = Object.entries(run.inputs)
-    .filter(([, v]) => v !== null && v !== "")
+    .filter(([k, v]) => v !== null && v !== "" && !(noMeasuredHhv && HHV_OPTIONS.includes(k)))
     .sort(([a], [b]) => rank(a) - rank(b));
   const omitted = Object.entries(run.inputs).filter(([, v]) => v === null).map(([k]) => INPUT_LABELS[k] ?? k);
   return (
@@ -103,6 +113,8 @@ function BiomassReport({ run }: { run: RunOut }) {
             <span className="num text-accent-2">{r.empirical_formula}</span>
           </p>
         )}
+        <h4 className="label mt-5 mb-2">Heating value</h4>
+        <HeatingValuePanel hv={r.heating_value} />
       </Section>
 
       <Section n={3} title="Mass closure checks">
@@ -132,13 +144,17 @@ function BiomassReport({ run }: { run: RunOut }) {
               {w}
             </li>
           ))}
-          <li>Definitional calculations only: no empirical correlations, no AI predictions are included in this run.</li>
+          <li>
+            {usedEstimate
+              ? "Includes an HHV estimated with the Channiwala & Parikh (2002) correlation, labelled Corr: an estimate, not a measured value. No AI predictions are included in this run."
+              : "Definitional and first-law calculations only: no empirical correlations, no AI predictions are included in this run."}
+          </li>
         </ul>
       </Section>
 
       <Section n={5} title="Methods and references">
         <ul className="text-[12px] text-text-secondary">
-          {Object.entries(r.references).map(([k, v]) => (
+          {Object.entries({ ...r.references, ...(r.heating_value?.references ?? {}) }).map(([k, v]) => (
             <li key={k} className="py-0.5">
               <span className="num text-text-primary">[{k}]</span> {v}
             </li>
@@ -149,7 +165,14 @@ function BiomassReport({ run }: { run: RunOut }) {
       <Section n={6} title="Provenance legend">
         <p className="text-[12px] text-text-secondary">
           <Badge>Input</Badge> value entered by the user on its reported basis · <Badge tone="accent">Calc</Badge> engineering
-          calculation · <Badge tone="accent">Calc·Δ</Badge> calculated by difference. AI predictions: none.
+          calculation · <Badge tone="accent">Calc·Δ</Badge> calculated by difference
+          {usedEstimate && (
+            <>
+              {" "}
+              · <Badge tone="warn">Corr</Badge> estimated with a published correlation
+            </>
+          )}
+          . AI predictions: none.
         </p>
       </Section>
     </article>

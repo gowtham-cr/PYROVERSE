@@ -16,6 +16,7 @@ import { TabPanel, Tabs } from "../../components/ui/Tabs";
 import { useDebounced } from "../../hooks/useDebounced";
 import { shortId } from "../history/RunTable";
 import { proximateByBasisOption, ultimateOption, vanKrevelenOption, vkPointFrom } from "./charts";
+import { HeatingValuePanel } from "./HeatingValuePanel";
 import { LibraryPicker } from "./LibraryPicker";
 import {
   asCharacterization,
@@ -167,15 +168,51 @@ function InputsPanel({
             <NumberField label="Feed rate" unit="kg/h" value={form.feed_rate_kg_h} onChange={set("feed_rate_kg_h")} error={e("feed_rate_kg_h")} />
             <NumberField
               label="HHV (measured)"
-              unit="MJ/kg db"
+              unit={`MJ/kg ${form.hhv_basis}`}
               value={form.hhv_measured_mj_kg}
               onChange={set("hhv_measured_mj_kg")}
               error={e("hhv_measured_mj_kg")}
-              hint="Measured only; estimation by correlation is not available yet"
+              hint="Gross calorific value from a calorimeter"
             />
+            <SelectField
+              label="HHV basis"
+              value={form.hhv_basis}
+              onChange={set("hhv_basis")}
+              options={[
+                { value: "db", label: "Dry" },
+                { value: "ar", label: "As-received" },
+                { value: "daf", label: "Dry ash-free" },
+              ]}
+            />
+            <SelectField
+              label="Measurement condition"
+              value={form.hhv_condition}
+              onChange={set("hhv_condition")}
+              options={[
+                { value: "constant_volume", label: "Bomb (constant volume)" },
+                { value: "constant_pressure", label: "Constant pressure" },
+                { value: "not_stated", label: "Not stated" },
+              ]}
+              hint="Not stated is treated as constant volume"
+            />
+            <div className="col-span-2">
+              <TextField label="HHV source" value={form.hhv_source} onChange={set("hhv_source")} placeholder="Lab report, standard or publication" error={e("hhv_source")} />
+            </div>
+            <div className="col-span-2">
+              <Segmented
+                label="Correlation estimate (optional)"
+                value={form.hhv_estimate_method}
+                onChange={set("hhv_estimate_method")}
+                options={[
+                  { value: "none", label: "Off" },
+                  { value: "channiwala_parikh_2002", label: "Channiwala & Parikh (2002)" },
+                ]}
+              />
+            </div>
             <p className="col-span-2 text-[11px] leading-snug text-text-secondary">
-              These properties are stored with the run for downstream modules. They do not enter the current
-              calculations.
+              A measured HHV is always used when entered. The correlation gives an estimate, labelled as such, never a
+              measured value. LHV is calculated from the HHV, hydrogen and moisture. Particle size, bulk density and feed
+              rate are stored with the run for downstream modules.
             </p>
           </div>
         )}
@@ -218,6 +255,10 @@ function Results({ r, savedPoints }: { r: CharacterizationOut; savedPoints: Retu
           )}
         </Panel>
       </div>
+
+      <Panel code="BIO-H" title="Heating value">
+        <HeatingValuePanel hv={r.heating_value} />
+      </Panel>
 
       <div className="grid gap-5 lg:grid-cols-2 2xl:grid-cols-3">
         {charts.map((c) => (

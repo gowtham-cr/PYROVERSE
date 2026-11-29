@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | **Draft for team approval** — prepared 2026-11-29. Nothing in this document is implemented. |
+| Status | **Implemented 2026-11-29 (v1.0.0).** D-HV-1 and D-HV-7 resolved (§3.1, §7.5); the recommended options of the other decisions are applied as defaults pending team confirmation (§16.1). |
 | Milestone | M1 (heating-value item of biomass characterization); prerequisite for M2 |
-| Planned code location | `packages/pyroverse_sim/src/pyroverse_sim/biomass/heating_value.py` |
-| Planned model IDs | `biomass.hhv.measured` 1.0.0 · `biomass.hhv.channiwala_parikh_2002` 1.0.0 · `biomass.lhv.definitional` 1.0.0 |
+| Code location | `packages/pyroverse_sim/src/pyroverse_sim/biomass/heating_value.py`; tests in `packages/pyroverse_sim/tests/verification/test_heating_value.py` and `backend/tests/test_heating_value.py` |
+| Model IDs | `biomass.hhv.measured` 1.0.0 · `biomass.hhv.channiwala_parikh_2002` 1.0.0 · `biomass.lhv.definitional` 1.0.0 |
 | Related documents | [biomass-definitional.md](biomass-definitional.md) · [biomass-feedstock-library.md](biomass-feedstock-library.md) · [architecture.md](../architecture.md) §3.1 · [decisions.md](../decisions.md) |
 
 ## Summary
@@ -16,7 +16,7 @@ PYROVERSE will report the higher heating value (HHV) and lower heating value (LH
 2. When no measured value exists, the user may **explicitly choose** to estimate HHV with the Channiwala & Parikh (2002) correlation. The result is labelled `estimated_correlation`, shown with the published error, and never stored or shown as measured. PYROVERSE never substitutes an estimate on its own.
 3. LHV is **calculated** from HHV, hydrogen and moisture with relations derived from thermodynamic definitions and CODATA constants (§7). An LHV derived from an estimated HHV is itself an estimate.
 
-Section 16 lists the decisions the team must approve before implementation starts.
+Section 16 lists the decisions; §16.1 records how each was resolved or which default is applied.
 
 ---
 
@@ -71,18 +71,20 @@ Verification was done on 2026-11-29. "Verified" means the item was read in the n
 | R7 | IUPAC conventional standard atomic weights | Molar masses (same values as the M1 MSD) | As in the M1 MSD. |
 | R8 | ISO 18125:2017, *Solid biofuels — Determination of calorific value* | Meaning of a measured gross calorific value (bomb calorimeter, constant volume, 25 °C) and of the net value at constant pressure | Title, edition and scope verified from ISO and standards-store listings. **The clause text, including its net-calorific-value formula, was not accessed (paywalled).** |
 | R9 | ASTM D3180 | Basis-conversion relations | As in the M1 MSD. |
+| R10 | Four peer-reviewed open-access papers in Europe PMC that print the R1 equation and cite R1: Gates Open Research 2018 (doi:10.12688/gatesopenres.12870.2, Eq. 1), Evolutionary Applications 2018 (doi:10.1111/eva.12632, §2.4), Journal of Hazardous Materials 2021 (doi:10.1016/j.jhazmat.2021.126570, §2, without the S term) and Molecules 2026 (doi:10.3390/molecules31081236, Table 2 note) | Independent, openly accessible confirmation of the coefficients and of the dry basis | Full texts retrieved from Europe PMC (PMC7383100, PMC6099826, PMC9759463, PMC13118340) and the passages read. |
+| R11 | IPCC, *2006 IPCC Guidelines for National Greenhouse Gas Inventories*, Vol. 2 (Energy), Ch. 1, Box 1.1 "Conversion between gross and net calorific values" | Authoritative, openly accessible cross-check of the LHV relation (§7.5) | PDF text read (page 1.17). |
 
 ### 3.1 What is and is not verified for the correlation
 
 | Item | Status | Source |
 |---|---|---|
-| Coefficients and signs of the equation | Verified: identical in two independent reproductions | R3 Eq. 13, R4 Eq. 3 |
-| Variables in wt% on a dry basis, result in MJ/kg | Verified in one reproduction | R3 |
+| Coefficients and signs of the equation | Verified: identical in six independent reproductions, four of them peer-reviewed and openly accessible | R3, R4, R10 |
+| Variables in wt% on a dry basis, result in MJ/kg | Verified in four reproductions | R3; R10 (Gates Open Research, Evolutionary Applications, Molecules) |
 | Validity ranges of C, H, O, N, S and ash | Verified: original abstract and R3 agree | R2, R3 |
 | Validity range of HHV (4.745–55.345 MJ/kg) | Verified in one reproduction only; not stated in the abstract | R3 |
 | Average absolute error 1.45 %, bias error 0.00 % | Verified in the original abstract | R2 |
 | 225 data points for derivation, 50 more for validation | Verified in the original abstract | R2 |
-| The equation as printed in R1 itself; the definitions of the two error statistics; how oxygen was determined in the source data; whether the source HHVs are constant-volume values | **Not verified** — needs the full text of R1 | Decision D-HV-1 |
+| The equation as printed in R1 itself; the definitions of the two error statistics; how oxygen was determined in the source data; whether the source HHVs are constant-volume values | **Not read** (R1 is paywalled) and not claimed. D-HV-1 is resolved with the independent open sources above; the other three items remain open and are stated as limitations. | D-HV-1 |
 
 ## 4. Bases
 
@@ -272,9 +274,20 @@ where 0.212126 = k<sub>H,vap</sub> − k<sub>H,V</sub>. HV-7 holds because ash r
 
 For the five feedstock-library records, the HV-5 correction lies between −0.0052 and +0.0069 MJ/kg, under 0.04 % of their estimated HHV (test TC-9), because the hydrogen and oxygen terms largely cancel for biomass. It is kept because it is exact, costs nothing and keeps the heating values consistent with the M2 enthalpies (D-HV-7).
 
-### 7.5 Relation to ISO 18125
+### 7.5 Cross-check with IPCC 2006 Box 1.1 (and ISO 18125)
 
-ISO 18125:2017 gives formulae for the net calorific value at constant pressure (R8). Its text was not available, so the constants above are derived independently from R5–R7 and are **not** copied from the standard. Before implementation, a team member with access to the standard should compare HV-9 and HV-10 with it and record the result in this section. Any difference beyond rounding must be explained before implementation (D-HV-7).
+ISO 18125:2017 gives formulae for the net calorific value at constant pressure (R8). Its text was not available, so the constants above are derived independently from R5–R7 and are **not** copied from the standard.
+
+IPCC 2006 (R11, Box 1.1) gives, for as-received figures and "per ISO", in MJ/kg with H, O and M in percent: NCV = GCV − 0.212·H − 0.0245·M − 0.008·O. Written on the same as-received basis (X<sub>ar</sub> = X<sub>d</sub>·(100 − M)/100), HV-9 and HV-10 give:
+
+```
+LHV_p,ar = HHV_V,ar − 0.212126·H_ar − 0.0244263·M − 0.000774722·O_ar − 0.000884899·N_ar
+```
+
+- **Hydrogen and moisture agree** with IPCC to its printed precision (0.212126 against 0.212; 0.02443 against 0.0245).
+- **Oxygen does not agree.** IPCC prints 0.008, ten times the derived 0.000775. Fuel oxygen enters the gross-to-net conversion only through the change in gas moles (§7.1), which is worth 0.000775 MJ/kg per wt%. PYROVERSE keeps the derived value and records the discrepancy here; for 40 wt% oxygen the two differ by 0.29 MJ/kg. A team member with access to ISO 18125 should check which coefficient the standard prints.
+
+D-HV-7 is resolved on this basis: the relation is derived from first principles and agrees with an authoritative open source for the hydrogen and moisture terms.
 
 ## 8. Inputs and outputs
 
@@ -333,7 +346,7 @@ The M1 mechanism is reused. An invalid input raises `CharacterizationError(field
 - **User interface, without redesign.** The Properties tab gains the measured-HHV basis and condition, and a separate opt-in control "Estimate HHV with Channiwala & Parikh (2002)". The results gain a heating-value block with a "Measured" or "Estimate · correlation" badge and the basis on every number; estimates show the published-error text.
 - **Reports and run history** show the method, reference, basis, condition, assumptions and warnings.
 - **Compatibility.** In existing runs `hhv_measured_mj_kg` means a measured dry-basis value. The defaults `hhv_basis = db` and `hhv_condition = not_stated` keep that meaning (D-HV-13).
-- **Code that will change after approval** (nothing is changed now): a new `heating_value.py` with verification tests in `pyroverse_sim`; the backend request and response schemas and the biomass service; the OpenAPI file and TypeScript client; the Properties tab and results panel; this MSD's status.
+- **Implemented in:** `pyroverse_sim/biomass/heating_value.py` with its verification tests; the backend request and response schemas and the biomass service; the OpenAPI file and TypeScript client; the Properties tab, the heating-value results panel (BIO-H) and the run report.
 
 ### 10.2 With the future M2 pyrolysis energy balance
 
@@ -446,6 +459,16 @@ The expected values below come from an independent calculation (exact rational a
 | D-HV-13 | API compatibility | Keep `hhv_measured_mj_kg`; add `hhv_basis` (default `db`), `hhv_condition` (default `not_stated`), `hhv_source` and `hhv_estimate_method` (default `none`) |
 | D-HV-14 | Experimental validation of the correlation on biomass | Approve as planned work (§15); until it is done, no biomass-specific accuracy is claimed |
 
+### 16.1 Status (2026-11-29)
+
+| Decision | Status |
+|---|---|
+| D-HV-1 | **Resolved.** Coefficients and dry basis confirmed by four peer-reviewed open-access papers (R10) in addition to R3 and R4; ranges and error from the original abstract (R2). The original's own equation page is not claimed as read. |
+| D-HV-7 | **Resolved.** First-law derivation, cross-checked with IPCC 2006 Box 1.1 (§7.5); the oxygen-coefficient discrepancy is recorded. |
+| D-HV-2, D-HV-5 | Confirmed by the project team's instruction (measured HHV preferred; estimate optional and labelled). |
+| D-HV-3, D-HV-4, D-HV-6, D-HV-8 to D-HV-13 | Recommended option implemented as the default; awaiting team confirmation. Each is a small, local change if the team decides otherwise. |
+| D-HV-14 | Planned work; no biomass-specific accuracy is claimed. |
+
 ---
 
 ## Appendix A — hand calculations
@@ -480,3 +503,4 @@ HV-8, HV-2      : gross ar = 20.000 × 0.80 = 16.000000;  gross daf = 20.000 × 
 | Date | Version | Change |
 |---|---|---|
 | 2026-11-29 | Draft 1 | Prepared for team review. Nothing implemented. |
+| 2026-11-29 | 1.0 | Implemented. D-HV-1 resolved with open-access sources (R10); D-HV-7 resolved with the IPCC cross-check (R11, §7.5); defaults applied for the remaining decisions (§16.1). |

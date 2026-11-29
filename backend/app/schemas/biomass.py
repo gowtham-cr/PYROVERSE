@@ -28,7 +28,17 @@ class BiomassSampleIn(BaseModel):
     particle_size_mm: float | None = Field(default=None, gt=0, description="mm")
     bulk_density_kg_m3: float | None = Field(default=None, gt=0, description="kg/m3")
     feed_rate_kg_h: float | None = Field(default=None, gt=0, description="kg/h")
-    hhv_measured_mj_kg: float | None = Field(default=None, gt=0, lt=60, description="MJ/kg, dry basis, measured")
+    hhv_measured_mj_kg: float | None = Field(
+        default=None, gt=0, lt=60, description="Measured gross calorific value (HHV), MJ/kg on hhv_basis"
+    )
+    hhv_basis: Literal["db", "ar", "daf"] = Field(default="db", description="Basis of hhv_measured_mj_kg")
+    hhv_condition: Literal["constant_volume", "constant_pressure", "not_stated"] = Field(
+        default="not_stated", description="Measurement condition; not_stated is treated as constant volume (bomb)"
+    )
+    hhv_source: str | None = Field(default=None, max_length=300, description="Laboratory, standard or publication")
+    hhv_estimate_method: Literal["none", "channiwala_parikh_2002"] = Field(
+        default="none", description="Opt-in HHV estimate by correlation; the result is labelled as an estimate"
+    )
     feedstock_type: str | None = Field(default=None, max_length=100, description="Feedstock category label")
     feedstock_id: str | None = Field(
         default=None, max_length=100, description="Feedstock library record the inputs were loaded from, if any"
@@ -43,6 +53,22 @@ class ClosureCheckOut(BaseModel):
     passed: bool
 
 
+class HeatingValueOut(BaseModel):
+    """Heating values (MJ/kg) by basis. Provenance says whether each number is measured, calculated or estimated."""
+
+    method: Literal["measured", "channiwala_parikh_2002"] | None
+    hhv_constant_volume: dict[str, QuantityOut]
+    hhv_constant_pressure: dict[str, QuantityOut]
+    lhv_constant_pressure: dict[str, QuantityOut]
+    estimate_comparison: QuantityOut | None
+    published_error: str | None
+    models: dict[str, str]
+    warnings: list[str]
+    notes: list[str]
+    assumptions: list[str]
+    references: dict[str, str]
+
+
 class CharacterizationOut(BaseModel):
     model_id: str
     model_version: str
@@ -54,3 +80,4 @@ class CharacterizationOut(BaseModel):
     warnings: list[str]
     assumptions: list[str]
     references: dict[str, str]
+    heating_value: HeatingValueOut | None = None

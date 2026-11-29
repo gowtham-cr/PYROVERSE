@@ -2,14 +2,31 @@
 
 from dataclasses import asdict
 
-from app.schemas.biomass import BiomassSampleIn, CharacterizationOut, ClosureCheckOut
+from app.schemas.biomass import BiomassSampleIn, CharacterizationOut, ClosureCheckOut, HeatingValueOut
 from app.schemas.envelope import QuantityOut
 from app.services.feedstocks import differing_fields, get_record
-from pyroverse_sim.biomass import BiomassSample, CharacterizationError, characterize
+from pyroverse_sim.biomass import (
+    BiomassSample,
+    CharacterizationError,
+    HeatingValueInput,
+    characterize,
+    heating_value,
+)
 
 PHYSICS_FIELDS = {
-    "name", "proximate_basis", "moisture_ar", "volatile_matter", "fixed_carbon", "ash", "ultimate_basis",
-    "carbon", "hydrogen", "nitrogen", "sulfur", "oxygen", "closure_tolerance",
+    "name",
+    "proximate_basis",
+    "moisture_ar",
+    "volatile_matter",
+    "fixed_carbon",
+    "ash",
+    "ultimate_basis",
+    "carbon",
+    "hydrogen",
+    "nitrogen",
+    "sulfur",
+    "oxygen",
+    "closure_tolerance",
 }
 
 
@@ -32,9 +49,23 @@ def run_characterization(sample: BiomassSampleIn) -> CharacterizationOut:
             )
 
     r = characterize(BiomassSample(**sample.model_dump(include=PHYSICS_FIELDS)))
+    hv = heating_value(
+        HeatingValueInput(
+            hhv_measured=sample.hhv_measured_mj_kg,
+            hhv_basis=sample.hhv_basis,
+            hhv_condition=sample.hhv_condition,
+            estimate_method=sample.hhv_estimate_method,
+        ),
+        r,
+    )
 
     def section(d):
         return {b: {k: QuantityOut.from_quantity(q) for k, q in vals.items()} for b, vals in d.items()}
+
+    def by_basis(d):
+        return {b: QuantityOut.from_quantity(q) for b, q in d.items()}
+
+    hv_notes = [f"HHV source: {sample.hhv_source}"] if sample.hhv_source and hv.method == "measured" else []
 
     return CharacterizationOut(
         model_id=r.model_id,
@@ -47,4 +78,17 @@ def run_characterization(sample: BiomassSampleIn) -> CharacterizationOut:
         warnings=library_warnings + r.warnings,
         assumptions=r.assumptions + library_notes,
         references=r.references,
+        heating_value=HeatingValueOut(
+            method=hv.method,
+            hhv_constant_volume=by_basis(hv.hhv_constant_volume),
+            hhv_constant_pressure=by_basis(hv.hhv_constant_pressure),
+            lhv_constant_pressure=by_basis(hv.lhv_constant_pressure),
+            estimate_comparison=QuantityOut.from_quantity(hv.estimate_comparison) if hv.estimate_comparison else None,
+            published_error=hv.published_error,
+            models=hv.models,
+            warnings=hv.warnings,
+            notes=hv_notes + hv.notes,
+            assumptions=hv.assumptions,
+            references=hv.references,
+        ),
     )

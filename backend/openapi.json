@@ -111,6 +111,38 @@
             "description": "wt%; omitted = by difference",
             "title": "Fixed Carbon"
           },
+          "hhv_basis": {
+            "default": "db",
+            "description": "Basis of hhv_measured_mj_kg",
+            "enum": [
+              "db",
+              "ar",
+              "daf"
+            ],
+            "title": "Hhv Basis",
+            "type": "string"
+          },
+          "hhv_condition": {
+            "default": "not_stated",
+            "description": "Measurement condition; not_stated is treated as constant volume (bomb)",
+            "enum": [
+              "constant_volume",
+              "constant_pressure",
+              "not_stated"
+            ],
+            "title": "Hhv Condition",
+            "type": "string"
+          },
+          "hhv_estimate_method": {
+            "default": "none",
+            "description": "Opt-in HHV estimate by correlation; the result is labelled as an estimate",
+            "enum": [
+              "none",
+              "channiwala_parikh_2002"
+            ],
+            "title": "Hhv Estimate Method",
+            "type": "string"
+          },
           "hhv_measured_mj_kg": {
             "anyOf": [
               {
@@ -122,8 +154,21 @@
                 "type": "null"
               }
             ],
-            "description": "MJ/kg, dry basis, measured",
+            "description": "Measured gross calorific value (HHV), MJ/kg on hhv_basis",
             "title": "Hhv Measured Mj Kg"
+          },
+          "hhv_source": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Laboratory, standard or publication",
+            "title": "Hhv Source"
           },
           "hydrogen": {
             "anyOf": [
@@ -284,6 +329,16 @@
               }
             ],
             "title": "Empirical Formula"
+          },
+          "heating_value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeatingValueOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "model_id": {
             "title": "Model Id",
@@ -697,6 +752,118 @@
           "components"
         ],
         "title": "HealthOut",
+        "type": "object"
+      },
+      "HeatingValueOut": {
+        "description": "Heating values (MJ/kg) by basis. Provenance says whether each number is measured, calculated or estimated.",
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "estimate_comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hhv_constant_pressure": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuantityOut"
+            },
+            "title": "Hhv Constant Pressure",
+            "type": "object"
+          },
+          "hhv_constant_volume": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuantityOut"
+            },
+            "title": "Hhv Constant Volume",
+            "type": "object"
+          },
+          "lhv_constant_pressure": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuantityOut"
+            },
+            "title": "Lhv Constant Pressure",
+            "type": "object"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "measured",
+                  "channiwala_parikh_2002"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "models": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "object"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "published_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Error"
+          },
+          "references": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "References",
+            "type": "object"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "method",
+          "hhv_constant_volume",
+          "hhv_constant_pressure",
+          "lhv_constant_pressure",
+          "estimate_comparison",
+          "published_error",
+          "models",
+          "warnings",
+          "notes",
+          "assumptions",
+          "references"
+        ],
+        "title": "HeatingValueOut",
         "type": "object"
       },
       "JobCreate": {

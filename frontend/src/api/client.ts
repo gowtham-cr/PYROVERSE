@@ -4,6 +4,7 @@ type S = components["schemas"];
 export type HealthOut = S["HealthOut"];
 export type BiomassSampleIn = S["BiomassSampleIn"];
 export type CharacterizationOut = S["CharacterizationOut"];
+export type HeatingValueOut = S["HeatingValueOut"];
 export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];

@@ -38,7 +38,16 @@ export interface BiomassForm {
   bulk_density_kg_m3: string;
   feed_rate_kg_h: string;
   hhv_measured_mj_kg: string;
+  hhv_basis: HhvBasis;
+  hhv_condition: HhvCondition;
+  hhv_source: string;
+  /** Opt-in correlation estimate; never used to fill in a measured value. */
+  hhv_estimate_method: HhvEstimate;
 }
+
+export type HhvBasis = "db" | "ar" | "daf";
+export type HhvCondition = "constant_volume" | "constant_pressure" | "not_stated";
+export type HhvEstimate = "none" | "channiwala_parikh_2002";
 
 export const EMPTY_FORM: BiomassForm = {
   name: "",
@@ -61,6 +70,10 @@ export const EMPTY_FORM: BiomassForm = {
   bulk_density_kg_m3: "",
   feed_rate_kg_h: "",
   hhv_measured_mj_kg: "",
+  hhv_basis: "db",
+  hhv_condition: "not_stated",
+  hhv_source: "",
+  hhv_estimate_method: "none",
 };
 
 const NUMERIC: (keyof BiomassForm)[] = [
@@ -124,6 +137,10 @@ export function buildRequest(f: BiomassForm): BuildResult {
     bulk_density_kg_m3: num.bulk_density_kg_m3 ?? null,
     feed_rate_kg_h: num.feed_rate_kg_h ?? null,
     hhv_measured_mj_kg: num.hhv_measured_mj_kg ?? null,
+    hhv_basis: f.hhv_basis,
+    hhv_condition: f.hhv_condition,
+    hhv_source: f.hhv_source.trim() || null,
+    hhv_estimate_method: f.hhv_estimate_method,
     feedstock_type: f.feedstock_type,
     feedstock_id: f.feedstock_id || null,
     data_source: f.data_source.trim() || null,
@@ -143,6 +160,11 @@ export function formFromRun(run: RunOut): BiomassForm {
     data_source: s("data_source"),
     proximate_basis: i.proximate_basis === "db" ? "db" : "ar",
     ultimate_basis: i.ultimate_basis === "daf" ? "daf" : "db",
+    hhv_basis: i.hhv_basis === "ar" || i.hhv_basis === "daf" ? i.hhv_basis : "db",
+    hhv_condition:
+      i.hhv_condition === "constant_volume" || i.hhv_condition === "constant_pressure" ? i.hhv_condition : "not_stated",
+    hhv_source: s("hhv_source"),
+    hhv_estimate_method: i.hhv_estimate_method === "channiwala_parikh_2002" ? "channiwala_parikh_2002" : "none",
     ...Object.fromEntries(NUMERIC.map((k) => [k, s(k)])),
   } as BiomassForm;
 }
@@ -190,6 +212,10 @@ export const FIELD_TAB: Record<string, "proximate" | "ultimate" | "properties"> 
   bulk_density_kg_m3: "properties",
   feed_rate_kg_h: "properties",
   hhv_measured_mj_kg: "properties",
+  hhv_basis: "properties",
+  hhv_condition: "properties",
+  hhv_source: "properties",
+  hhv_estimate_method: "properties",
 };
 
 export const BASIS_LABEL: Record<string, string> = { ar: "As-received", db: "Dry", daf: "Dry ash-free" };

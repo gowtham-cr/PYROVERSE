@@ -48,7 +48,7 @@ Outputs: proximate on ar (if M given), db, daf; ultimate on db and daf; H/C, O/C
 5. Oxygen by difference also contains every element without an input field (for example chlorine); this is stated in the result's assumptions.
 
 ## 7. Validity range and limitations
-Definitions only: no empirical correlations, no fitted parameters, so there is no experimental validation to perform. Correctness is established by verification tests. HHV estimation and the cited feedstock catalogue are **not** part of this model and wait for the full M1 MSD.
+Definitions only: no empirical correlations, no fitted parameters, so there is no experimental validation to perform. Correctness is established by verification tests. Heating values (HHV/LHV) are a separate model: [biomass-heating-value.md](biomass-heating-value.md). The cited feedstock catalogue is described in [biomass-feedstock-library.md](biomass-feedstock-library.md).
 
 ## 8. Numerical method
 Closed-form arithmetic; no solver.

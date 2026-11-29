@@ -29,7 +29,7 @@
 | D-8 | Auth: Supabase Auth from v1, or single-user first | Single-user in M0 |
 | D-9 | PDF reports: dark only, or dark + print-friendly | — |
 | D-10 | Deadline and team size | — |
-| D-11 | Heating-value MSD (HHV/LHV): decisions D-HV-1 … D-HV-14 in [methodology/biomass-heating-value.md](methodology/biomass-heating-value.md) §16 | Not implemented; waiting for approval (draft 2026-11-29) |
+| D-11 | Heating-value MSD (HHV/LHV): decisions D-HV-1 … D-HV-14 in [methodology/biomass-heating-value.md](methodology/biomass-heating-value.md) §16 | Implemented 2026-11-29. D-HV-1 and D-HV-7 resolved (open-access sources; IPCC cross-check). D-HV-2 and D-HV-5 confirmed by the team's instruction. Recommended options applied as defaults for D-HV-3, -4, -6 and -8 … -13, awaiting confirmation (MSD §16.1) |
 
 ## M0 implementation notes (2026-11-28)
 

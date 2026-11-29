@@ -203,3 +203,111 @@ describe("feedstock library", () => {
     expect(screen.getByRole("tab", { name: /^Proximate$/ })).toBeInTheDocument();
   });
 });
+
+const hq = (value: number, provenance: string, basis: string) => ({
+  value,
+  unit: "MJ/kg",
+  provenance,
+  basis,
+  source: null,
+  assumptions: [],
+  warnings: [],
+});
+const PUBLISHED_ERROR =
+  "Estimate — Channiwala & Parikh (2002) correlation. Published average absolute error 1.45 %, bias error 0.00 % (authors' dataset: 225 + 50 fuels of all types). Not a measured value.";
+const heatingValue = (method: "measured" | "channiwala_parikh_2002") => {
+  const p = method === "measured" ? "engineering_calculation" : "estimated_correlation";
+  return {
+    method,
+    hhv_constant_volume: { db: hq(20, method === "measured" ? "user_input" : p, "db"), ar: hq(18, p, "ar") },
+    hhv_constant_pressure: { db: hq(20.005458, p, "db") },
+    lhv_constant_pressure: { db: hq(18.695815, p, "db"), ar: hq(14.468126, p, "ar") },
+    estimate_comparison: method === "measured" ? hq(21.008741, "estimated_correlation", "db") : null,
+    published_error: method === "measured" ? null : PUBLISHED_ERROR,
+    models: { "biomass.lhv.definitional": "1.0.0" },
+    warnings: method === "measured" ? ["A measured HHV is available: only the measured value is used downstream."] : [],
+    notes: [],
+    assumptions: [],
+    references: {},
+  };
+};
+
+describe("heating value", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends nothing to estimate unless the user opts in", () => {
+    const built = buildRequest({ ...EMPTY_FORM, moisture_ar: "10", volatile_matter: "63", ash: "9" });
+    expect(built.ok && built.request).toMatchObject({
+      hhv_measured_mj_kg: null,
+      hhv_basis: "db",
+      hhv_condition: "not_stated",
+      hhv_source: null,
+      hhv_estimate_method: "none",
+    });
+  });
+
+  it("sends the measured HHV with its basis, condition and the explicit estimate choice", async () => {
+    const fetchMock = mockApi({
+      "GET /api/v1/health": HEALTHY,
+      "GET /api/v1/runs/full": [],
+      "POST /api/v1/biomass/characterize": { ...RESULT, heating_value: heatingValue("measured") },
+    });
+    renderBiomass();
+    fireEvent.change(field(/Moisture/), { target: { value: "10" } });
+    fireEvent.change(field(/Volatile matter/), { target: { value: "63" } });
+    fireEvent.change(field(/^Ash/), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("tab", { name: /Properties/ }));
+    fireEvent.change(field(/HHV \(measured\)/), { target: { value: "18" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /HHV basis/ }), { target: { value: "ar" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /Measurement condition/ }), { target: { value: "constant_volume" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Channiwala & Parikh (2002)" }));
+    expect(await screen.findByText("Measured HHV", {}, { timeout: 2000 })).toBeInTheDocument();
+    const bodies = fetchMock.mock.calls.filter(([u]) => String(u).includes("characterize")).map(([, i]) => JSON.parse(String(i!.body)));
+    expect(bodies.at(-1)).toMatchObject({
+      hhv_measured_mj_kg: 18,
+      hhv_basis: "ar",
+      hhv_condition: "constant_volume",
+      hhv_estimate_method: "channiwala_parikh_2002",
+    });
+    // The estimate is shown only as a labelled comparison next to the measured value.
+    expect(screen.getByText(/Correlation estimate for comparison/)).toBeInTheDocument();
+    expect(screen.getByText("21.009 MJ/kg db")).toBeInTheDocument();
+    expect(screen.queryByText(PUBLISHED_ERROR)).not.toBeInTheDocument();
+  });
+
+  it("labels an estimated HHV and everything derived from it as an estimate", async () => {
+    mockApi({
+      "GET /api/v1/health": HEALTHY,
+      "GET /api/v1/runs/full": [],
+      "POST /api/v1/biomass/characterize": { ...RESULT, heating_value: heatingValue("channiwala_parikh_2002") },
+    });
+    renderBiomass();
+    fireEvent.change(field(/Moisture/), { target: { value: "10" } });
+    fireEvent.change(field(/Volatile matter/), { target: { value: "63" } });
+    fireEvent.change(field(/^Ash/), { target: { value: "9" } });
+    const panel = await screen.findByTestId("heating-value", {}, { timeout: 2000 });
+    expect(panel).toHaveTextContent("Estimate · Channiwala & Parikh (2002)");
+    expect(panel).toHaveTextContent(PUBLISHED_ERROR);
+    expect(panel).not.toHaveTextContent("Measured HHV");
+    // Every value carries the correlation badge, none the input badge.
+    expect(panel.querySelectorAll('[title="Estimated with a published correlation"]').length).toBe(5);
+    expect(panel.querySelectorAll('[title="Value entered by the user"]').length).toBe(0);
+    expect(panel).toHaveTextContent("18.696");
+  });
+
+  it("explains how to get a heating value when none was requested", async () => {
+    mockApi({
+      "GET /api/v1/health": HEALTHY,
+      "GET /api/v1/runs/full": [],
+      "POST /api/v1/biomass/characterize": {
+        ...RESULT,
+        heating_value: { ...heatingValue("measured"), method: null, notes: ["No heating value: enter a measured HHV or select the Channiwala–Parikh estimate."] },
+      },
+    });
+    renderBiomass();
+    fireEvent.change(field(/Moisture/), { target: { value: "10" } });
+    fireEvent.change(field(/Volatile matter/), { target: { value: "63" } });
+    fireEvent.change(field(/^Ash/), { target: { value: "9" } });
+    expect(await screen.findByText(/enter a measured HHV or select/, {}, { timeout: 2000 })).toBeInTheDocument();
+  });
+});
