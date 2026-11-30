@@ -230,6 +230,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ml/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Datasets
+         * @description Datasets considered for M7: source, licence, data origin and how each is used (or why not).
+         */
+        get: operations["datasets_api_v1_ml_datasets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ml/hhv/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Predict Hhv
+         * @description ML prediction of HHV (dry basis) from ultimate analysis, with a 90 % interval and a domain check.
+         */
+        post: operations["predict_hhv_api_v1_ml_hhv_predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ml/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Models
+         * @description Prediction tasks with their status and the HHV baseline's model card (starts training on first call).
+         */
+        get: operations["models_api_v1_ml_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/overview": {
         parameters: {
             query?: never;
@@ -741,6 +801,15 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** CompilationOut */
+        CompilationOut: {
+            /** Citation */
+            citation: string;
+            /** Doi */
+            doi: string;
+            /** Id */
+            id: string;
+        };
         /** ComponentOut */
         ComponentOut: {
             /** Composition Known */
@@ -767,6 +836,86 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "unavailable";
+        };
+        /** CurationOut */
+        CurationOut: {
+            /** By Source */
+            by_source: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Dataset */
+            dataset: string;
+            /** Exclusions By Reason */
+            exclusions_by_reason: {
+                [key: string]: number;
+            };
+            /** Groups */
+            groups: number;
+            /** Rows Kept */
+            rows_kept: number;
+            /** Rows Read */
+            rows_read: number;
+            /** Source Sha256 */
+            source_sha256: string;
+        };
+        /** DatasetOut */
+        DatasetOut: {
+            /** Authors */
+            authors?: string | null;
+            /** Companion Article */
+            companion_article?: string | null;
+            /**
+             * Compilations
+             * @default []
+             */
+            compilations: components["schemas"]["CompilationOut"][];
+            /** Data Origin */
+            data_origin: string;
+            /** Doi */
+            doi?: string | null;
+            /** Id */
+            id: string;
+            /** Licence */
+            licence: string;
+            /** Repository */
+            repository: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "used" | "deferred" | "insufficient" | "excluded";
+            /** Title */
+            title: string;
+            /** Traceability */
+            traceability?: string | null;
+            /** Url */
+            url: string;
+            /** Use */
+            use: string;
+            /** Year */
+            year?: number | null;
+        };
+        /** DatasetsOut */
+        DatasetsOut: {
+            curation: components["schemas"]["CurationOut"];
+            /** Datasets */
+            datasets: components["schemas"]["DatasetOut"][];
+        };
+        /** DomainOut */
+        DomainOut: {
+            /** Nn Distance Threshold */
+            nn_distance_threshold: number;
+            /** Ranges Wt Pct */
+            ranges_wt_pct: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            };
+            /** Test In Domain Fraction */
+            test_in_domain_fraction: number;
         };
         /** ElementRowOut */
         ElementRowOut: {
@@ -1260,6 +1409,74 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** HhvPredictIn */
+        HhvPredictIn: {
+            /**
+             * Carbon
+             * @description wt% dry basis
+             */
+            carbon?: number | null;
+            /**
+             * Feed Run Id
+             * @description Saved biomass run (its dry-basis ultimate analysis)
+             */
+            feed_run_id?: string | null;
+            /** Hydrogen */
+            hydrogen?: number | null;
+            /** Nitrogen */
+            nitrogen?: number | null;
+            /** Oxygen */
+            oxygen?: number | null;
+            /** Sulfur */
+            sulfur?: number | null;
+        };
+        /** HhvPredictOut */
+        HhvPredictOut: {
+            /** Domain Notes */
+            domain_notes: string[];
+            /**
+             * Hhv Mj Kg
+             * @description Predicted HHV, MJ/kg dry basis (ML)
+             */
+            hhv_mj_kg: number;
+            /** In Domain */
+            in_domain: boolean;
+            /** Inputs Wt Pct Db */
+            inputs_wt_pct_db: {
+                [key: string]: number;
+            };
+            /** Level */
+            level: number;
+            /** Lower Mj Kg */
+            lower_mj_kg: number;
+            /**
+             * Measured Hhv Mj Kg Db
+             * @description Measured HHV entered in M1, for comparison only
+             */
+            measured_hhv_mj_kg_db: number | null;
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Nn Distance */
+            nn_distance: number;
+            /**
+             * Provenance
+             * @constant
+             */
+            provenance: "ml_prediction";
+            /**
+             * Reference Cp Mj Kg
+             * @description Channiwala & Parikh (2002) on the same input (engineering estimate)
+             */
+            reference_cp_mj_kg: number;
+            /** Source */
+            source: string;
+            /** Upper Mj Kg */
+            upper_mj_kg: number;
+            /** Warnings */
+            warnings: string[];
+        };
         /** ImpliedOut */
         ImpliedOut: {
             /** Components */
@@ -1277,6 +1494,17 @@ export interface components {
              * @enum {string}
              */
             side: "outlet" | "inlet";
+        };
+        /** IntervalOut */
+        IntervalOut: {
+            /** Half Width Mj Kg */
+            half_width_mj_kg: number;
+            /** Level */
+            level: number;
+            /** Method */
+            method: string;
+            /** Test Coverage */
+            test_coverage: number;
         };
         /** JobCreate */
         JobCreate: {
@@ -1387,6 +1615,21 @@ export interface components {
              */
             ultimate_total: number | null;
         };
+        /** LocoOut */
+        LocoOut: {
+            /** Held Out Source */
+            held_out_source: string;
+            /** Mae */
+            mae: number;
+            /** N */
+            n: number;
+            /** N Train */
+            n_train: number;
+            /** R2 */
+            r2: number;
+            /** Rmse */
+            rmse: number;
+        };
         /** MethodDifferenceOut */
         MethodDifferenceOut: {
             /** Difference Kw */
@@ -1399,6 +1642,75 @@ export interface components {
             reported_kw: number;
             /** Stream */
             stream: string;
+        };
+        /** MetricsOut */
+        MetricsOut: {
+            /** Mae */
+            mae: number;
+            /** N */
+            n: number;
+            /** R2 */
+            r2: number;
+            /** Rmse */
+            rmse: number;
+        };
+        /** ModelCardOut */
+        ModelCardOut: {
+            /** Dataset */
+            dataset: string;
+            /** Dataset Sha256 */
+            dataset_sha256: string;
+            domain: components["schemas"]["DomainOut"];
+            interval: components["schemas"]["IntervalOut"];
+            /** Leave One Compilation Out */
+            leave_one_compilation_out: components["schemas"]["LocoOut"][];
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** N Groups */
+            n_groups: number;
+            /** N Rows */
+            n_rows: number;
+            /** Provenance */
+            provenance: string;
+            reference_channiwala_parikh_test: components["schemas"]["MetricsOut"];
+            /** Selected */
+            selected: string;
+            /** Selection Rule */
+            selection_rule: string;
+            /** Split */
+            split: {
+                [key: string]: string | number;
+            };
+            /** Task */
+            task: string;
+            /** Test */
+            test: {
+                [key: string]: components["schemas"]["MetricsOut"];
+            };
+            /** Validation */
+            validation: {
+                [key: string]: components["schemas"]["ValidationOut"];
+            };
+        };
+        /** ModelsOut */
+        ModelsOut: {
+            card?: components["schemas"]["ModelCardOut"] | null;
+            /** Detail */
+            detail?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "training" | "ready" | "failed";
+            /** Tasks */
+            tasks: components["schemas"]["TaskOut"][];
+            /**
+             * Test Points
+             * @default []
+             */
+            test_points: components["schemas"]["TestPointOut"][];
         };
         /** NoVerifiedRecord */
         NoVerifiedRecord: {
@@ -1827,6 +2139,24 @@ export interface components {
             /** Stream Id */
             stream_id: string;
         };
+        /** TaskOut */
+        TaskOut: {
+            /** Id */
+            id: string;
+            /** Model Id */
+            model_id: string | null;
+            /** Note */
+            note: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "trained" | "pending";
+            /** Targets */
+            targets: string;
+            /** Task */
+            task: string;
+        };
         /** TemperatureProgrammeIn */
         TemperatureProgrammeIn: {
             /**
@@ -1850,6 +2180,17 @@ export interface components {
              * @description Final (hold) temperature, °C
              */
             tf_c: number;
+        };
+        /** TestPointOut */
+        TestPointOut: {
+            /** Measured */
+            measured: number;
+            /** Name */
+            name: string;
+            /** Predicted */
+            predicted: number;
+            /** Source */
+            source: string;
         };
         /** TwinMetric */
         TwinMetric: {
@@ -2070,6 +2411,19 @@ export interface components {
             summary: {
                 [key: string]: number | string | null;
             };
+        };
+        /** ValidationOut */
+        ValidationOut: {
+            /** Folds */
+            folds: components["schemas"]["MetricsOut"][];
+            /** Mae Mean */
+            mae_mean: number;
+            /** Mae Sd */
+            mae_sd: number;
+            /** R2 Mean */
+            r2_mean: number;
+            /** Rmse Mean */
+            rmse_mean: number;
         };
     };
     responses: never;
@@ -2611,6 +2965,130 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    datasets_api_v1_ml_datasets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetsOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    predict_hhv_api_v1_ml_hhv_predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HhvPredictIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HhvPredictOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    models_api_v1_ml_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsOut"];
+                };
             };
             /** @description Validation failed */
             422: {

@@ -16,7 +16,8 @@ Each engineering model has a [Model Specification Document](docs/methodology/REA
 | M4 Gasification | Equilibrium baseline implemented and verified | 0-D Gibbs equilibrium, 600–1200 °C ([MSD](docs/methodology/gasification-equilibrium.md)) | 1-D zone model, reformer, scale-up; experimental validation |
 | M5 Engineering calculation engine | v1 implemented and verified | Balance audit of saved M2/M3/M4 runs (C, H, O, N, S, ash; unit and overall closure; element flows by difference; missing and estimated properties); gas mixing, heating and cooling with an IAPWS dew-point guard ([MSD](docs/methodology/engineering-calculation-engine.md)) | Condensation (tar, water) not modelled; C2/C3 hydrocarbons not in operations; experimental validation |
 | M6 Digital Twin v1 | v1 implemented and verified | Saved runs in 3D: units at computed temperatures, particle density from computed flows, playback of the M2 time series, inspector with M5 closure ([MSD](docs/methodology/digital-twin.md)) | Spatial fields and zones (1-D zone model), scale-up geometry (D-6), live data link |
-| M7–M10 | Not started | Interface shells only | Visualization engine and multi-run comparison need a milestone (D-15) |
+| M7 AI models | Baseline implemented and verified; gasification and pyrolysis ML pending (data) | Open-data registry with licences; curated HHV dataset (720 measurements, 3 published compilations, MIT); grouped validation, held-out test, leave-one-compilation-out, 90 % conformal interval, domain check; predictions labelled ML ([MSD](docs/methodology/ml-baseline.md)) | Multi-study open experimental data for gasification and pyrolysis; physics-based anomaly checks |
+| M8–M10 | Not started | Interface shells only | Visualization engine and multi-run comparison need a milestone (D-15) |
 
 - Architecture: [docs/architecture.md](docs/architecture.md)
 - Decisions (approved and open): [docs/decisions.md](docs/decisions.md)

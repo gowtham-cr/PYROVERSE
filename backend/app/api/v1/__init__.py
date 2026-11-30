@@ -8,6 +8,7 @@ from app.api.v1 import (
     gasification,
     health,
     jobs,
+    ml,
     pyrolysis,
     references,
     runs,
@@ -25,5 +26,6 @@ router.include_router(gasification.router)
 router.include_router(flowsheets.router)
 router.include_router(calc.router)
 router.include_router(twin.router)
+router.include_router(ml.router)
 router.include_router(jobs.router)
 router.include_router(references.router)

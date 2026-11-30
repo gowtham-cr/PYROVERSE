@@ -708,6 +708,29 @@
         "title": "ClosureCheckOut",
         "type": "object"
       },
+      "CompilationOut": {
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "doi": {
+            "title": "Doi",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "citation",
+          "doi"
+        ],
+        "title": "CompilationOut",
+        "type": "object"
+      },
       "ComponentOut": {
         "properties": {
           "composition_known": {
@@ -782,6 +805,231 @@
           "status"
         ],
         "title": "ComponentStatus",
+        "type": "object"
+      },
+      "CurationOut": {
+        "properties": {
+          "by_source": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "By Source",
+            "type": "object"
+          },
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "exclusions_by_reason": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Exclusions By Reason",
+            "type": "object"
+          },
+          "groups": {
+            "title": "Groups",
+            "type": "integer"
+          },
+          "rows_kept": {
+            "title": "Rows Kept",
+            "type": "integer"
+          },
+          "rows_read": {
+            "title": "Rows Read",
+            "type": "integer"
+          },
+          "source_sha256": {
+            "title": "Source Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset",
+          "source_sha256",
+          "rows_read",
+          "rows_kept",
+          "groups",
+          "by_source",
+          "exclusions_by_reason"
+        ],
+        "title": "CurationOut",
+        "type": "object"
+      },
+      "DatasetOut": {
+        "properties": {
+          "authors": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authors"
+          },
+          "companion_article": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companion Article"
+          },
+          "compilations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CompilationOut"
+            },
+            "title": "Compilations",
+            "type": "array"
+          },
+          "data_origin": {
+            "title": "Data Origin",
+            "type": "string"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "repository": {
+            "title": "Repository",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "used",
+              "deferred",
+              "insufficient",
+              "excluded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "traceability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traceability"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "repository",
+          "url",
+          "licence",
+          "data_origin",
+          "status",
+          "use"
+        ],
+        "title": "DatasetOut",
+        "type": "object"
+      },
+      "DatasetsOut": {
+        "properties": {
+          "curation": {
+            "$ref": "#/components/schemas/CurationOut"
+          },
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetOut"
+            },
+            "title": "Datasets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "datasets",
+          "curation"
+        ],
+        "title": "DatasetsOut",
+        "type": "object"
+      },
+      "DomainOut": {
+        "properties": {
+          "nn_distance_threshold": {
+            "title": "Nn Distance Threshold",
+            "type": "number"
+          },
+          "ranges_wt_pct": {
+            "additionalProperties": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Ranges Wt Pct",
+            "type": "object"
+          },
+          "test_in_domain_fraction": {
+            "title": "Test In Domain Fraction",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ranges_wt_pct",
+          "nn_distance_threshold",
+          "test_in_domain_fraction"
+        ],
+        "title": "DomainOut",
         "type": "object"
       },
       "ElementRowOut": {
@@ -2300,6 +2548,195 @@
         "title": "HeatingValueOut",
         "type": "object"
       },
+      "HhvPredictIn": {
+        "additionalProperties": false,
+        "properties": {
+          "carbon": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "wt% dry basis",
+            "title": "Carbon"
+          },
+          "feed_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Saved biomass run (its dry-basis ultimate analysis)",
+            "title": "Feed Run Id"
+          },
+          "hydrogen": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hydrogen"
+          },
+          "nitrogen": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nitrogen"
+          },
+          "oxygen": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oxygen"
+          },
+          "sulfur": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sulfur"
+          }
+        },
+        "title": "HhvPredictIn",
+        "type": "object"
+      },
+      "HhvPredictOut": {
+        "properties": {
+          "domain_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Domain Notes",
+            "type": "array"
+          },
+          "hhv_mj_kg": {
+            "description": "Predicted HHV, MJ/kg dry basis (ML)",
+            "title": "Hhv Mj Kg",
+            "type": "number"
+          },
+          "in_domain": {
+            "title": "In Domain",
+            "type": "boolean"
+          },
+          "inputs_wt_pct_db": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Inputs Wt Pct Db",
+            "type": "object"
+          },
+          "level": {
+            "title": "Level",
+            "type": "number"
+          },
+          "lower_mj_kg": {
+            "title": "Lower Mj Kg",
+            "type": "number"
+          },
+          "measured_hhv_mj_kg_db": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Measured HHV entered in M1, for comparison only",
+            "title": "Measured Hhv Mj Kg Db"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "nn_distance": {
+            "title": "Nn Distance",
+            "type": "number"
+          },
+          "provenance": {
+            "const": "ml_prediction",
+            "title": "Provenance",
+            "type": "string"
+          },
+          "reference_cp_mj_kg": {
+            "description": "Channiwala & Parikh (2002) on the same input (engineering estimate)",
+            "title": "Reference Cp Mj Kg",
+            "type": "number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "upper_mj_kg": {
+            "title": "Upper Mj Kg",
+            "type": "number"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_version",
+          "provenance",
+          "hhv_mj_kg",
+          "lower_mj_kg",
+          "upper_mj_kg",
+          "level",
+          "in_domain",
+          "domain_notes",
+          "nn_distance",
+          "reference_cp_mj_kg",
+          "inputs_wt_pct_db",
+          "source",
+          "measured_hhv_mj_kg_db",
+          "warnings"
+        ],
+        "title": "HhvPredictOut",
+        "type": "object"
+      },
       "ImpliedOut": {
         "properties": {
           "components": {
@@ -2339,6 +2776,34 @@
           "negative"
         ],
         "title": "ImpliedOut",
+        "type": "object"
+      },
+      "IntervalOut": {
+        "properties": {
+          "half_width_mj_kg": {
+            "title": "Half Width Mj Kg",
+            "type": "number"
+          },
+          "level": {
+            "title": "Level",
+            "type": "number"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "test_coverage": {
+            "title": "Test Coverage",
+            "type": "number"
+          }
+        },
+        "required": [
+          "method",
+          "level",
+          "half_width_mj_kg",
+          "test_coverage"
+        ],
+        "title": "IntervalOut",
         "type": "object"
       },
       "JobCreate": {
@@ -2639,6 +3104,44 @@
         "title": "LibraryCheck",
         "type": "object"
       },
+      "LocoOut": {
+        "properties": {
+          "held_out_source": {
+            "title": "Held Out Source",
+            "type": "string"
+          },
+          "mae": {
+            "title": "Mae",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "n_train": {
+            "title": "N Train",
+            "type": "integer"
+          },
+          "r2": {
+            "title": "R2",
+            "type": "number"
+          },
+          "rmse": {
+            "title": "Rmse",
+            "type": "number"
+          }
+        },
+        "required": [
+          "n",
+          "mae",
+          "rmse",
+          "r2",
+          "held_out_source",
+          "n_train"
+        ],
+        "title": "LocoOut",
+        "type": "object"
+      },
       "MethodDifferenceOut": {
         "properties": {
           "difference_kw": {
@@ -2670,6 +3173,198 @@
           "difference_kw"
         ],
         "title": "MethodDifferenceOut",
+        "type": "object"
+      },
+      "MetricsOut": {
+        "properties": {
+          "mae": {
+            "title": "Mae",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "r2": {
+            "title": "R2",
+            "type": "number"
+          },
+          "rmse": {
+            "title": "Rmse",
+            "type": "number"
+          }
+        },
+        "required": [
+          "n",
+          "mae",
+          "rmse",
+          "r2"
+        ],
+        "title": "MetricsOut",
+        "type": "object"
+      },
+      "ModelCardOut": {
+        "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "dataset_sha256": {
+            "title": "Dataset Sha256",
+            "type": "string"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/DomainOut"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalOut"
+          },
+          "leave_one_compilation_out": {
+            "items": {
+              "$ref": "#/components/schemas/LocoOut"
+            },
+            "title": "Leave One Compilation Out",
+            "type": "array"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "n_groups": {
+            "title": "N Groups",
+            "type": "integer"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "reference_channiwala_parikh_test": {
+            "$ref": "#/components/schemas/MetricsOut"
+          },
+          "selected": {
+            "title": "Selected",
+            "type": "string"
+          },
+          "selection_rule": {
+            "title": "Selection Rule",
+            "type": "string"
+          },
+          "split": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Split",
+            "type": "object"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "test": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MetricsOut"
+            },
+            "title": "Test",
+            "type": "object"
+          },
+          "validation": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ValidationOut"
+            },
+            "title": "Validation",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_version",
+          "task",
+          "dataset",
+          "dataset_sha256",
+          "n_rows",
+          "n_groups",
+          "split",
+          "selected",
+          "selection_rule",
+          "validation",
+          "test",
+          "reference_channiwala_parikh_test",
+          "leave_one_compilation_out",
+          "interval",
+          "domain",
+          "provenance"
+        ],
+        "title": "ModelCardOut",
+        "type": "object"
+      },
+      "ModelsOut": {
+        "properties": {
+          "card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelCardOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "state": {
+            "enum": [
+              "training",
+              "ready",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "test_points": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TestPointOut"
+            },
+            "title": "Test Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "state",
+          "tasks"
+        ],
+        "title": "ModelsOut",
         "type": "object"
       },
       "NoVerifiedRecord": {
@@ -3836,6 +4531,55 @@
         "title": "StreamRef",
         "type": "object"
       },
+      "TaskOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "trained",
+              "pending"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "targets": {
+            "title": "Targets",
+            "type": "string"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "task",
+          "targets",
+          "status",
+          "model_id",
+          "note"
+        ],
+        "title": "TaskOut",
+        "type": "object"
+      },
       "TemperatureProgrammeIn": {
         "additionalProperties": false,
         "properties": {
@@ -3870,6 +4614,34 @@
           "hold_min"
         ],
         "title": "TemperatureProgrammeIn",
+        "type": "object"
+      },
+      "TestPointOut": {
+        "properties": {
+          "measured": {
+            "title": "Measured",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "predicted": {
+            "title": "Predicted",
+            "type": "number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "measured",
+          "predicted"
+        ],
+        "title": "TestPointOut",
         "type": "object"
       },
       "TwinMetric": {
@@ -4632,6 +5404,42 @@
         ],
         "title": "UnitOut",
         "type": "object"
+      },
+      "ValidationOut": {
+        "properties": {
+          "folds": {
+            "items": {
+              "$ref": "#/components/schemas/MetricsOut"
+            },
+            "title": "Folds",
+            "type": "array"
+          },
+          "mae_mean": {
+            "title": "Mae Mean",
+            "type": "number"
+          },
+          "mae_sd": {
+            "title": "Mae Sd",
+            "type": "number"
+          },
+          "r2_mean": {
+            "title": "R2 Mean",
+            "type": "number"
+          },
+          "rmse_mean": {
+            "title": "Rmse Mean",
+            "type": "number"
+          }
+        },
+        "required": [
+          "folds",
+          "mae_mean",
+          "mae_sd",
+          "rmse_mean",
+          "r2_mean"
+        ],
+        "title": "ValidationOut",
+        "type": "object"
       }
     }
   },
@@ -5360,6 +6168,148 @@
         "summary": "Job Events",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/v1/ml/datasets": {
+      "get": {
+        "description": "Datasets considered for M7: source, licence, data origin and how each is used (or why not).",
+        "operationId": "datasets_api_v1_ml_datasets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Datasets",
+        "tags": [
+          "ml"
+        ]
+      }
+    },
+    "/api/v1/ml/hhv/predict": {
+      "post": {
+        "description": "ML prediction of HHV (dry basis) from ultimate analysis, with a 90 % interval and a domain check.",
+        "operationId": "predict_hhv_api_v1_ml_hhv_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HhvPredictIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HhvPredictOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Predict Hhv",
+        "tags": [
+          "ml"
+        ]
+      }
+    },
+    "/api/v1/ml/models": {
+      "get": {
+        "description": "Prediction tasks with their status and the HHV baseline's model card (starts training on first call).",
+        "operationId": "models_api_v1_ml_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Models",
+        "tags": [
+          "ml"
         ]
       }
     },

@@ -20,6 +20,10 @@ export type TwinOut = S["TwinOut"];
 export type TwinUnit = S["TwinUnit"];
 export type TwinStream = S["TwinStream"];
 export type TwinTimeline = S["TwinTimeline"];
+export type MlDatasetsOut = S["DatasetsOut"];
+export type MlModelsOut = S["ModelsOut"];
+export type HhvPredictIn = S["HhvPredictIn"];
+export type HhvPredictOut = S["HhvPredictOut"];
 export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];
@@ -106,6 +110,10 @@ export const api = {
   operate: (b: OperationIn) =>
     request<OperationOut>("/api/v1/calc/operations", { method: "POST", body: JSON.stringify(b) }),
   twin: (runId: string) => request<TwinOut>(`/api/v1/twin/${encodeURIComponent(runId)}`),
+  mlDatasets: () => request<MlDatasetsOut>("/api/v1/ml/datasets"),
+  mlModels: () => request<MlModelsOut>("/api/v1/ml/models"),
+  predictHhv: (b: HhvPredictIn) =>
+    request<HhvPredictOut>("/api/v1/ml/hhv/predict", { method: "POST", body: JSON.stringify(b) }),
   runs: (kind?: string) => request<RunSummary[]>(`/api/v1/runs${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),

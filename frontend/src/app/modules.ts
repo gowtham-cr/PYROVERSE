@@ -140,9 +140,9 @@ export const MODULES: ModuleDef[] = [
     group: "Analysis",
     icon: BrainCircuit,
     milestone: "M7",
-    status: "planned",
-    summary: "Validated prediction models and anomaly checks.",
-    available: "No models trained. Requires curated experimental datasets.",
+    status: "live",
+    summary: "Prediction models trained on open experimental data, validated on held-out groups.",
+    available: "HHV baseline from ultimate analysis (720 curated measurements, three published compilations) with grouped validation, held-out test, 90 % interval and domain check. Gasification and pyrolysis models pending: no open multi-study experimental dataset.",
   },
   {
     path: "/reports",

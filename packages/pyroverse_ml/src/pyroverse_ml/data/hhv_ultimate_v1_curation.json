@@ -1,0 +1,629 @@
+{
+ "dataset": "hhv_ultimate_v1",
+ "source_file": "BiomassDataSetUltimate.xlsx",
+ "source_sha256": "ff82a9e2e9d9bb9a36e58bacc863534b3d51f9e2f5b0686facbe10db0d9a10bb",
+ "rows_read": 820,
+ "rows_kept": 720,
+ "groups": 579,
+ "by_source": {
+  "qian2016": {
+   "read": 78,
+   "kept": 78
+  },
+  "nhuchhen2017": {
+   "read": 206,
+   "kept": 203
+  },
+  "ghugare2014": {
+   "read": 536,
+   "kept": 439
+  }
+ },
+ "exclusions_by_reason": {
+  "inconsistent basis": 1,
+  "closure outside 40-100.5 wt%": 3,
+  "duplicate": 96
+ },
+ "excluded": [
+  {
+   "source": "nhuchhen2017",
+   "sheet_row": 103,
+   "name": "Oak wood (small branch)",
+   "reason": "C+H+O+N+S+ash = 102.24 wt% (inconsistent basis)"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 94,
+   "name": "Char From Electronic Scrap",
+   "reason": "C+H+O+N+S = 38.59 wt% outside 40-100.5"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 106,
+   "name": "Chestnut Tree Chips",
+   "reason": "C+H+O+N+S = 100.60 wt% outside 40-100.5"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 234,
+   "name": "Kiwi Branch",
+   "reason": "C+H+O+N+S = 100.51 wt% outside 40-100.5"
+  },
+  {
+   "source": "nhuchhen2017",
+   "sheet_row": 7,
+   "name": "Almond shells",
+   "reason": "duplicate of qian2016 row 49"
+  },
+  {
+   "source": "nhuchhen2017",
+   "sheet_row": 124,
+   "name": "Pine",
+   "reason": "duplicate of nhuchhen2017 row 123"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 2,
+   "name": "Akhrot Shell",
+   "reason": "duplicate of nhuchhen2017 row 8"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 3,
+   "name": "Alabama Oak Wood Waste",
+   "reason": "duplicate of nhuchhen2017 row 3"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 8,
+   "name": "Alfalfa Stems",
+   "reason": "duplicate of nhuchhen2017 row 4"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 11,
+   "name": "Almond Hull",
+   "reason": "duplicate of nhuchhen2017 row 6"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 12,
+   "name": "Almond Hulls",
+   "reason": "duplicate of nhuchhen2017 row 6"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 14,
+   "name": "Almond Prunings",
+   "reason": "duplicate of nhuchhen2017 row 5"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 17,
+   "name": "Almond Shells",
+   "reason": "duplicate of qian2016 row 49"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 35,
+   "name": "Bagasse",
+   "reason": "duplicate of nhuchhen2017 row 10"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 37,
+   "name": "Bamboo Wood*",
+   "reason": "duplicate of nhuchhen2017 row 17"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 54,
+   "name": "Biomass Mix",
+   "reason": "duplicate of nhuchhen2017 row 20"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 62,
+   "name": "Block Wood",
+   "reason": "duplicate of nhuchhen2017 row 24"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 68,
+   "name": "B-Wood",
+   "reason": "duplicate of nhuchhen2017 row 25"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 69,
+   "name": "Cabernet Sauvignon",
+   "reason": "duplicate of nhuchhen2017 row 26"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 73,
+   "name": "Canyonlive Oak",
+   "reason": "duplicate of nhuchhen2017 row 28"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 76,
+   "name": "Casuarina Equisetifolia Leaf",
+   "reason": "duplicate of nhuchhen2017 row 31"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 78,
+   "name": "Casurina Wood",
+   "reason": "duplicate of nhuchhen2017 row 32"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 93,
+   "name": "Chaparral Wood",
+   "reason": "duplicate of nhuchhen2017 row 34"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 117,
+   "name": "Coconut Coir Pith",
+   "reason": "duplicate of nhuchhen2017 row 37"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 119,
+   "name": "Coconut Shell",
+   "reason": "duplicate of nhuchhen2017 row 39"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 122,
+   "name": "Coffee Husk",
+   "reason": "duplicate of nhuchhen2017 row 40"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 129,
+   "name": "Corn Stover",
+   "reason": "duplicate of nhuchhen2017 row 41"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 133,
+   "name": "Corn Straw*",
+   "reason": "duplicate of nhuchhen2017 row 42"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 134,
+   "name": "Corncob",
+   "reason": "duplicate of nhuchhen2017 row 45"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 136,
+   "name": "Cotton Gin Trash",
+   "reason": "duplicate of nhuchhen2017 row 56"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 138,
+   "name": "Cotton Residue",
+   "reason": "duplicate of nhuchhen2017 row 49"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 139,
+   "name": "Cotton Stalk",
+   "reason": "duplicate of nhuchhen2017 row 52"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 143,
+   "name": "Cottongin Waste",
+   "reason": "duplicate of nhuchhen2017 row 48"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 147,
+   "name": "Dal Lake Weed",
+   "reason": "duplicate of nhuchhen2017 row 57"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 153,
+   "name": "Douglas Fir",
+   "reason": "duplicate of nhuchhen2017 row 59"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 155,
+   "name": "Douglass Fir Wood",
+   "reason": "duplicate of nhuchhen2017 row 60"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 156,
+   "name": "Dried Grains Solubles*",
+   "reason": "duplicate of nhuchhen2017 row 61"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 162,
+   "name": "Esparto Plant",
+   "reason": "duplicate of nhuchhen2017 row 62"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 163,
+   "name": "Eucalyptus*",
+   "reason": "duplicate of nhuchhen2017 row 69"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 168,
+   "name": "Eucalyptus Globulus Wood*",
+   "reason": "duplicate of nhuchhen2017 row 66"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 169,
+   "name": "Eucalyptus Sawdust",
+   "reason": "duplicate of nhuchhen2017 row 68"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 171,
+   "name": "Eucalyptus-Grandis",
+   "reason": "duplicate of nhuchhen2017 row 67"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 182,
+   "name": "Forest Residue",
+   "reason": "duplicate of nhuchhen2017 row 138"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 186,
+   "name": "Fresh Subabul Wood",
+   "reason": "duplicate of nhuchhen2017 row 176"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 202,
+   "name": "Groundnut Shell",
+   "reason": "duplicate of nhuchhen2017 row 71"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 208,
+   "name": "Hazelnut Shell",
+   "reason": "duplicate of nhuchhen2017 row 74"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 224,
+   "name": "Hybrid Poplar*",
+   "reason": "duplicate of nhuchhen2017 row 132"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 227,
+   "name": "Ipilipil",
+   "reason": "duplicate of nhuchhen2017 row 75"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 228,
+   "name": "Jawar Straw",
+   "reason": "duplicate of nhuchhen2017 row 77"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 231,
+   "name": "Jujuba Wood*",
+   "reason": "duplicate of nhuchhen2017 row 78"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 245,
+   "name": "Loblolly Pine",
+   "reason": "duplicate of nhuchhen2017 row 84"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 251,
+   "name": "Macadamia Shell",
+   "reason": "duplicate of nhuchhen2017 row 86"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 257,
+   "name": "Mango Wood",
+   "reason": "duplicate of nhuchhen2017 row 88"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 260,
+   "name": "Marabu",
+   "reason": "duplicate of nhuchhen2017 row 89"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 262,
+   "name": "Millet Grain Waste",
+   "reason": "duplicate of nhuchhen2017 row 93"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 263,
+   "name": "Millet Straw*",
+   "reason": "duplicate of nhuchhen2017 row 94"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 285,
+   "name": "Mulberry Stick",
+   "reason": "duplicate of nhuchhen2017 row 92"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 287,
+   "name": "Neem Wood*",
+   "reason": "duplicate of nhuchhen2017 row 100"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 303,
+   "name": "Olive Cake",
+   "reason": "duplicate of nhuchhen2017 row 107"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 304,
+   "name": "Olive Kernel",
+   "reason": "duplicate of nhuchhen2017 row 109"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 305,
+   "name": "Olive Kernel Shell",
+   "reason": "duplicate of nhuchhen2017 row 110"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 306,
+   "name": "Olive Kernel*",
+   "reason": "duplicate of nhuchhen2017 row 108"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 310,
+   "name": "Olive Pitts*",
+   "reason": "duplicate of nhuchhen2017 row 111"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 319,
+   "name": "Paddy Straw",
+   "reason": "duplicate of nhuchhen2017 row 114"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 332,
+   "name": "Peach Pit",
+   "reason": "duplicate of nhuchhen2017 row 118"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 336,
+   "name": "Peanut Shell",
+   "reason": "duplicate of nhuchhen2017 row 119"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 343,
+   "name": "Pine Chips",
+   "reason": "duplicate of nhuchhen2017 row 125"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 353,
+   "name": "Pist. Shells",
+   "reason": "duplicate of nhuchhen2017 row 130"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 356,
+   "name": "Pistachio Shell",
+   "reason": "duplicate of nhuchhen2017 row 129"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 376,
+   "name": "Rape Straw*",
+   "reason": "duplicate of nhuchhen2017 row 134"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 378,
+   "name": "Rdf Waste",
+   "reason": "duplicate of nhuchhen2017 row 136"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 381,
+   "name": "Red Wood",
+   "reason": "duplicate of nhuchhen2017 row 135"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 383,
+   "name": "Redwood char (7900F-10200F)",
+   "reason": "duplicate of ghugare2014 row 95"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 392,
+   "name": "Rice Husk",
+   "reason": "duplicate of nhuchhen2017 row 149"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 393,
+   "name": "Rice Husk",
+   "reason": "duplicate of nhuchhen2017 row 148"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 394,
+   "name": "Rice Husk Bran",
+   "reason": "duplicate of nhuchhen2017 row 151"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 397,
+   "name": "Rice Husks Patni-23",
+   "reason": "duplicate of nhuchhen2017 row 154"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 398,
+   "name": "Rice Straw",
+   "reason": "duplicate of nhuchhen2017 row 159"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 399,
+   "name": "Rice Straw",
+   "reason": "duplicate of nhuchhen2017 row 158"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 401,
+   "name": "Rice Straw",
+   "reason": "duplicate of qian2016 row 45"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 411,
+   "name": "Sal Seed Husk",
+   "reason": "duplicate of nhuchhen2017 row 164"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 423,
+   "name": "Shea Meal",
+   "reason": "duplicate of nhuchhen2017 row 166"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 429,
+   "name": "Spire-Mint",
+   "reason": "duplicate of nhuchhen2017 row 169"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 433,
+   "name": "Spruce Bark",
+   "reason": "duplicate of qian2016 row 23"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 442,
+   "name": "Subabul Wood",
+   "reason": "duplicate of nhuchhen2017 row 177"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 444,
+   "name": "Sudan Grass",
+   "reason": "duplicate of nhuchhen2017 row 178"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 447,
+   "name": "Sugarcane Bagasse",
+   "reason": "duplicate of nhuchhen2017 row 183"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 451,
+   "name": "Sugarcane Leaves",
+   "reason": "duplicate of nhuchhen2017 row 180"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 452,
+   "name": "Sugarcane Straw",
+   "reason": "duplicate of nhuchhen2017 row 181"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 471,
+   "name": "Switch-Grass",
+   "reason": "duplicate of nhuchhen2017 row 189"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 473,
+   "name": "Tan Oak",
+   "reason": "duplicate of nhuchhen2017 row 191"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 474,
+   "name": "Tan Oak*",
+   "reason": "duplicate of nhuchhen2017 row 191"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 476,
+   "name": "Tea Bush",
+   "reason": "duplicate of nhuchhen2017 row 192"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 490,
+   "name": "Walnut",
+   "reason": "duplicate of nhuchhen2017 row 195"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 510,
+   "name": "Western Hemlock Wood",
+   "reason": "duplicate of nhuchhen2017 row 197"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 511,
+   "name": "Wet Grains",
+   "reason": "duplicate of nhuchhen2017 row 198"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 514,
+   "name": "Wheat Straw",
+   "reason": "duplicate of nhuchhen2017 row 201"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 520,
+   "name": "White Fir Wood*",
+   "reason": "duplicate of nhuchhen2017 row 203"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 524,
+   "name": "Willow Wood",
+   "reason": "duplicate of nhuchhen2017 row 206"
+  },
+  {
+   "source": "ghugare2014",
+   "sheet_row": 531,
+   "name": "Wood Chips",
+   "reason": "duplicate of nhuchhen2017 row 207"
+  }
+ ]
+}

@@ -4,14 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyroverse-ml"
-version = "0.0.1"
-description = "PYROVERSE ML: dataset curation, training, evaluation and inference. Implemented in M7."
+version = "0.1.0"
+description = "PYROVERSE ML (M7): dataset registry, curation, baseline training, evaluation and inference."
 requires-python = ">=3.12,<3.15"
-dependencies = ["pyroverse-sim"]
+dependencies = ["pyroverse-sim", "numpy>=2", "scikit-learn>=1.9"]
 
 [project.optional-dependencies]
-train = ["pandas>=2.2", "scikit-learn>=1.9", "xgboost>=3.4", "shap>=0.54"]
+curate = ["openpyxl>=3.1"]
 test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+pyroverse_ml = ["data/*.csv", "data/*.json", "data/*.md"]
