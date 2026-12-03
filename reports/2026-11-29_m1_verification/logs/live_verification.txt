@@ -1,0 +1,84 @@
+PASS  GET /feedstocks returns 200  ->  200
+PASS  library has 5 records, all passing closure as published  ->  [('rice-husk-paethanom-2012', True), ('coconut-shell-jiang-2024', True), ('coconut-shell-nunes-2021', True), ('sugarcane-bagasse-nunes-2021', True), ('pine-sawdust-zhang-2022', True)]
+PASS  rice husk, coconut shell, bagasse, sawdust selectable; wood chips explicitly listed as missing  ->  covered=['Coconut shell', 'Rice husk', 'Sawdust', 'Sugarcane bagasse'] missing=['Corn stalks', 'Groundnut shell', 'Wood chips']
+PASS  [rice-husk-paethanom-2012] GET /feedstocks/{id} 200 and identical to list entry
+PASS  [rice-husk-paethanom-2012] reference 'paethanom2012' served by API and stored in PostgreSQL
+PASS  [rice-husk-paethanom-2012] DOI 10.3390/en5124941 registered at doi.org  ->  https://www.mdpi.com/1996-1073/5/12/4941
+PASS  [rice-husk-paethanom-2012] every loaded value equals the published value
+PASS  [coconut-shell-jiang-2024] GET /feedstocks/{id} 200 and identical to list entry
+PASS  [coconut-shell-jiang-2024] reference 'jiang2024' served by API and stored in PostgreSQL
+PASS  [coconut-shell-jiang-2024] DOI 10.3390/ma17123030 registered at doi.org  ->  https://www.mdpi.com/1996-1944/17/12/3030
+PASS  [coconut-shell-jiang-2024] every loaded value equals the published value
+PASS  [coconut-shell-nunes-2021] GET /feedstocks/{id} 200 and identical to list entry
+PASS  [coconut-shell-nunes-2021] reference 'nunes2021' served by API and stored in PostgreSQL
+PASS  [coconut-shell-nunes-2021] DOI 10.3390/app11010020 registered at doi.org  ->  https://www.mdpi.com/2076-3417/11/1/20
+PASS  [coconut-shell-nunes-2021] every loaded value equals the published value
+PASS  [sugarcane-bagasse-nunes-2021] GET /feedstocks/{id} 200 and identical to list entry
+PASS  [sugarcane-bagasse-nunes-2021] reference 'nunes2021' served by API and stored in PostgreSQL
+PASS  [sugarcane-bagasse-nunes-2021] DOI 10.3390/app11010020 registered at doi.org  ->  https://www.mdpi.com/2076-3417/11/1/20
+PASS  [sugarcane-bagasse-nunes-2021] every loaded value equals the published value
+PASS  [pine-sawdust-zhang-2022] GET /feedstocks/{id} 200 and identical to list entry
+PASS  [pine-sawdust-zhang-2022] reference 'zhang2022' served by API and stored in PostgreSQL
+PASS  [pine-sawdust-zhang-2022] DOI 10.1021/acsomega.1c05907 registered at doi.org  ->  https://pubs.acs.org/doi/10.1021/acsomega.1c05907
+PASS  [pine-sawdust-zhang-2022] every loaded value equals the published value
+PASS  unknown library record -> 404 problem
+PASS  [rice-husk-paethanom-2012] characterize 200  ->  200
+PASS  [rice-husk-paethanom-2012] results equal first-principles calculation  ->  all bases, O and ratios match
+PASS  [rice-husk-paethanom-2012] closure totals reported as library check
+PASS  [rice-husk-paethanom-2012] library provenance in assumptions, no 'edited' warning
+PASS  [coconut-shell-jiang-2024] characterize 200  ->  200
+PASS  [coconut-shell-jiang-2024] results equal first-principles calculation  ->  all bases, O and ratios match
+PASS  [coconut-shell-jiang-2024] closure totals reported as library check
+PASS  [coconut-shell-jiang-2024] library provenance in assumptions, no 'edited' warning
+PASS  [coconut-shell-nunes-2021] characterize 200  ->  200
+PASS  [coconut-shell-nunes-2021] results equal first-principles calculation  ->  all bases, O and ratios match
+PASS  [coconut-shell-nunes-2021] closure totals reported as library check
+PASS  [coconut-shell-nunes-2021] library provenance in assumptions, no 'edited' warning
+PASS  [sugarcane-bagasse-nunes-2021] characterize 200  ->  200
+PASS  [sugarcane-bagasse-nunes-2021] results equal first-principles calculation  ->  all bases, O and ratios match
+PASS  [sugarcane-bagasse-nunes-2021] closure totals reported as library check
+PASS  [sugarcane-bagasse-nunes-2021] library provenance in assumptions, no 'edited' warning
+PASS  [pine-sawdust-zhang-2022] characterize 200  ->  200
+PASS  [pine-sawdust-zhang-2022] results equal first-principles calculation  ->  all bases, O and ratios match
+PASS  [pine-sawdust-zhang-2022] closure totals reported as library check
+PASS  [pine-sawdust-zhang-2022] library provenance in assumptions, no 'edited' warning
+PASS  ar proximate (FC given) + db ultimate (O by difference): 200
+PASS  ar proximate (FC given) + db ultimate (O by difference): first-principles match  ->  all bases, O and ratios match
+PASS  db proximate (FC by difference) + daf ultimate (O given): 200
+PASS  db proximate (FC by difference) + daf ultimate (O given): first-principles match  ->  all bases, O and ratios match
+PASS  db proximate + moisture known (as-received derived), no ultimate: 200
+PASS  db proximate + moisture known (as-received derived), no ultimate: first-principles match  ->  all bases, O and ratios match
+PASS  closure check reported with total and tolerance (63+18+9+10=100)
+PASS  by-difference values carry 'by difference' and calculation provenance
+PASS  entered values keep user_input provenance; conversions are engineering_calculation
+PASS  invalid: as-received without moisture -> 422 on 'moisture_ar'  ->  422 ['moisture_ar'] 'moisture_ar: is required when the proximate analysis is as-received'
+PASS  invalid: negative ash -> 422 on 'ash'  ->  422 ['ash'] 'ash: Input should be greater than or equal to 0'
+PASS  invalid: volatile matter > 100 -> 422 on 'volatile_matter'  ->  422 ['volatile_matter'] 'volatile_matter: Input should be less than or equal to 100'
+PASS  invalid: moisture = 100 -> 422 on 'moisture_ar'  ->  422 ['moisture_ar'] 'moisture_ar: Input should be less than 100'
+PASS  invalid: FC by difference negative -> 422 on 'fixed_carbon'  ->  422 ['fixed_carbon'] 'fixed_carbon: by difference would be negative (-10.000 wt%): the enter'
+PASS  invalid: proximate closure fails -> 422 on 'fixed_carbon'  ->  422 ['fixed_carbon'] 'fixed_carbon: proximate analysis sums to 110.000 wt%, outside 100 ± 0.'
+PASS  invalid: carbon without hydrogen -> 422 on 'hydrogen'  ->  422 ['hydrogen'] 'hydrogen: is required for an ultimate analysis'
+PASS  invalid: oxygen by difference negative -> 422 on 'oxygen'  ->  422 ['oxygen'] 'oxygen: by difference would be negative (-5.000 wt%): C + H + N + S ex'
+PASS  invalid: ultimate closure fails -> 422 on 'oxygen'  ->  422 ['oxygen'] 'oxygen: ultimate analysis sums to 111.000 wt%, outside 100 ± 0.5 wt%'
+PASS  invalid: closure tolerance 0 -> 422 on 'closure_tolerance'  ->  422 ['closure_tolerance'] 'closure_tolerance: Input should be greater than 0'
+PASS  invalid: closure tolerance 10 -> 422 on 'closure_tolerance'  ->  422 ['closure_tolerance'] 'closure_tolerance: Input should be less than or equal to 5'
+PASS  invalid: text in numeric field -> 422 on 'ash'  ->  422 ['ash'] 'ash: Input should be a valid number, unable to parse string as a numbe'
+PASS  invalid: unknown basis -> 422 on 'proximate_basis'  ->  422 ['proximate_basis'] 'proximate_basis: Input should be 'ar' or 'db''
+PASS  invalid: unknown library record -> 422 on 'feedstock_id'  ->  422 ['feedstock_id'] 'feedstock_id: no feedstock library record 'nope''
+PASS  invalid: empty sample name -> 422 on 'name'  ->  422 ['name'] 'name: String should have at least 1 character'
+PASS  invalid: missing volatile matter -> 422 on 'volatile_matter'  ->  422 ['volatile_matter'] 'volatile_matter: Field required'
+PASS  malformed JSON -> 422 problem
+PASS  no invalid input was saved as a run
+PASS  [rice-husk-paethanom-2012] save run 201  ->  201
+PASS  [rice-husk-paethanom-2012] PostgreSQL row holds record id, versions and correct results  ->  rice-husk-paethanom-2012|86e472c|biomass.characterization.definitional|1.0.0
+PASS  [coconut-shell-jiang-2024] save run 201  ->  201
+PASS  [coconut-shell-jiang-2024] PostgreSQL row holds record id, versions and correct results  ->  coconut-shell-jiang-2024|86e472c|biomass.characterization.definitional|1.0.0
+PASS  [coconut-shell-nunes-2021] save run 201  ->  201
+PASS  [coconut-shell-nunes-2021] PostgreSQL row holds record id, versions and correct results  ->  coconut-shell-nunes-2021|86e472c|biomass.characterization.definitional|1.0.0
+PASS  [sugarcane-bagasse-nunes-2021] save run 201  ->  201
+PASS  [sugarcane-bagasse-nunes-2021] PostgreSQL row holds record id, versions and correct results  ->  sugarcane-bagasse-nunes-2021|86e472c|biomass.characterization.definitional|1.0.0
+PASS  [pine-sawdust-zhang-2022] save run 201  ->  201
+PASS  [pine-sawdust-zhang-2022] PostgreSQL row holds record id, versions and correct results  ->  pine-sawdust-zhang-2022|86e472c|biomass.characterization.definitional|1.0.0
+PASS  overview count increased by 5
+
+82 passed, 0 failed

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" font-family="Segoe UI, Calibri, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16324a"/></marker>
+    <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3f8ef"/><stop offset="1" stop-color="#e3efd8"/></linearGradient>
+  </defs>
+  <text x="850" y="14" text-anchor="end" font-size="11" fill="#6d28d9" font-weight="600">CONCEPTUAL ILLUSTRATION</text>
+
+  <!-- 1 residues -->
+  <rect x="8" y="40" width="140" height="170" rx="8" fill="url(#g1)" stroke="#5b8a3a"/>
+  <text x="78" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5d1a">Agricultural</text>
+  <text x="78" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5d1a">residues</text>
+  <!-- simple crop + husk glyphs -->
+  <g stroke="#5b8a3a" stroke-width="2" fill="none">
+    <path d="M40 180 C40 140 46 120 52 100"/><path d="M52 100 C44 106 40 112 38 120"/><path d="M50 112 C58 116 62 122 64 130"/>
+    <path d="M78 182 C78 145 82 124 88 104"/><path d="M88 104 C80 110 76 116 74 124"/><path d="M86 118 C94 122 98 128 100 136"/>
+  </g>
+  <g fill="#c79a4b" stroke="#8a6526" stroke-width="1">
+    <ellipse cx="112" cy="168" rx="9" ry="4" transform="rotate(-20 112 168)"/><ellipse cx="124" cy="176" rx="9" ry="4" transform="rotate(15 124 176)"/>
+    <ellipse cx="108" cy="184" rx="9" ry="4" transform="rotate(5 108 184)"/>
+  </g>
+  <text x="78" y="202" text-anchor="middle" font-size="10" fill="#3d4b3a">husks, shells, stalks, bagasse</text>
+  <path d="M150 125 H186" stroke="#16324a" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- 2 preparation -->
+  <rect x="190" y="70" width="120" height="110" rx="8" fill="#f2f5f8" stroke="#16324a"/>
+  <text x="250" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#16324a">Preparation</text>
+  <text x="250" y="120" text-anchor="middle" font-size="11" fill="#33414f">drying</text>
+  <text x="250" y="136" text-anchor="middle" font-size="11" fill="#33414f">size reduction</text>
+  <text x="250" y="152" text-anchor="middle" font-size="11" fill="#33414f">characterization</text>
+  <text x="250" y="168" text-anchor="middle" font-size="10" fill="#0f766e" font-weight="600">(PYROVERSE M1)</text>
+  <path d="M312 125 H344" stroke="#16324a" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- 3 thermochemical conversion -->
+  <rect x="348" y="24" width="214" height="212" rx="8" fill="#fff" stroke="#16324a" stroke-dasharray="5 4"/>
+  <text x="455" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#16324a">Thermochemical conversion</text>
+  <rect x="360" y="54" width="190" height="78" rx="6" fill="#fdf3e2" stroke="#a15c07"/>
+  <text x="455" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#7a4505">Pyrolysis</text>
+  <text x="455" y="94" text-anchor="middle" font-size="10.5" fill="#33414f">heating without oxygen</text>
+  <text x="455" y="109" text-anchor="middle" font-size="10.5" fill="#33414f">(inert atmosphere)</text>
+  <text x="455" y="124" text-anchor="middle" font-size="10" fill="#0f766e" font-weight="600">PYROVERSE M2 · kinetic model</text>
+  <rect x="360" y="146" width="190" height="80" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="455" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#0b5a53">Gasification</text>
+  <text x="455" y="186" text-anchor="middle" font-size="10.5" fill="#33414f">partial oxidation with</text>
+  <text x="455" y="201" text-anchor="middle" font-size="10.5" fill="#33414f">air, oxygen or steam</text>
+  <text x="455" y="217" text-anchor="middle" font-size="10" fill="#0f766e" font-weight="600">PYROVERSE M4 · equilibrium baseline</text>
+
+  <!-- 4 products -->
+  <path d="M552 93 H590" stroke="#16324a" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M552 186 H590" stroke="#16324a" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="594" y="52" width="122" height="82" rx="6" fill="#f2f5f8" stroke="#16324a"/>
+  <text x="655" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16324a">Products</text>
+  <text x="604" y="90" font-size="10.5" fill="#33414f">• biochar (solid)</text>
+  <text x="604" y="106" font-size="10.5" fill="#33414f">• bio-oil (liquid)</text>
+  <text x="604" y="122" font-size="10.5" fill="#33414f">• non-condensable gas</text>
+  <rect x="594" y="146" width="122" height="80" rx="6" fill="#f2f5f8" stroke="#16324a"/>
+  <text x="655" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16324a">Syngas</text>
+  <text x="604" y="184" font-size="10.5" fill="#33414f">• H₂, CO, CH₄</text>
+  <text x="604" y="200" font-size="10.5" fill="#33414f">• CO₂, H₂O, N₂</text>
+  <text x="604" y="216" font-size="10.5" fill="#33414f">• ash, residual char</text>
+
+  <!-- 5 uses -->
+  <path d="M718 93 H744" stroke="#16324a" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M718 186 H744" stroke="#16324a" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="748" y="52" width="104" height="174" rx="8" fill="#f7faf9" stroke="#0f766e"/>
+  <text x="800" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b5a53">Energy &amp; uses</text>
+  <text x="758" y="98" font-size="10" fill="#33414f">• heat for drying</text>
+  <text x="758" y="116" font-size="10" fill="#33414f">• engine / power</text>
+  <text x="758" y="134" font-size="10" fill="#33414f">• process heat</text>
+  <text x="758" y="152" font-size="10" fill="#33414f">• liquid fuels and</text>
+  <text x="770" y="166" font-size="10" fill="#33414f">chemicals</text>
+  <text x="758" y="184" font-size="10" fill="#33414f">• biochar as soil</text>
+  <text x="770" y="198" font-size="10" fill="#33414f">amendment</text>
+</svg>

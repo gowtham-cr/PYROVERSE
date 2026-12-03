@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 318" font-family="Segoe UI, Calibri, sans-serif">
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16324a"/></marker>
+    <marker id="mv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a8326e"/></marker>
+    <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0e7490"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+    <pattern id="bed" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#e9d2a8"/><ellipse cx="4" cy="4" rx="3.2" ry="1.6" fill="#c99556"/><ellipse cx="10" cy="8" rx="2.6" ry="1.4" fill="#b07c3e"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a97a6" stroke-width="1"/></pattern>
+  </defs>
+  <text x="852" y="14" text-anchor="end" font-size="11" fill="#6d28d9" font-weight="600">CONCEPTUAL DIAGRAM — NOT TO SCALE</text>
+
+  <!-- title (left-aligned, clear of the vapour line) -->
+  <text x="112" y="50" font-size="12" font-weight="700" fill="#16324a">Fixed-bed pyrolyzer</text>
+
+  <!-- N2 purge -->
+  <path d="M30 240 H104" stroke="#0e7490" stroke-width="2" marker-end="url(#mg)"/>
+  <text x="16" y="230" font-size="10" fill="#0e7490" font-weight="600">N₂ purge (inert)</text>
+
+  <!-- Reactor vessel with heater coils -->
+  <rect x="112" y="60" width="150" height="210" fill="url(#hatch)" stroke="#16324a" stroke-width="1.5"/>
+  <rect x="124" y="72" width="126" height="186" fill="#fff" stroke="#16324a" stroke-width="1.2"/>
+  <rect x="124" y="150" width="126" height="108" fill="url(#bed)"/>
+  <text x="187" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#5a3d1c">biomass bed</text>
+  <text x="187" y="215" text-anchor="middle" font-size="9.5" fill="#5a3d1c">→ char (solid residue)</text>
+  <g stroke="#c2410c" stroke-width="2" fill="none">
+    <path d="M106 80 q-6 8 0 16 q6 8 0 16 q-6 8 0 16 q6 8 0 16 q-6 8 0 16 q6 8 0 16 q-6 8 0 16 q6 8 0 16 q-6 8 0 16 q6 8 0 16"/>
+    <path d="M268 80 q6 8 0 16 q-6 8 0 16 q6 8 0 16 q-6 8 0 16 q6 8 0 16 q-6 8 0 16 q6 8 0 16 q-6 8 0 16 q6 8 0 16 q-6 8 0 16"/>
+  </g>
+  <!-- thermocouple -->
+  <path d="M170 72 V150" stroke="#5b6675" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="175" y="104" font-size="8.5" fill="#5b6675">thermocouple</text>
+
+  <!-- heating note below the vessel -->
+  <text x="112" y="290" font-size="10.5" fill="#c2410c" font-weight="600">External heating</text>
+  <text x="112" y="305" font-size="10" fill="#33414f">temperature programme T(t) = T₀ + β·t, then hold (β = heating rate)</text>
+
+  <!-- vapour line from the lid -->
+  <path d="M240 60 V34 H420 V92" stroke="#a8326e" stroke-width="2.2" fill="none" marker-end="url(#mv)"/>
+  <text x="262" y="27" font-size="11" fill="#a8326e" font-weight="600">vapours + gases (residence time τᵥ)</text>
+
+  <!-- condenser -->
+  <rect x="384" y="96" width="72" height="104" rx="8" fill="#e8f2fb" stroke="#16324a" stroke-width="1.4"/>
+  <g stroke="#1d4ed8" stroke-width="1.6" fill="none"><path d="M392 112 h56 M392 128 h56 M392 144 h56 M392 160 h56 M392 176 h56"/></g>
+  <text x="466" y="172" font-size="11.5" font-weight="700" fill="#16324a">Condenser</text>
+  <text x="466" y="186" font-size="9.5" fill="#5b6675">cooling water</text>
+  <!-- bio-oil -->
+  <path d="M420 200 V248" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#mb)"/>
+  <rect x="384" y="250" width="72" height="34" rx="4" fill="#dbe8fb" stroke="#16324a"/>
+  <text x="420" y="271" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16324a">bio-oil</text>
+  <!-- NCG -->
+  <path d="M458 120 H560" stroke="#0e7490" stroke-width="2" marker-end="url(#mg)"/>
+  <text x="466" y="111" font-size="10.5" fill="#0e7490" font-weight="600">non-condensable gas</text>
+  <text x="466" y="138" font-size="9.5" fill="#33414f">(CO, CO₂, CH₄, H₂, …)</text>
+
+  <!-- model box -->
+  <rect x="580" y="44" width="272" height="244" rx="8" fill="#f8fafc" stroke="#16324a"/>
+  <text x="716" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#16324a">Planned M2 model view (not implemented)</text>
+  <text x="594" y="90" font-size="10.5" fill="#1b2430">Competitive scheme with secondary tar reactions:</text>
+  <text x="604" y="112" font-size="10.5" fill="#1b2430" font-style="italic">biomass —k₁→ gas</text>
+  <text x="604" y="130" font-size="10.5" fill="#1b2430" font-style="italic">biomass —k₂→ tar (condensable)</text>
+  <text x="604" y="148" font-size="10.5" fill="#1b2430" font-style="italic">biomass —k₃→ char</text>
+  <text x="604" y="166" font-size="10.5" fill="#1b2430" font-style="italic">tar —k₄→ gas  (in the vapour phase)</text>
+  <text x="594" y="192" font-size="10.5" fill="#1b2430">kᵢ = Aᵢ · exp(−Eᵢ / R·T)</text>
+  <text x="594" y="210" font-size="9.5" fill="#5b6675">Aᵢ, Eᵢ only from published parameter sets</text>
+  <text x="594" y="234" font-size="10.5" fill="#1b2430">Outputs: char, bio-oil, gas yields over time,</text>
+  <text x="594" y="250" font-size="10.5" fill="#1b2430">conversion, energy requirement, balances</text>
+  <text x="594" y="274" font-size="9.5" fill="#5b6675">Kinetic model: results depend on time and T(t)</text>
+</svg>

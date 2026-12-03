@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 224" font-family="Segoe UI, Calibri, sans-serif">
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16324a"/></marker>
+    <style>.b{fill:#f4f6f8;stroke:#8a97a6;stroke-dasharray:5 3;stroke-width:1.2}.t{font-size:10.5px;font-weight:600;fill:#1b2430}.s{font-size:9.3px;fill:#5b6675}.lane{font-size:12px;font-weight:700}</style>
+  </defs>
+  <text x="852" y="12" text-anchor="end" font-size="10.5" fill="#6d28d9" font-weight="600">CONCEPTUAL WORKFLOW — PLANNED, NO RESULTS YET</text>
+  <!-- AI lane -->
+  <text x="8" y="40" class="lane" fill="#1d4ed8">M8 · AI</text>
+  <g>
+    <rect x="80" y="22" width="128" height="56" rx="6" class="b"/><text x="144" y="44" text-anchor="middle" class="t">Published data</text><text x="144" y="60" text-anchor="middle" class="s">DOI and table per row</text>
+    <rect x="226" y="22" width="128" height="56" rx="6" class="b"/><text x="290" y="44" text-anchor="middle" class="t">Harmonise</text><text x="290" y="60" text-anchor="middle" class="s">units, bases, gas basis</text>
+    <rect x="372" y="22" width="128" height="56" rx="6" class="b"/><text x="436" y="44" text-anchor="middle" class="t">Split by study</text><text x="436" y="60" text-anchor="middle" class="s">prevents data leakage</text>
+    <rect x="518" y="22" width="152" height="56" rx="6" class="b"/><text x="594" y="44" text-anchor="middle" class="t">Baseline models</text><text x="594" y="60" text-anchor="middle" class="s">linear · RF · XGBoost · MLP</text>
+    <rect x="688" y="22" width="164" height="56" rx="6" class="b"/><text x="770" y="44" text-anchor="middle" class="t">ML prediction</text><text x="770" y="60" text-anchor="middle" class="s">+ uncertainty, domain check</text>
+    <g stroke="#16324a" stroke-width="1.4"><path d="M209 50 h15" marker-end="url(#m)"/><path d="M355 50 h15" marker-end="url(#m)"/><path d="M501 50 h15" marker-end="url(#m)"/><path d="M671 50 h15" marker-end="url(#m)"/></g>
+  </g>
+  <!-- anomaly -->
+  <rect x="80" y="92" width="772" height="26" rx="5" fill="#fdf8ef" stroke="#a15c07" stroke-dasharray="5 3"/>
+  <text x="466" y="109" text-anchor="middle" class="t">Physics-based anomaly checks first: balance closure, validity ranges, non-physical flows — each flag with a stated reason</text>
+  <!-- Optimization lane -->
+  <text x="8" y="160" class="lane" fill="#0f766e">M9 · Optimisation</text>
+  <g>
+    <rect x="128" y="134" width="130" height="58" rx="6" class="b"/><text x="193" y="156" text-anchor="middle" class="t">Decision variables</text><text x="193" y="172" text-anchor="middle" class="s">ER, T, steam ratio, moisture</text>
+    <rect x="276" y="134" width="130" height="58" rx="6" class="b"/><text x="341" y="156" text-anchor="middle" class="t">Physics model</text><text x="341" y="172" text-anchor="middle" class="s">M4 equilibrium (M2/M3)</text>
+    <rect x="424" y="134" width="130" height="58" rx="6" class="b"/><text x="489" y="156" text-anchor="middle" class="t">Objectives</text><text x="489" y="172" text-anchor="middle" class="s">CGE, H₂ yield, LHV</text>
+    <rect x="572" y="134" width="130" height="58" rx="6" class="b"/><text x="637" y="156" text-anchor="middle" class="t">Candidates</text><text x="637" y="172" text-anchor="middle" class="s">trade-off set</text>
+    <rect x="720" y="134" width="132" height="58" rx="6" class="b"/><text x="786" y="156" text-anchor="middle" class="t">Verified runs</text><text x="786" y="172" text-anchor="middle" class="s">re-run, check balances</text>
+    <g stroke="#16324a" stroke-width="1.4"><path d="M259 163 h15" marker-end="url(#m)"/><path d="M407 163 h15" marker-end="url(#m)"/><path d="M555 163 h15" marker-end="url(#m)"/><path d="M703 163 h15" marker-end="url(#m)"/></g>
+    <path d="M637 194 V204 H341 V196" stroke="#16324a" stroke-width="1.1" fill="none" stroke-dasharray="3 2" marker-end="url(#m)"/>
+    <text x="489" y="218" text-anchor="middle" class="s">iterate within validated input ranges</text>
+  </g>
+</svg>

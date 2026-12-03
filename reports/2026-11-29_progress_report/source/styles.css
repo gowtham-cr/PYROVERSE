@@ -1,0 +1,155 @@
+/* PYROVERSE progress report — A4 print layout. Each .page is one physical page. */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body {
+  font-family: Cambria, "Times New Roman", serif;
+  font-size: 10pt;
+  line-height: 1.38;
+  color: #1b2430;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+:root {
+  --navy: #16324a;
+  --teal: #0f766e;
+  --teal-bg: #e6f4f1;
+  --amber: #a15c07;
+  --amber-bg: #fdf3e2;
+  --blue: #1d4ed8;
+  --blue-bg: #e8eefc;
+  --grey: #5b6675;
+  --grey-bg: #eef1f4;
+  --purple: #6d28d9;
+  --purple-bg: #f1ebfd;
+  --rule: #c9d2dc;
+}
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+}
+.page:last-child { page-break-after: auto; break-after: auto; }
+
+/* Formal double border on every page */
+.frame { position: absolute; inset: 9mm; border: 1.3pt solid var(--navy); pointer-events: none; }
+.frame::after { content: ""; position: absolute; inset: 1.1mm; border: 0.45pt solid var(--navy); }
+
+.running-head {
+  position: absolute; top: 13.5mm; left: 18mm; right: 18mm;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  font-family: "Segoe UI", Calibri, sans-serif; font-size: 7.6pt; color: var(--grey);
+  border-bottom: 0.5pt solid var(--rule); padding-bottom: 1.2mm;
+}
+.running-head b { color: var(--navy); font-weight: 600; letter-spacing: 0.02em; }
+.running-foot {
+  position: absolute; bottom: 12.8mm; left: 18mm; right: 18mm;
+  display: flex; justify-content: space-between;
+  font-family: "Segoe UI", Calibri, sans-serif; font-size: 7.6pt; color: var(--grey);
+  border-top: 0.5pt solid var(--rule); padding-top: 1.2mm;
+}
+.content { position: absolute; top: 22.5mm; bottom: 21.5mm; left: 19mm; right: 19mm; overflow: hidden; }
+
+h1, h2, h3 { font-family: "Segoe UI", Calibri, sans-serif; color: var(--navy); margin: 0; }
+h1 { font-size: 15pt; font-weight: 600; margin: 0 0 2.6mm; padding-bottom: 1.4mm; border-bottom: 1.2pt solid var(--teal); }
+h1 .num { color: var(--teal); margin-right: 2mm; }
+h2 { font-size: 11pt; font-weight: 600; margin: 3.2mm 0 1.2mm; }
+h2 .num { color: var(--teal); margin-right: 1.5mm; }
+h3 { font-size: 9.6pt; font-weight: 600; margin: 2mm 0 0.8mm; color: #24405a; }
+sub, sup { line-height: 0; }
+p { margin: 0 0 1.9mm; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 1.9mm; padding-left: 5.5mm; }
+li { margin: 0 0 0.5mm; }
+.small { font-size: 8.8pt; }
+.muted { color: var(--grey); }
+.lead { font-size: 10.4pt; }
+
+/* Figures and tables */
+figure { margin: 2mm 0 2.6mm; text-align: center; break-inside: avoid; }
+figure img, figure svg { display: block; margin: 0 auto; max-width: 100%; }
+figure img.shot { border: 0.6pt solid #2b3a4a; }
+figcaption, .tcap {
+  font-family: "Segoe UI", Calibri, sans-serif; font-size: 8.2pt; color: #33414f;
+  margin-top: 1.3mm; line-height: 1.35; text-align: center;
+}
+figcaption b, .tcap b { color: var(--navy); }
+.tcap { margin: 0 0 1.2mm; text-align: left; }
+.note-tag {
+  display: inline-block; font-family: "Segoe UI", Calibri, sans-serif; font-size: 6.8pt; font-weight: 600;
+  letter-spacing: 0.04em; padding: 0.2mm 1.4mm; border-radius: 1mm; vertical-align: 1px;
+}
+.tag-concept { background: var(--purple-bg); color: var(--purple); border: 0.4pt solid #c8b5f4; }
+.tag-real { background: var(--teal-bg); color: var(--teal); border: 0.4pt solid #a7d7cd; }
+
+table { width: 100%; border-collapse: collapse; font-family: "Segoe UI", Calibri, sans-serif; font-size: 8.1pt; line-height: 1.3; margin: 0 0 2.4mm; break-inside: avoid; }
+th { background: var(--navy); color: #fff; font-weight: 600; text-align: left; padding: 1.1mm 1.6mm; }
+td { padding: 0.9mm 1.6mm; border-bottom: 0.4pt solid var(--rule); vertical-align: top; }
+tr:nth-child(even) td { background: #f6f8fa; }
+td.c, th.c { text-align: center; }
+td.mono, .mono { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; }
+
+/* Status pills (evidence-based categories) */
+.st { display: inline-block; white-space: nowrap; font-family: "Segoe UI", Calibri, sans-serif; font-size: 7pt; font-weight: 600; padding: 0.15mm 1.3mm; border-radius: 1mm; border: 0.4pt solid; }
+.st-done { color: var(--teal); background: var(--teal-bg); border-color: #a7d7cd; }
+.st-pend { color: var(--blue); background: var(--blue-bg); border-color: #b9c8f4; }
+.st-part { color: var(--amber); background: var(--amber-bg); border-color: #ecc98f; }
+.st-plan { color: var(--grey); background: var(--grey-bg); border-color: #c6ced8; }
+.st-fut { color: var(--purple); background: var(--purple-bg); border-color: #c8b5f4; }
+.st-pass { color: var(--teal); background: var(--teal-bg); border-color: #a7d7cd; }
+.st-nt { color: var(--grey); background: var(--grey-bg); border-color: #c6ced8; }
+.st-fixed { color: var(--amber); background: var(--amber-bg); border-color: #ecc98f; }
+
+.callout {
+  border-left: 1.2mm solid var(--teal); background: #f3f8f7; padding: 1.8mm 2.6mm; margin: 2mm 0 2.4mm;
+  font-size: 9.2pt; break-inside: avoid;
+}
+.callout.warn { border-left-color: #c27c0e; background: #fdf8ef; }
+.callout b { color: var(--navy); }
+.eq {
+  font-family: Cambria, "Cambria Math", serif; font-style: italic; text-align: center; margin: 1.4mm 0 1.8mm;
+  font-size: 10.2pt;
+}
+.eq .lbl { float: right; font-style: normal; color: var(--grey); font-size: 8.6pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.two-6-4 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 5mm; align-items: start; }
+pre.console {
+  font-family: Consolas, "Courier New", monospace; font-size: 7.2pt; line-height: 1.32; text-align: left;
+  background: #0f1720; color: #d9e2ec; padding: 2.2mm 3mm; margin: 0; border-radius: 1mm; white-space: pre; overflow: hidden;
+}
+pre.console .cmd { color: #5eead4; }
+pre.console .ok { color: #86efac; }
+pre.console .dim { color: #94a3b8; }
+
+/* Cover page */
+.cover .content { top: 20mm; bottom: 20mm; left: 18mm; right: 18mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.cover-block { display: flex; flex-direction: column; align-items: center; }
+.logo-ph {
+  width: 30mm; height: 30mm; border: 0.8pt dashed #8a97a6; border-radius: 2mm; display: flex; align-items: center; justify-content: center;
+  font-family: "Segoe UI", Calibri, sans-serif; font-size: 6.6pt; color: #7a8796; line-height: 1.3; padding: 2mm; margin-top: 4mm;
+}
+.college { font-family: "Segoe UI", Calibri, sans-serif; font-weight: 700; font-size: 21pt; letter-spacing: 0.06em; color: var(--navy); margin-top: 4mm; }
+.dept { font-family: "Segoe UI", Calibri, sans-serif; font-size: 11.5pt; font-weight: 600; letter-spacing: 0.03em; color: #2b4762; margin-top: 1.2mm; }
+.rtype { font-size: 11pt; font-style: italic; color: #33414f; }
+.ptitle { font-family: "Segoe UI", Calibri, sans-serif; font-weight: 700; font-size: 34pt; letter-spacing: 0.16em; color: var(--navy); margin-top: 3mm; }
+.ptitle span { color: var(--teal); }
+.psub { font-family: "Segoe UI", Calibri, sans-serif; font-size: 13.5pt; font-weight: 600; color: #24405a; margin-top: 1mm; }
+.pstmt {
+  margin-top: 5mm; padding: 2.6mm 5mm; border-top: 0.8pt solid var(--teal); border-bottom: 0.8pt solid var(--teal);
+  font-size: 10pt; max-width: 150mm;
+}
+.pstmt b { color: var(--navy); }
+.cover-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; width: 150mm; text-align: left; }
+.cover-box h4 { font-family: "Segoe UI", Calibri, sans-serif; font-size: 8.6pt; letter-spacing: 0.08em; color: var(--teal); margin: 0 0 1.6mm; font-weight: 700; }
+.cover-box table { font-size: 9.6pt; margin: 0; }
+.cover-box td { border: none; padding: 0.7mm 0; background: none !important; }
+.cover-box .usn { color: #8a97a6; font-family: Consolas, monospace; font-size: 8.4pt; text-align: right; }
+.guide-name { font-size: 12pt; font-weight: 700; color: var(--navy); font-family: "Segoe UI", Calibri, sans-serif; }
+.cover-foot { font-family: "Segoe UI", Calibri, sans-serif; font-size: 9.6pt; color: #33414f; }
+.cover-foot .ay { font-size: 12pt; font-weight: 700; color: var(--navy); letter-spacing: 0.04em; }
+.refs { font-size: 7.9pt; line-height: 1.3; padding-left: 6.5mm; margin-bottom: 0; }
+.refs li { margin-bottom: 0.5mm; text-align: left; }

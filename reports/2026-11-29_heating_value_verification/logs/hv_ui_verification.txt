@@ -1,0 +1,16 @@
+PASS  API is PYROVERSE and healthy  ->  {"status":"ok","api_version":"0.0.1","sim_version":"0.0.1","code_version":"eb477c6-dirty","environment":"development","c
+PASS  no heating value until the user asks for one
+PASS  estimate: badge, published error and API value shown  ->  UI has 21.009: true
+PASS  estimate value equals MSD TC-1 (21.009 MJ/kg db)
+PASS  estimate is not labelled measured
+PASS  LHV from the estimate shown and labelled estimate  ->  19.612
+PASS  measured: badge, measured value used, estimate only as comparison
+PASS  measured: LHV (db) equals the API value  ->  19.103
+PASS  HHV 75 MJ/kg: field marked invalid, save disabled  ->  hhv_measured_mj_kg: Input should be less than 60
+PASS  as-received HHV without moisture: error names moisture_ar  ->  moisture_ar: is needed to convert an as-received HHV to dry basis
+PASS  run saved  ->  Saved Run 39c7a8d5 recorded with model 1.0.0, code eb477c6-dirty. Open report →
+PASS  saved run stores the heating-value inputs and outputs
+PASS  report: heating value, correlation disclosure and reference
+PASS  no browser console errors during the workflow
+
+14 passed, 0 failed

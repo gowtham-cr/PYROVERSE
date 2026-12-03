@@ -1,0 +1,15 @@
+PASS  feed run created  ->  882885e6-1724-4772-9695-c3e3d02b2e23
+PASS  yields shown equal the API (gas, tar, char)  ->  gas 0.189, tar 0.510, char 0.301
+PASS  char yield reproduces the source's char fraction (0.30)  ->  0.3013
+PASS  mass balance closes  ->  -1.4210854715202004e-14
+PASS  energy balance reported incomplete without product data
+PASS  drying heat shown  ->  0.287 kW
+PASS  share of conversion outside the fitted range shown  ->  17.4 %
+PASS  total heat demand shown and equals the sum of its terms  ->  -3.228 kW
+PASS  energy results depending on the estimated feed HHV are labelled estimates
+PASS  final temperature 500 °C refused with the 450 °C limit  ->  tf_c: 500 °C is above 450 °C, the limit below which the kinetic source established chemical rate control; no verified kinetics are available above it (D-PY-2)
+PASS  pyrolysis run saved  ->  Saved Run 9bbcbbd7 , code 260531a-dirty. Open report →
+PASS  report shows inputs, results, kinetic source and references
+PASS  no browser console errors during the workflow
+
+13 passed, 0 failed

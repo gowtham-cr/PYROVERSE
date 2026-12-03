@@ -1,0 +1,149 @@
+== backend: cd backend && pytest -v
+tests/test_biomass_runs.py::test_characterize_returns_all_bases_with_provenance PASSED
+tests/test_biomass_runs.py::test_physics_errors_are_422_and_name_the_field PASSED
+tests/test_biomass_runs.py::test_schema_errors_are_422 PASSED           
+tests/test_biomass_runs.py::test_saved_run_is_listed_retrievable_and_counted PASSED
+tests/test_biomass_runs.py::test_invalid_run_is_not_saved PASSED        
+tests/test_biomass_runs.py::test_unknown_run_is_404 PASSED              
+tests/test_envelope.py::test_envelope_round_trips_quantity_with_provenance PASSED
+tests/test_envelope.py::test_reference_model_columns PASSED             
+tests/test_errors_and_config.py::test_validation_errors_use_problem_details PASSED
+tests/test_errors_and_config.py::test_incoming_request_id_is_propagated PASSED
+tests/test_errors_and_config.py::test_malformed_request_id_is_replaced PASSED
+tests/test_errors_and_config.py::test_unhandled_errors_do_not_leak_internals PASSED
+tests/test_errors_and_config.py::test_production_rejects_unsafe_defaults PASSED
+tests/test_errors_and_config.py::test_production_accepts_explicit_settings PASSED
+tests/test_errors_and_config.py::test_transaction_pooler_disables_prepared_statements PASSED
+tests/test_errors_and_config.py::test_json_logs_include_request_id_and_extras PASSED
+tests/test_errors_and_config.py::test_settings_errors_never_echo_secrets PASSED
+tests/test_errors_and_config.py::test_openapi_file_is_current_and_uses_lf PASSED
+tests/test_feedstocks.py::test_every_loaded_value_is_copied_exactly_from_the_publication[rice-husk-paethanom-2012] PASSED
+tests/test_feedstocks.py::test_every_loaded_value_is_copied_exactly_from_the_publication[coconut-shell-jiang-2024] PASSED
+tests/test_feedstocks.py::test_every_loaded_value_is_copied_exactly_from_the_publication[coconut-shell-nunes-2021] PASSED
+tests/test_feedstocks.py::test_every_loaded_value_is_copied_exactly_from_the_publication[sugarcane-bagasse-nunes-2021] PASSED
+tests/test_feedstocks.py::test_every_loaded_value_is_copied_exactly_from_the_publication[pine-sawdust-zhang-2022] PASSED
+tests/test_feedstocks.py::test_every_record_passes_closure_checks_as_published[rice-husk-paethanom-2012] PASSED
+tests/test_feedstocks.py::test_every_record_passes_closure_checks_as_published[coconut-shell-jiang-2024] PASSED
+tests/test_feedstocks.py::test_every_record_passes_closure_checks_as_published[coconut-shell-nunes-2021] PASSED
+tests/test_feedstocks.py::test_every_record_passes_closure_checks_as_published[sugarcane-bagasse-nunes-2021] PASSED
+tests/test_feedstocks.py::test_every_record_passes_closure_checks_as_published[pine-sawdust-zhang-2022] PASSED
+tests/test_feedstocks.py::test_every_record_has_a_resolvable_reference_and_basis_note PASSED
+tests/test_feedstocks.py::test_target_feedstocks_are_covered_or_explicitly_missing PASSED
+tests/test_feedstocks.py::test_screened_out_records_really_fail_the_closure_check PASSED
+tests/test_feedstocks.py::test_unknown_reference_is_rejected PASSED     
+tests/test_feedstocks.py::test_library_endpoint_lists_records_with_checks PASSED
+tests/test_feedstocks.py::test_unknown_record_is_404 PASSED             
+tests/test_feedstocks.py::test_loading_a_record_is_traced_in_the_result PASSED
+tests/test_feedstocks.py::test_edited_library_values_are_flagged PASSED 
+tests/test_feedstocks.py::test_unknown_feedstock_id_is_a_field_error PASSED
+tests/test_feedstocks.py::test_saved_run_keeps_the_library_record_id PASSED
+tests/test_health.py::test_health_ok_when_dependencies_reachable PASSED 
+tests/test_health.py::test_health_degraded_not_crashing_when_database_down PASSED
+tests/test_health.py::test_openapi_schema_is_published PASSED           
+tests/test_jobs.py::test_kinds_are_listed_with_param_schemas PASSED     
+tests/test_jobs.py::test_job_lifecycle_creates_runs_and_reports_failures PASSED
+tests/test_jobs.py::test_invalid_params_are_rejected_with_field_paths PASSED
+tests/test_jobs.py::test_unknown_kind_is_rejected PASSED                
+tests/test_jobs.py::test_queue_outage_marks_job_failed_and_returns_503 PASSED
+tests/test_jobs.py::test_handler_crash_is_recorded_on_the_job PASSED    
+tests/test_jobs.py::test_event_stream_reports_final_status_and_closes PASSED
+tests/test_jobs.py::test_unknown_job_is_404_problem PASSED              
+tests/test_references.py::test_seed_is_idempotent_and_updates_changes PASSED
+tests/test_references.py::test_every_source_cited_by_models_is_in_the_seed_file PASSED
+tests/test_references.py::test_seed_file_rejects_duplicates PASSED      
+tests/test_references.py::test_unknown_reference_is_404 PASSED          
+======================== 53 passed, 1 warning in 7.22s ========================
+
+== physics: pytest packages/pyroverse_sim -v
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_hand_calculated_basis_conversion PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_fixed_carbon_by_difference_is_flagged PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_entered_values_keep_user_input_provenance PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_oxygen_by_difference_dry_basis_and_atomic_ratios PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_daf_ultimate_input_converts_to_dry PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_invalid_inputs_name_the_field[kwargs0-moisture_ar] PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_invalid_inputs_name_the_field[kwargs1-volatile_matter] PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_invalid_inputs_name_the_field[kwargs2-fixed_carbon] PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_invalid_inputs_name_the_field[kwargs3-fixed_carbon] PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_invalid_inputs_name_the_field[kwargs4-hydrogen] PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_invalid_inputs_name_the_field[kwargs5-oxygen] PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_invalid_inputs_name_the_field[kwargs6-moisture_ar] PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_every_basis_closes_to_100 PASSED
+packages\pyroverse_sim\tests\verification\test_biomass_characterization.py::test_matches_mass_based_definitions PASSED
+packages\pyroverse_sim\tests\verification\test_import_boundary.py::test_no_forbidden_imports PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_quantity_holds_value_unit_and_provenance PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_non_finite_values_are_rejected[nan] PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_non_finite_values_are_rejected[inf] PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_non_finite_values_are_rejected[-inf] PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_unit_is_required PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_provenance_must_be_enum_member PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_bool_is_not_a_number PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_quantity_is_immutable PASSED
+packages\pyroverse_sim\tests\verification\test_quantity.py::test_any_finite_float_is_accepted PASSED
+============================= 24 passed in 2.03s ==============================
+
+== frontend: vitest run
+ ✓ src/theme/contrast.test.ts > contrast math > matches the WCAG reference values
+ ✓ src/theme/contrast.test.ts > theme tokens > defines every token the checks use
+ ✓ src/theme/contrast.test.ts > theme tokens > all surfaces are dark (no white panels)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-primary on base meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-primary on panel meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-primary on raised meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-primary on inset meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-secondary on base meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-secondary on panel meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-secondary on raised meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text-secondary on inset meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent on base meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent on panel meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent on raised meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent on inset meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent-2 on base meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent-2 on panel meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent-2 on raised meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > accent-2 on inset meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > warn on base meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > warn on panel meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > warn on raised meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > warn on inset meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > error on base meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > error on panel meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > error on raised meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > error on inset meets AA for text (>= 4.5:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > text on accent buttons meets AA
+ ✓ src/theme/contrast.test.ts > theme tokens > input outlines (border-strong) on base meet AA for UI components (>= 3:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > input outlines (border-strong) on panel meet AA for UI components (>= 3:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > input outlines (border-strong) on raised meet AA for UI components (>= 3:1)
+ ✓ src/theme/contrast.test.ts > theme tokens > input outlines (border-strong) on inset meet AA for UI components (>= 3:1)
+ ✓ src/api/client.test.ts > API error handling > maps problem details to field errors and keeps the request id
+ ✓ src/api/client.test.ts > API error handling > falls back to the response header for non-JSON errors
+ ✓ src/api/client.test.ts > API error handling > reports an unreachable backend as status 0
+ ✓ src/components/ui/ui.test.tsx > Button states > loading disables the button and sets aria-busy
+ ✓ src/components/ui/ui.test.tsx > Segmented keyboard support > has a single tab stop on the selected option
+ ✓ src/components/ui/ui.test.tsx > Segmented keyboard support > arrow keys select the next enabled option and move focus
+ ✓ src/components/ui/ui.test.tsx > Tabs > links tabs and panels and switches with arrow keys
+ ✓ src/features/jobs/JobsPanel.test.tsx > JobsPanel > shows status, progress and outcome for each job
+ ✓ src/features/jobs/JobsPanel.test.tsx > JobsPanel > shows an empty state when there are no jobs
+ ✓ src/features/analytics/registry.test.ts > chart registry > generates no charts without runs
+ ✓ src/features/analytics/registry.test.ts > chart registry > omits charts whose data is missing
+ ✓ src/features/analytics/registry.test.ts > chart registry > adds charts as more data becomes available
+ ✓ src/features/biomass/BiomassPage.test.tsx > biomass request building > does not call the backend until required inputs exist
+ ✓ src/features/biomass/BiomassPage.test.tsx > biomass request building > sends empty optional fields as null, never as estimates
+ ✓ src/features/biomass/BiomassPage.test.tsx > biomass request building > flags non-numeric input
+ ✓ src/theme/conventions.test.ts > design conventions > finds the UI source files
+ ✓ src/theme/conventions.test.ts > design conventions > never forces capitals with CSS or toUpperCase (sentence case rule)
+ ✓ src/features/biomass/BiomassPage.test.tsx > biomass workspace > shows backend results with provenance after inputs are entered
+ ✓ src/app/App.test.tsx > application shell and dashboard > navigation lists every module with its status
+ ✓ src/features/biomass/BiomassPage.test.tsx > biomass workspace > shows backend validation errors at the offending field
+ ✓ src/app/App.test.tsx > application shell and dashboard > dashboard shows the recorded run count from the API
+ ✓ src/app/App.test.tsx > application shell and dashboard > reports an unreachable API instead of showing fake status
+ ✓ src/app/App.test.tsx > application shell and dashboard > user mode changes the detail shown, not the data
+ ✓ src/features/biomass/BiomassPage.test.tsx > feedstock library > loads published values with provenance and sends the record id
+ ✓ src/app/App.test.tsx > application shell and dashboard > models that do not exist have disabled run actions with a stated reason
+ ✓ src/app/App.test.tsx > application shell and dashboard > pyrolysis inputs are validated
+ ✓ src/features/biomass/BiomassPage.test.tsx > feedstock library > marks the tab that holds a field with a backend error
+ Test Files  8 passed (8)
+      Tests  59 passed (59)
+
+== lint/typecheck
+All checks passed!
+tsc: no errors

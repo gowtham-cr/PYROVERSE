@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 660" font-family="Segoe UI, Calibri, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16324a"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#16324a"/></marker>
+    <style>
+      .done{fill:#e6f4f1;stroke:#0f766e;stroke-width:1.3}
+      .part{fill:#fdf3e2;stroke:#a15c07;stroke-width:1.3}
+      .plan{fill:#f4f6f8;stroke:#8a97a6;stroke-width:1.2;stroke-dasharray:5 3}
+      .layer{fill:#fbfcfd;stroke:#16324a;stroke-width:1.4}
+      .lt{font-size:13px;font-weight:700;fill:#16324a}
+      .ls{font-size:10.5px;fill:#5b6675}
+      .ct{font-size:11px;font-weight:600;fill:#1b2430}
+      .cs{font-size:9.5px;fill:#5b6675}
+    </style>
+  </defs>
+
+  <!-- Presentation layer -->
+  <rect x="10" y="10" width="620" height="150" rx="8" class="layer"/>
+  <text x="24" y="31" class="lt">Presentation layer — React 19 + TypeScript single-page application</text>
+  <text x="24" y="47" class="ls">Vite build · Tailwind CSS dark design system · TanStack Query · ECharts · React Three Fiber</text>
+  <g>
+    <rect x="22" y="58" width="114" height="42" rx="5" class="done"/><text x="79" y="76" text-anchor="middle" class="ct">Dashboard</text><text x="79" y="91" text-anchor="middle" class="cs">live status</text>
+    <rect x="144" y="58" width="114" height="42" rx="5" class="part"/><text x="201" y="76" text-anchor="middle" class="ct">Biomass · M1</text><text x="201" y="91" text-anchor="middle" class="cs">bases, ratios, runs</text>
+    <rect x="266" y="58" width="114" height="42" rx="5" class="plan"/><text x="323" y="76" text-anchor="middle" class="ct">Pyrolysis · M2</text><text x="323" y="91" text-anchor="middle" class="cs">inputs only</text>
+    <rect x="388" y="58" width="114" height="42" rx="5" class="plan"/><text x="445" y="76" text-anchor="middle" class="ct">Process · M3</text><text x="445" y="91" text-anchor="middle" class="cs">read-only template</text>
+    <rect x="510" y="58" width="110" height="42" rx="5" class="plan"/><text x="565" y="76" text-anchor="middle" class="ct">Gasification · M4</text><text x="565" y="91" text-anchor="middle" class="cs">inputs only</text>
+    <rect x="22" y="108" width="114" height="42" rx="5" class="part"/><text x="79" y="126" text-anchor="middle" class="ct">Analytics · M6</text><text x="79" y="141" text-anchor="middle" class="cs">charts of saved runs</text>
+    <rect x="144" y="108" width="114" height="42" rx="5" class="part"/><text x="201" y="126" text-anchor="middle" class="ct">Digital Twin · M7</text><text x="201" y="141" text-anchor="middle" class="cs">conceptual 3D only</text>
+    <rect x="266" y="108" width="114" height="42" rx="5" class="plan"/><text x="323" y="126" text-anchor="middle" class="ct">AI models · M8</text><text x="323" y="141" text-anchor="middle" class="cs">no models</text>
+    <rect x="388" y="108" width="114" height="42" rx="5" class="part"/><text x="445" y="126" text-anchor="middle" class="ct">Scenarios · M9</text><text x="445" y="141" text-anchor="middle" class="cs">run comparison</text>
+    <rect x="510" y="108" width="110" height="42" rx="5" class="part"/><text x="565" y="126" text-anchor="middle" class="ct">Reports · M10</text><text x="565" y="141" text-anchor="middle" class="cs">printable, history</text>
+  </g>
+
+  <!-- API link -->
+  <path d="M320 162 V194" stroke="#16324a" stroke-width="1.8" marker-end="url(#ar)" marker-start="url(#ar2)"/>
+  <text x="330" y="182" class="ls">HTTP/JSON (OpenAPI-typed client) · server-sent events for job progress</text>
+
+  <!-- API layer -->
+  <rect x="10" y="198" width="620" height="124" rx="8" class="layer"/>
+  <text x="24" y="219" class="lt">API layer — Python 3.12 · FastAPI</text>
+  <g>
+    <rect x="22" y="230" width="84" height="34" rx="5" class="done"/><text x="64" y="251" text-anchor="middle" class="ct">/health</text>
+    <rect x="112" y="230" width="104" height="34" rx="5" class="done"/><text x="164" y="251" text-anchor="middle" class="ct">/biomass</text>
+    <rect x="222" y="230" width="84" height="34" rx="5" class="done"/><text x="264" y="251" text-anchor="middle" class="ct">/runs</text>
+    <rect x="312" y="230" width="104" height="34" rx="5" class="done"/><text x="364" y="251" text-anchor="middle" class="ct">/jobs + events</text>
+    <rect x="422" y="230" width="98" height="34" rx="5" class="done"/><text x="471" y="251" text-anchor="middle" class="ct">/references</text>
+    <rect x="526" y="230" width="94" height="34" rx="5" class="plan"/><text x="573" y="244" text-anchor="middle" class="ct">/pyrolysis,</text><text x="573" y="258" text-anchor="middle" class="ct">/gasification …</text>
+  </g>
+  <rect x="22" y="274" width="598" height="38" rx="5" class="done"/>
+  <text x="321" y="290" text-anchor="middle" class="ct">Cross-cutting: RFC 9457 error format · request IDs · structured logging</text>
+  <text x="321" y="304" text-anchor="middle" class="cs">configuration with production safety checks · run records with model and code versions</text>
+
+  <!-- library link -->
+  <path d="M320 324 V354" stroke="#16324a" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <!-- Libraries -->
+  <rect x="10" y="358" width="620" height="150" rx="8" class="layer"/>
+  <text x="24" y="379" class="lt">Calculation libraries (Python packages, no web or database code)</text>
+  <rect x="22" y="390" width="300" height="108" rx="6" fill="#fff" stroke="#16324a"/>
+  <text x="34" y="408" class="ct" font-size="12">pyroverse_sim — engineering models</text>
+  <rect x="34" y="416" width="134" height="34" rx="4" class="part"/><text x="101" y="431" text-anchor="middle" class="ct">biomass</text><text x="101" y="444" text-anchor="middle" class="cs">basis conversion ✓</text>
+  <rect x="176" y="416" width="134" height="34" rx="4" class="plan"/><text x="243" y="431" text-anchor="middle" class="ct">thermo · M5</text><text x="243" y="444" text-anchor="middle" class="cs">Cantera engine checked</text>
+  <rect x="34" y="456" width="88" height="34" rx="4" class="plan"/><text x="78" y="477" text-anchor="middle" class="ct">pyrolysis</text>
+  <rect x="128" y="456" width="88" height="34" rx="4" class="plan"/><text x="172" y="477" text-anchor="middle" class="ct">gasification</text>
+  <rect x="222" y="456" width="88" height="34" rx="4" class="plan"/><text x="266" y="477" text-anchor="middle" class="ct">flowsheet</text>
+  <rect x="334" y="390" width="138" height="108" rx="6" class="plan"/>
+  <text x="403" y="425" text-anchor="middle" class="ct" font-size="12">pyroverse_ml</text>
+  <text x="403" y="443" text-anchor="middle" class="cs">M8 · prediction models</text>
+  <text x="403" y="458" text-anchor="middle" class="cs">literature data only</text>
+  <text x="403" y="473" text-anchor="middle" class="cs">tagged as ML output</text>
+  <rect x="482" y="390" width="138" height="108" rx="6" class="plan"/>
+  <text x="551" y="425" text-anchor="middle" class="ct" font-size="12">pyroverse_opt</text>
+  <text x="551" y="443" text-anchor="middle" class="cs">M9 · scenario search</text>
+  <text x="551" y="458" text-anchor="middle" class="cs">results re-checked</text>
+  <text x="551" y="473" text-anchor="middle" class="cs">with physics models</text>
+
+  <!-- Database -->
+  <path d="M320 510 V540" stroke="#16324a" stroke-width="1.8" marker-end="url(#ar)" marker-start="url(#ar2)"/>
+  <text x="330" y="530" class="ls">SQLAlchemy 2.1 · Alembic migrations 0001–0003</text>
+  <rect x="10" y="544" width="400" height="62" rx="8" class="done"/>
+  <text x="24" y="565" class="lt">PostgreSQL 17 (local Docker container)</text>
+  <text x="24" y="583" class="cs" font-size="10.5">tables: references · simulation_runs · jobs</text>
+  <text x="24" y="598" class="cs" font-size="10.5">reference data seeded automatically on start-up</text>
+  <rect x="420" y="544" width="210" height="62" rx="8" class="plan"/>
+  <text x="525" y="568" text-anchor="middle" class="ct" font-size="12">Supabase (managed PostgreSQL)</text>
+  <text x="525" y="586" text-anchor="middle" class="cs">selected · not yet connected</text>
+
+  <!-- Worker side -->
+  <rect x="650" y="198" width="200" height="124" rx="8" class="done"/>
+  <text x="750" y="222" text-anchor="middle" class="lt">Background worker</text>
+  <text x="750" y="241" text-anchor="middle" class="cs" font-size="10.5">Python RQ 3.0 · Linux container</text>
+  <text x="750" y="260" text-anchor="middle" class="cs" font-size="10.5">executes long jobs, records</text>
+  <text x="750" y="275" text-anchor="middle" class="cs" font-size="10.5">progress, results and errors</text>
+  <text x="750" y="294" text-anchor="middle" class="cs" font-size="10.5">writes runs and job status to PostgreSQL</text>
+  <text x="750" y="311" text-anchor="middle" class="cs" font-size="10.5">first job type: biomass batch</text>
+  <rect x="650" y="358" width="200" height="80" rx="8" class="done"/>
+  <text x="750" y="384" text-anchor="middle" class="lt">Redis 7.4</text>
+  <text x="750" y="403" text-anchor="middle" class="cs" font-size="10.5">job queue</text>
+  <text x="750" y="420" text-anchor="middle" class="cs" font-size="10.5">outage → job marked failed, 503</text>
+  <path d="M632 252 H648" stroke="#16324a" stroke-width="1.6" marker-end="url(#ar)"/>
+  <text x="634" y="240" class="cs" font-size="9">enqueue</text>
+  <path d="M750 324 V356" stroke="#16324a" stroke-width="1.6" marker-end="url(#ar)" marker-start="url(#ar2)"/>
+
+
+
+
+  <!-- Docker boundary note -->
+  <rect x="650" y="456" width="200" height="50" rx="6" fill="#fff" stroke="#16324a" stroke-dasharray="2 3"/>
+  <text x="750" y="476" text-anchor="middle" class="cs" font-size="10">Docker Compose runs the API, worker,</text>
+  <text x="750" y="492" text-anchor="middle" class="cs" font-size="10">PostgreSQL and Redis containers</text>
+
+  <!-- Legend -->
+  <g transform="translate(10,644)">
+    <rect x="0" y="-11" width="22" height="13" rx="3" class="done"/><text x="28" y="0" class="ls">Implemented and tested</text>
+    <rect x="190" y="-11" width="22" height="13" rx="3" class="part"/><text x="218" y="0" class="ls">Partially implemented</text>
+    <rect x="370" y="-11" width="22" height="13" rx="3" class="plan"/><text x="398" y="0" class="ls">Planned (not implemented)</text>
+    <text x="600" y="0" class="ls" fill="#6d28d9" font-weight="600">Status as of 29 Nov 2026 · commit 7d08cee</text>
+  </g>
+</svg>

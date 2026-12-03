@@ -1,0 +1,10 @@
+== backend
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+53 passed, 1 warning in 7.31s
+== physics
+........................                                                 [100%]
+24 passed in 3.00s
+== ruff
+All checks passed!
+== frontend lint

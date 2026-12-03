@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 336" font-family="Segoe UI, Calibri, sans-serif">
+  <defs>
+    <style>
+      .h{font-size:13px;font-weight:700}
+      .g{font-size:10.5px;font-weight:700;fill:#16324a}
+      .c{font-size:10.5px;fill:#1b2430}
+      .s{font-size:9.5px;fill:#5b6675}
+    </style>
+  </defs>
+  <!-- Column 1: configured -->
+  <rect x="6" y="6" width="380" height="324" rx="8" fill="#f3faf8" stroke="#0f766e" stroke-width="1.4"/>
+  <rect x="6" y="6" width="380" height="30" rx="8" fill="#0f766e"/>
+  <rect x="6" y="26" width="380" height="10" fill="#0f766e"/>
+  <text x="196" y="26" text-anchor="middle" class="h" fill="#fff">1 · Configured and in use (verified installed)</text>
+
+  <text x="20" y="58" class="g">Frontend</text>
+  <g class="c">
+    <text x="20" y="76">React 19.3 · TypeScript 5.9 · Vite 8.4</text>
+    <text x="20" y="92">Tailwind CSS 4.3 · TanStack Query 5 · React Router 8</text>
+    <text x="20" y="108">Apache ECharts 6.1 (analytics charts)</text>
+    <text x="20" y="124">three.js 0.187 · React Three Fiber 9.8 · drei 10.7</text>
+    <text x="20" y="140">Vitest 5.1 · Testing Library (57 tests)</text>
+  </g>
+  <text x="20" y="166" class="g">Backend and science</text>
+  <g class="c">
+    <text x="20" y="184">Python 3.12 · FastAPI 0.165 · Pydantic 2.14</text>
+    <text x="20" y="200">SQLAlchemy 2.1 · Alembic 1.20 · psycopg 3.3</text>
+    <text x="20" y="216">RQ 3.0 (worker) · redis-py 8.2</text>
+    <text x="20" y="232">NumPy 2.5 · SciPy 1.18</text>
+    <text x="20" y="248">pytest 9.2 · Hypothesis 6.170 · Ruff (56 tests)</text>
+  </g>
+  <text x="20" y="274" class="g">Infrastructure</text>
+  <g class="c">
+    <text x="20" y="292">PostgreSQL 17.12 · Redis 7.4 (Docker images)</text>
+    <text x="20" y="308">Docker 29.9 + Docker Compose · Git 2.55 (local repo)</text>
+    <text x="20" y="324" class="s">versions read from the installed environment on 29 Nov 2026</text>
+  </g>
+
+  <!-- Column 2: selected not implemented -->
+  <rect x="396" y="6" width="252" height="324" rx="8" fill="#fdf8ef" stroke="#a15c07" stroke-width="1.4"/>
+  <rect x="396" y="6" width="252" height="30" rx="8" fill="#a15c07"/>
+  <rect x="396" y="26" width="252" height="10" fill="#a15c07"/>
+  <text x="522" y="26" text-anchor="middle" class="h" fill="#fff">2 · Selected, not yet in use</text>
+  <g class="c">
+    <text x="410" y="58" class="g">Engineering</text>
+    <text x="410" y="76">Cantera 3.2 — installed; used only</text>
+    <text x="410" y="91" class="s">in the NIST-JANAF verification spike</text>
+    <text x="410" y="114" class="g">Data and delivery</text>
+    <text x="410" y="132">Supabase managed PostgreSQL</text>
+    <text x="410" y="147" class="s">not connected (owner account needed)</text>
+    <text x="410" y="166">GitHub remote + GitHub Actions</text>
+    <text x="410" y="181" class="s">workflow written, never run (no remote)</text>
+    <text x="410" y="204" class="g">Planned modules</text>
+    <text x="410" y="222">scikit-learn, XGBoost — M8 (not installed)</text>
+    <text x="410" y="240">pymoo NSGA-II — M9 (not installed)</text>
+    <text x="410" y="258">WeasyPrint PDF — M10 (not installed)</text>
+    <text x="410" y="276">React Flow editor — M3 (not installed)</text>
+    <text x="410" y="294">Playwright end-to-end tests</text>
+    <text x="410" y="312" class="s">(not installed)</text>
+  </g>
+
+  <!-- Column 3: future -->
+  <rect x="658" y="6" width="196" height="324" rx="8" fill="#f7f3fe" stroke="#6d28d9" stroke-width="1.4"/>
+  <rect x="658" y="6" width="196" height="30" rx="8" fill="#6d28d9"/>
+  <rect x="658" y="26" width="196" height="10" fill="#6d28d9"/>
+  <text x="756" y="26" text-anchor="middle" class="h" fill="#fff">3 · Future consideration</text>
+  <g class="c">
+    <text x="672" y="62">PyTorch — only if simpler</text>
+    <text x="672" y="77" class="s">models are insufficient</text>
+    <text x="672" y="102">Supabase Auth with</text>
+    <text x="672" y="117" class="s">row-level security</text>
+    <text x="672" y="142">Model registry and</text>
+    <text x="672" y="157" class="s">experiment tracking</text>
+    <text x="672" y="182">Transient reactor models</text>
+    <text x="672" y="197" class="s">(SciPy stiff ODE / PDE)</text>
+    <text x="672" y="222">Cloud deployment host</text>
+    <text x="672" y="237" class="s">(decision pending)</text>
+    <text x="672" y="262">CFD coupling</text>
+    <text x="672" y="277" class="s">outside current scope</text>
+  </g>
+</svg>

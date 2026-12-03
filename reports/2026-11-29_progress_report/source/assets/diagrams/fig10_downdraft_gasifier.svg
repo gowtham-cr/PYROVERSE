@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" font-family="Segoe UI, Calibri, sans-serif">
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16324a"/></marker>
+    <marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0e7490"/></marker>
+    <marker id="mf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4d7c0f"/></marker>
+    <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a97a6" stroke-width="1"/></pattern>
+  </defs>
+  <text x="852" y="14" text-anchor="end" font-size="11" fill="#6d28d9" font-weight="600">CONCEPTUAL DIAGRAM — NOT TO SCALE</text>
+
+  <!-- zones (identity colours) -->
+  <rect x="196" y="66" width="108" height="56" fill="#38bdf8" fill-opacity=".16"/>
+  <rect x="196" y="122" width="108" height="62" fill="#a78bfa" fill-opacity=".2"/>
+  <rect x="196" y="184" width="108" height="46" fill="#f59e0b" fill-opacity=".22"/>
+  <rect x="196" y="230" width="108" height="52" fill="#10b981" fill-opacity=".2"/>
+  <g font-size="11.5" font-weight="700" text-anchor="end">
+    <text x="160" y="98" fill="#0369a1">Drying</text>
+    <text x="160" y="157" fill="#6d28d9">Pyrolysis</text>
+    <text x="160" y="211" fill="#b45309">Oxidation</text>
+    <text x="160" y="260" fill="#047857">Reduction</text>
+  </g>
+  <g stroke-width="1.2">
+    <path d="M166 94 H194" stroke="#0369a1"/><path d="M166 153 H194" stroke="#6d28d9"/>
+    <path d="M166 207 H194" stroke="#b45309"/><path d="M166 256 H194" stroke="#047857"/>
+  </g>
+  <g font-size="9.5" fill="#5b6675" text-anchor="end">
+    <text x="160" y="110">moisture evaporates</text>
+    <text x="160" y="169">volatiles released, char formed</text>
+    <text x="160" y="223">partial combustion, heat</text>
+    <text x="160" y="272">char + CO₂/H₂O → CO + H₂</text>
+  </g>
+
+  <!-- shell -->
+  <rect x="182" y="60" width="8" height="250" fill="url(#h)"/><rect x="310" y="60" width="8" height="250" fill="url(#h)"/>
+  <path d="M190 60 V310 M310 60 V310 M182 60 H222 M278 60 H318 M190 310 H310" stroke="#16324a" stroke-width="1.6" fill="none"/>
+  <!-- throat -->
+  <path d="M196 180 L224 208 L224 222 L196 252" stroke="#16324a" stroke-width="1.6" fill="none"/>
+  <path d="M304 180 L276 208 L276 222 L304 252" stroke="#16324a" stroke-width="1.6" fill="none"/>
+  <!-- grate -->
+  <path d="M196 284 H304" stroke="#16324a" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="176" y="290" font-size="9.5" fill="#5b6675" text-anchor="end">grate ┄</text>
+  <!-- feed -->
+  <path d="M250 22 V56" stroke="#4d7c0f" stroke-width="2" marker-end="url(#mf)"/>
+  <text x="258" y="32" font-size="11" fill="#4d7c0f" font-weight="600">biomass feed (moves down)</text>
+  <!-- air -->
+  <path d="M398 214 H282" stroke="#0e7490" stroke-width="2" marker-end="url(#mc)"/>
+  <text x="334" y="206" font-size="10.5" fill="#0e7490" font-weight="600">air / O₂ / steam</text>
+  <!-- downward gas -->
+  <path d="M250 96 v18 M250 140 v18" stroke="#5b6675" stroke-width="1.2" marker-end="url(#m)"/>
+  <!-- outlet -->
+  <path d="M318 296 H400" stroke="#0e7490" stroke-width="2.2" marker-end="url(#mc)"/>
+  <text x="330" y="288" font-size="11" fill="#0e7490" font-weight="700">syngas out</text>
+  <path d="M250 312 V326" stroke="#5b6675" stroke-width="1.4"/>
+  <text x="258" y="326" font-size="9.5" fill="#5b6675">ash / residual char</text>
+
+  <!-- model notes -->
+  <rect x="440" y="44" width="412" height="276" rx="8" fill="#f8fafc" stroke="#16324a"/>
+  <text x="646" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16324a">Planned M4 modelling levels (not implemented)</text>
+  <rect x="456" y="78" width="380" height="112" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="468" y="98" font-size="11.5" font-weight="700" fill="#0b5a53">Level 1 — 0-D thermodynamic equilibrium (MVP)</text>
+  <text x="468" y="117" font-size="10.5" fill="#1b2430">Gibbs-energy minimisation with solid carbon (Cantera 3.2);</text>
+  <text x="468" y="133" font-size="10.5" fill="#1b2430">element balances; specified-T or adiabatic mode.</text>
+  <text x="468" y="149" font-size="10.5" fill="#1b2430">Outputs: H₂, CO, CO₂, CH₄, gas yield, LHV, CGE, carbon conversion.</text>
+  <text x="468" y="167" font-size="9.8" fill="#5b6675">Does not resolve zones; known to over-predict H₂/CO and</text>
+  <text x="468" y="181" font-size="9.8" fill="#5b6675">under-predict CH₄; predicts no tar.</text>
+  <rect x="456" y="200" width="380" height="106" rx="6" fill="#f4f6f8" stroke="#8a97a6" stroke-dasharray="5 3"/>
+  <text x="468" y="220" font-size="11.5" font-weight="700" fill="#33414f">Level 2 — 1-D steady zone model (later)</text>
+  <text x="468" y="239" font-size="10.5" fill="#1b2430">Drying, pyrolysis, oxidation and reduction along the bed;</text>
+  <text x="468" y="255" font-size="10.5" fill="#1b2430">char–gas reaction kinetics in the reduction zone.</text>
+  <text x="468" y="271" font-size="10.5" fill="#1b2430">Gives axial temperature profile and zone boundaries</text>
+  <text x="468" y="287" font-size="10.5" fill="#1b2430">needed for a data-driven Digital Twin.</text>
+</svg>

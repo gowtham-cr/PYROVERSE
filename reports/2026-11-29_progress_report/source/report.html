@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PYROVERSE — Project Progress and Technical Development Report</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============================== PAGE 1 · COVER ============================== -->
+<section class="page cover">
+  <div class="frame"></div>
+  <div class="content">
+    <div class="cover-block">
+      <div class="logo-ph">Official college logo<br>to be inserted<br>by the team</div>
+      <div class="college">AMC ENGINEERING COLLEGE</div>
+      <div class="dept">DEPARTMENT OF INFORMATION SCIENCE AND ENGINEERING</div>
+    </div>
+
+    <div class="cover-block">
+      <div class="rtype">A Project Progress and Technical Development Report on</div>
+      <div class="ptitle">PYRO<span>VERSE</span></div>
+      <div class="psub">AI-Powered Biomass Gasification &amp; Digital Twin Simulation Platform</div>
+      <div class="pstmt">
+        <b>Problem Statement EYICPS#78</b> — Energy — Scale-up and Digital-Twin Simulation for Gas Generation and Pyrolysis Systems<br>
+        <b>Domain:</b> Agriculture
+      </div>
+    </div>
+
+    <div class="cover-grid">
+      <div class="cover-box">
+        <h4>SUBMITTED BY · TEAM ECO HARVEST</h4>
+        <table>
+          <tr><td>1. Gowtham R</td><td class="usn">USN: __________</td></tr>
+          <tr><td>2. Manya S</td><td class="usn">USN: __________</td></tr>
+          <tr><td>3. Amit</td><td class="usn">USN: __________</td></tr>
+          <tr><td>4. Nihala M</td><td class="usn">USN: __________</td></tr>
+        </table>
+      </div>
+      <div class="cover-box">
+        <h4>UNDER THE GUIDANCE OF</h4>
+        <div class="guide-name">Dr. Rashmi R Deshpande</div>
+        <div style="font-size:9.8pt;margin-top:1mm">Project Guide and Mentor</div>
+        <h4 style="margin-top:5mm">REPORT TYPE</h4>
+        <div style="font-size:9.8pt">Project Progress and Technical Development Report</div>
+        <div style="font-size:9.4pt;color:#5b6675">Status as of 29 November 2026</div>
+      </div>
+    </div>
+
+    <div class="cover-foot">
+      <div class="ay">ACADEMIC YEAR 2026–2027</div>
+      <div style="margin-top:1mm">AMC Engineering College · Department of Information Science and Engineering</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PAGE 2 · ABSTRACT ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">1</span>Abstract and Project Overview</h1>
+    <h2>Abstract</h2>
+    <p class="lead">PYROVERSE is a web-based engineering simulation platform developed by Team ECO HARVEST for problem statement EYICPS#78. It connects biomass characterization, pyrolysis and gasification in one traceable workflow, presents results through dynamic analytics and an interactive 3D Digital Twin, and will add machine-learning predictions and optimization kept separate from engineering calculations. This report records the project state on 29 November 2026. The software foundation (M0) — React and TypeScript frontend, Python FastAPI backend, PostgreSQL, Redis with a background worker, and Docker Compose — is implemented and passed a local verification. Biomass characterization (M1) is partially implemented: basis conversions, closure checks and atomic ratios are implemented and tested. The pyrolysis, gasification, process-integration, AI and optimization models are not yet implemented; their scientific basis and a schedule to the 10 December 2026 deadline are presented. No result in this report is claimed to be experimentally validated.</p>
+
+    <h2><span class="num">1.1</span>What PYROVERSE is</h2>
+    <p>PYROVERSE is simulation software, not equipment control. A user characterizes an agricultural residue, configures how material flows between a pyrolyzer and a gasifier, runs engineering models and inspects the results as charts, a 3D reactor view and reports. Every value carries its unit, basis and provenance (user input, engineering calculation or ML prediction); every stored run records the model and code version that produced it.</p>
+
+    <h2><span class="num">1.2</span>Why biomass conversion, and the two thermochemical routes</h2>
+    <p>Agricultural residues such as rice husk, coconut shell and bagasse can be converted to energy carriers by thermochemical routes [1]. <b>Pyrolysis</b> is thermal decomposition without oxygen, yielding biochar, condensable vapours (bio-oil) and non-condensable gas. <b>Gasification</b> is partial oxidation with controlled air, oxygen or steam at higher temperature, converting the fuel mainly into syngas ( H<sub>2</sub>, CO, CH<sub>4</sub> with CO<sub>2</sub>, H<sub>2</sub>O and N<sub>2</sub>) [1]. The routes can be integrated, for example by gasifying pyrolysis char (Figure 1).</p>
+
+    <figure>
+      <img src="assets/diagrams/fig01_conversion_pathways.svg" style="width:148mm">
+      <figcaption><b>Figure 1.</b> Biomass-to-energy conversion pathways addressed by PYROVERSE, with the module that will model each step. <span class="note-tag tag-concept">CONCEPTUAL</span></figcaption>
+    </figure>
+
+    <h2><span class="num">1.3</span>Development status at a glance</h2>
+    <table>
+      <tr><th style="width:27%">Module</th><th style="width:23%">Status</th><th style="width:27%">Module</th><th>Status</th></tr>
+      <tr><td>M0 Foundation</td><td><span class="st st-done">Implemented and tested</span></td><td>M6 Dynamic analytics</td><td><span class="st st-part">Partially implemented</span></td></tr>
+      <tr><td>M1 Biomass characterization</td><td><span class="st st-part">Partially implemented</span></td><td>M7 3D Digital Twin</td><td><span class="st st-part">Partially implemented</span></td></tr>
+      <tr><td>M2 Pyrolysis</td><td><span class="st st-plan">Planned</span></td><td>M8 AI models</td><td><span class="st st-plan">Planned</span></td></tr>
+      <tr><td>M3 Integrated process</td><td><span class="st st-plan">Planned</span></td><td>M9 Scenarios and optimization</td><td><span class="st st-part">Partially implemented</span></td></tr>
+      <tr><td>M4 Gasification</td><td><span class="st st-plan">Planned</span></td><td>M10 Reports and history</td><td><span class="st st-part">Partially implemented</span></td></tr>
+      <tr><td>M5 Calculation engine</td><td><span class="st st-plan">Planned</span> <span class="small muted">(base types exist)</span></td><td colspan="2" class="small muted">Categories: implemented and tested · implemented, testing pending · partially implemented · planned · future</td></tr>
+    </table>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 2 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 3 · PROBLEM / OBJECTIVES ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">2</span>Problem Statement, Objectives and Scope</h1>
+    <h2><span class="num">2.1</span>Problem statement and challenges</h2>
+    <p><b>EYICPS#78 — Energy — Scale-up and Digital-Twin Simulation for Gas Generation and Pyrolysis Systems</b> (domain: Agriculture). Designing and scaling biomass conversion systems is difficult because:</p>
+    <ul>
+      <li>agricultural residues differ widely in moisture, ash, volatile matter and elemental composition, and published analyses are reported on different bases (as-received, dry, dry ash-free), which are easily confused;</li>
+      <li>product yields and gas composition depend strongly on operating conditions (temperature, heating rate, residence time, equivalence ratio, gasifying agent);</li>
+      <li>pilot-scale experiments are slow and costly, so early design decisions rely on calculation;</li>
+      <li>conventional analysis is fragmented — separate spreadsheets for each unit, no link between pyrolysis and gasification streams, and results that cannot be traced back to inputs, model versions and references.</li>
+    </ul>
+    <p>An integrated simulation platform with consistent mass and energy accounting, traceable results and visual inspection of the process — including a simulation-driven 3D twin of the reactor — addresses these gaps. In this project, "Digital Twin" means a virtual reactor driven by simulation results; there is no physical plant or live sensor connection.</p>
+
+    <figure style="margin-top:1mm">
+      <img src="assets/diagrams/fig02_feedstocks.svg" style="width:168mm">
+      <figcaption><b>Figure 2.</b> Agricultural residues in the initial feedstock catalogue. Drawings are illustrative; no default compositions are assumed — values will come from cited sources. <span class="note-tag tag-concept">ILLUSTRATIVE</span></figcaption>
+    </figure>
+
+    <p class="tcap"><b>Table 1.</b> Pyrolysis and gasification compared (typical characteristics after [1]).</p>
+    <table>
+      <tr><th style="width:20%">Aspect</th><th style="width:40%">Pyrolysis</th><th>Gasification</th></tr>
+      <tr><td>Atmosphere</td><td>No oxygen (inert)</td><td>Controlled partial oxidation: air, O<sub>2</sub> or steam</td></tr>
+      <tr><td>Main products</td><td>Biochar, bio-oil, non-condensable gas</td><td>Syngas (H<sub>2</sub>, CO, CH<sub>4</sub>, CO<sub>2</sub>, N<sub>2</sub>), ash, residual char</td></tr>
+      <tr><td>Heat supply</td><td>External (endothermic overall)</td><td>Mostly internal, from partial combustion</td></tr>
+      <tr><td>PYROVERSE model</td><td>Kinetic scheme, time-resolved (M2)</td><td>Equilibrium baseline (M4); 1-D zone model later</td></tr>
+    </table>
+
+    <div class="two" style="gap:6mm">
+      <div>
+        <h2 style="margin-top:1.5mm"><span class="num">2.2</span>Objectives</h2>
+        <ol class="small" style="margin-bottom:0">
+          <li>Characterize feedstocks on all bases with source tracking.</li>
+          <li>Model pyrolysis yields with published kinetic parameters.</li>
+          <li>Model downdraft gasification (equilibrium, then 1-D).</li>
+          <li>Connect units in a configurable flowsheet with mass and energy balances.</li>
+          <li>Visualize results in dynamic charts and a 3D Digital Twin.</li>
+          <li>Add ML prediction and optimization, separated from physics and checked against it.</li>
+        </ol>
+      </div>
+      <div>
+        <h2 style="margin-top:1.5mm"><span class="num">2.3</span>Scope and technical limitations</h2>
+        <ul class="small" style="margin-bottom:0">
+          <li>Simulation only; no control of real equipment.</li>
+          <li>0-D equilibrium cannot resolve reactor zones or predict tar.</li>
+          <li>No CFD; 1-D models are the planned upper limit.</li>
+          <li>No own experimental data: ML and validation rely on published literature data.</li>
+          <li>Verification (code correctness) is separate from validation (agreement with experiments).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 3 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 4 · ARCHITECTURE ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">3</span>Proposed System Architecture</h1>
+    <p>PYROVERSE uses a layered architecture (Figure 3). The browser application talks only to the API; the API contains no scientific code; all engineering models live in a separate Python package that has no web, database or machine-learning dependencies, so models can be tested in isolation and reused by the API, the background worker, ML training and optimization. Long calculations run as background jobs.</p>
+    <figure>
+      <img src="assets/diagrams/fig03_architecture.svg" style="width:170mm">
+      <figcaption><b>Figure 3.</b> PYROVERSE system architecture, colour-coded by the implementation status verified on 29 November 2026. Planned components are drawn dashed.</figcaption>
+    </figure>
+    <h2><span class="num">3.1</span>Key design decisions</h2>
+    <ul>
+      <li><b>Separation of engineering calculations and ML predictions.</b> Every value carries a provenance tag; ML outputs can never be displayed as calculations.</li>
+      <li><b>Reproducibility.</b> Each run stores its inputs, outputs, model identifier and version, and the Git commit of the code (<span class="mono">git describe --dirty</span>).</li>
+      <li><b>Background jobs.</b> Sweeps, optimization and batch work run in an RQ worker via Redis; progress is streamed to the browser; a queue outage is reported, never hidden.</li>
+      <li><b>Uniform errors.</b> All API errors use the RFC 9457 problem format with field-level messages and a request ID that links the user-visible error to the server log [14].</li>
+      <li><b>Portable database.</b> The schema is owned by Alembic migrations, so the same database design runs on local PostgreSQL and on the selected managed service (Supabase).</li>
+    </ul>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 4 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 5 · TECH STACK ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">4</span>Technology Stack and Development Environment</h1>
+    <p>Technologies are separated into three groups (Figure 4). Group 1 lists only libraries verified as installed and used in the project environment on 29 November 2026; a library named in the plan but not installed is placed in group 2. Official documentation for each tool is listed in [15].</p>
+    <figure>
+      <img src="assets/diagrams/fig04_tech_stack.svg" style="width:170mm">
+      <figcaption><b>Figure 4.</b> Technology stack by status. Versions were read from the installed Python environment, the frontend package tree and the running containers.</figcaption>
+    </figure>
+
+    <p class="tcap"><b>Table 2.</b> Role of each main technology in PYROVERSE.</p>
+    <table>
+      <tr><th style="width:24%">Technology</th><th>Role in the project</th><th style="width:22%">Status</th></tr>
+      <tr><td>React, TypeScript, Vite</td><td>Single-page application: workspaces, forms with validation, typed API client generated from the OpenAPI schema</td><td><span class="st st-done">Configured, in use</span></td></tr>
+      <tr><td>Apache ECharts</td><td>Charts generated from stored run results (chart registry)</td><td><span class="st st-done">Configured, in use</span></td></tr>
+      <tr><td>three.js / React Three Fiber</td><td>Interactive 3D reactor view for the Digital Twin</td><td><span class="st st-done">Configured, in use</span></td></tr>
+      <tr><td>Python, FastAPI, Pydantic</td><td>REST API, request validation, background-job API, event streams</td><td><span class="st st-done">Configured, in use</span></td></tr>
+      <tr><td>PostgreSQL, SQLAlchemy, Alembic</td><td>Runs, jobs and references; versioned migrations 0001–0003</td><td><span class="st st-done">Configured, in use</span></td></tr>
+      <tr><td>Redis, RQ</td><td>Job queue and background worker</td><td><span class="st st-done">Configured, in use</span></td></tr>
+      <tr><td>NumPy, SciPy</td><td>Numerical base for planned ODE (pyrolysis) and equilibrium work</td><td><span class="st st-done">Installed</span></td></tr>
+      <tr><td>Cantera 3.2</td><td>Gibbs-energy minimisation for gasification; checked against NIST-JANAF [11][12]</td><td><span class="st st-part">Installed, spike only</span></td></tr>
+      <tr><td>Docker, Docker Compose</td><td>API, worker, PostgreSQL and Redis as Linux containers</td><td><span class="st st-done">Configured, in use</span></td></tr>
+      <tr><td>Git / GitHub</td><td>Local repository on branch <span class="mono">main</span>; CI workflow file written</td><td><span class="st st-part">Local only, no remote</span></td></tr>
+      <tr><td>Supabase</td><td>Managed PostgreSQL for deployment</td><td><span class="st st-plan">Selected, not connected</span></td></tr>
+      <tr><td>scikit-learn, XGBoost, pymoo</td><td>Baseline ML models (M8) and multi-objective optimization (M9)</td><td><span class="st st-plan">Selected, not installed</span></td></tr>
+    </table>
+    <p class="small"><b>Development environment:</b> Windows 11 Pro workstation; Docker Desktop 29.9.3 running Linux containers (Python 3.12.16, PostgreSQL 17.12, Redis 7.4.12); local Python 3.12.10 virtual environment; Node.js 24.20.0; Git 2.55.0.</p>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 5 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 6 · WORK COMPLETED (M0) ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">5</span>Work Completed So Far</h1>
+    <p>The work is recorded in four commits in a local Git repository (Table 3). The repository has <b>no remote configured</b>: none of these commits has been pushed to GitHub, and the GitHub Actions workflow has therefore never run.</p>
+    <p class="tcap"><b>Table 3.</b> Local commits on branch <span class="mono">main</span> (author Gowtham R). Working tree clean at <span class="mono">7d08cee</span>.</p>
+    <table>
+      <tr><th style="width:11%">Commit</th><th style="width:16%">Date</th><th>Content</th><th style="width:14%" class="c">Files changed</th></tr>
+      <tr><td class="mono">0fd9aac</td><td>28 Nov 2026</td><td>Platform foundation, biomass characterization, dark engineering UI, architecture documents, Cantera spike</td><td class="c">128</td></tr>
+      <tr><td class="mono">8940adf</td><td>28 Nov 2026</td><td>Design-system guidelines, component states, keyboard support</td><td class="c">16</td></tr>
+      <tr><td class="mono">b2da254</td><td>28 Nov 2026</td><td>M0 foundation: configuration, error handling, logging, background jobs, seeding</td><td class="c">49</td></tr>
+      <tr><td class="mono">7d08cee</td><td>29 Nov 2026</td><td>Fixes for three defects found during M0 verification</td><td class="c">5</td></tr>
+    </table>
+
+    <p class="tcap"><b>Table 4.</b> M0 foundation deliverables.</p>
+    <table>
+      <tr><th style="width:30%">Deliverable</th><th>What exists</th><th style="width:21%">Status</th></tr>
+      <tr><td>Project structure</td><td>Monorepo: frontend, backend, physics/ML/optimization packages, docs, infra; 159 tracked files</td><td><span class="st st-done">Implemented and tested</span></td></tr>
+      <tr><td>Backend and configuration</td><td>FastAPI app; settings for development, test and production; production refuses unsafe defaults</td><td><span class="st st-done">Implemented and tested</span></td></tr>
+      <tr><td>Error handling and logging</td><td>RFC 9457 problems, request IDs, JSON or console logs; secrets never echoed</td><td><span class="st st-done">Implemented and tested</span></td></tr>
+      <tr><td>Database</td><td>PostgreSQL 17 with three migrations; reference data seeded idempotently</td><td><span class="st st-done">Implemented and tested</span></td></tr>
+      <tr><td>Background jobs</td><td>Jobs table, job API, RQ worker, live progress events, outage handling</td><td><span class="st st-done">Implemented and tested</span></td></tr>
+      <tr><td>Docker environment</td><td>API, worker, PostgreSQL and Redis containers via Docker Compose</td><td><span class="st st-done">Implemented and tested</span></td></tr>
+      <tr><td>Supabase, GitHub CI, deployment</td><td>Setup guide and workflow written; not connected or run</td><td><span class="st st-plan">Planned</span></td></tr>
+    </table>
+
+    <p class="tcap"><b>Table 5.</b> M0 verification executed on 29 November 2026 (local environment).</p>
+    <table>
+      <tr><th style="width:36%">Check</th><th>Method and observed result</th><th style="width:12%" class="c">Result</th></tr>
+      <tr><td>Container code = committed code</td><td>SHA-256 of all 73 deployed files compared with Git; 73/73 identical after fixes</td><td class="c"><span class="st st-pass">PASS</span></td></tr>
+      <tr><td>Migrations and schema</td><td><span class="mono">alembic check</span> clean; upgrade → downgrade → upgrade on a temporary database</td><td class="c"><span class="st st-pass">PASS</span></td></tr>
+      <tr><td>API endpoints and error handling</td><td>Scripted checks against the running stack: 34 of 34 passed</td><td class="c"><span class="st st-pass">PASS</span></td></tr>
+      <tr><td>Redis and background jobs</td><td>Job queued → succeeded; Redis stopped → 503 and job marked failed; worker recovered</td><td class="c"><span class="st st-pass">PASS</span></td></tr>
+      <tr><td>Automated tests</td><td>Backend 33, physics 23, frontend 57 tests passed at <span class="mono">7d08cee</span></td><td class="c"><span class="st st-pass">PASS</span></td></tr>
+      <tr><td>Secrets in repository</td><td>All commits scanned; only local development credentials and placeholders</td><td class="c"><span class="st st-pass">PASS</span></td></tr>
+      <tr><td>Defects found</td><td>3 found (OpenAPI line endings, password could appear in config errors, queue outage not logged); fixed in <span class="mono">7d08cee</span></td><td class="c"><span class="st st-fixed">FIXED</span></td></tr>
+      <tr><td>Supabase · GitHub CI · deployment</td><td>Require project accounts and a hosting decision</td><td class="c"><span class="st st-nt">NOT TESTED</span></td></tr>
+    </table>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 6 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 7 · EVIDENCE ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h2 style="margin-top:0"><span class="num">5.1</span>Development evidence</h2>
+    <p>Figure 5 reproduces terminal output captured on the development machine on 29 November 2026 after rebuilding the containers from commit <span class="mono">7d08cee</span>. A running container stack shows that the services start; it is not by itself proof that every function works — that is the purpose of the verification in Table 5.</p>
+    <figure>
+<pre class="console"><span class="cmd">$ git log --oneline</span>
+7d08cee Fix M0 verification defects: secret-safe config errors, outage logging, LF OpenAPI
+b2da254 Complete M0 foundation: config, errors, logging, jobs and seeding
+8940adf Adopt sentence case, complete component states and design guidelines
+0fd9aac Add platform foundation, biomass characterization and dark engineering UI
+<span class="cmd">$ git status --short --branch</span>   <span class="dim">→ ## main (clean)</span>      <span class="cmd">$ git remote -v</span>   <span class="dim">→ (no remote configured)</span>
+
+<span class="cmd">$ docker compose ps</span>
+SERVICE   IMAGE                  STATUS
+api       pyroverse-api          Up 10 seconds
+db        postgres:17-bookworm   Up 9 hours (healthy)
+redis     redis:7-bookworm       Up 11 minutes (healthy)
+worker    pyroverse-worker       Up 9 seconds
+
+<span class="cmd">$ curl -s http://localhost:8000/api/v1/health</span>
+{"status": "ok", "code_version": "7d08cee", "environment": "development",
+ "components": {"database": {"status": "ok"}, "queue": {"status": "ok"}}}
+
+<span class="cmd">$ pytest (backend)</span>        <span class="ok">33 passed</span>, 1 warning      <span class="cmd">$ pytest packages/pyroverse_sim</span>   <span class="ok">23 passed</span>
+<span class="cmd">$ npm --prefix frontend test</span>   <span class="ok">Test Files 8 passed · Tests 57 passed</span>      <span class="cmd">$ ruff check</span>   <span class="ok">All checks passed!</span></pre>
+      <figcaption><b>Figure 5.</b> Terminal output from the development environment (abridged to the relevant lines; health response shortened). <span class="note-tag tag-real">REAL OUTPUT</span></figcaption>
+    </figure>
+    <figure>
+      <img class="shot" src="assets/screenshots/dashboard.png" style="width:166mm">
+      <figcaption><b>Figure 6.</b> PYROVERSE dashboard: live service status, recorded-run count, model registry and module readiness. Screenshot of the local development build (commit <span class="mono">7d08cee</span>), 29 November 2026. <i>The recent runs listed are software-verification records with arbitrary values.</i> <span class="note-tag tag-real">REAL SCREENSHOT</span></figcaption>
+    </figure>
+    <p class="small muted">Screenshots of the code editor's project explorer and of Docker Desktop were not captured for this report; the equivalent information is shown as terminal output in Figure 5. They can be added by the team if required.</p>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 7 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 8 · M1 + M2 ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">6</span>Core Engineering Modules (M1–M5)</h1>
+    <h2><span class="num">6.1</span>M1 — Biomass characterization <span class="st st-part" style="vertical-align:2px">Partially implemented</span></h2>
+    <p><b>Implemented and tested:</b> entry and validation of proximate analysis (moisture, volatile matter, fixed carbon, ash) and ultimate analysis (C, H, N, S, O); conversion between as-received (ar), dry (db) and dry ash-free (daf) bases; fixed carbon and oxygen by difference, flagged as such; closure checks against a user-set tolerance; molar H/C and O/C ratios and the empirical formula from IUPAC atomic weights [2][3]. Results are calculated by the backend and saved as traceable runs (23 physics tests including property-based checks that every basis sums to 100 wt%). <b>Planned:</b> a feedstock library for rice husk, coconut shell, bagasse, groundnut shell, wood chips and sawdust with a literature reference on every value (candidate source: Phyllis2 [13] and published tables), and heating-value estimation (Channiwala–Parikh correlation [4]) only on explicit user request.</p>
+    <p class="eq">x<sub>db</sub> = x<sub>ar</sub> · 100 / (100 − M<sub>ar</sub>) &nbsp;&nbsp;&nbsp; x<sub>daf</sub> = x<sub>db</sub> · 100 / (100 − A<sub>db</sub>)<span class="lbl">(1)</span></p>
+    <figure>
+      <img class="shot" src="assets/screenshots/biomass.png" style="width:160mm">
+      <figcaption><b>Figure 7.</b> Biomass characterization workspace: inputs (left) and backend-calculated results with provenance badges (Input, Calc, Calc·Δ = by difference). <i>The sample uses arbitrary test values entered for software verification; it is not measured feedstock data.</i> <span class="note-tag tag-real">REAL SCREENSHOT</span></figcaption>
+    </figure>
+
+    <h2><span class="num">6.2</span>M2 — Pyrolysis <span class="st st-plan" style="vertical-align:2px">Planned</span></h2>
+    <p><b>Exists today:</b> an input page for reactor type, temperature programme, heating rate, hold time, vapour residence time, pressure and particle size, with physical-admissibility validation; its Run button is disabled because no model exists yet. <b>Planned model:</b> a competitive kinetic scheme (biomass → gas, tar, char; secondary tar cracking) solved as stiff ordinary differential equations along the temperature programme, using published Arrhenius parameter sets [5][16], with product composition and energy closure from a documented product-distribution model [6]. Outputs: biochar, bio-oil and non-condensable gas yields, conversion, energy requirement, and mass and energy balances.</p>
+    <p class="eq">k<sub>i</sub>(T) = A<sub>i</sub> · exp(−E<sub>i</sub> / R T), &nbsp;&nbsp; T(t) = T<sub>0</sub> + β t<span class="lbl">(2)</span></p>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 8 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 9 · M2 figure + M3 ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <figure style="margin-top:0">
+      <img src="assets/diagrams/fig08_pyrolysis_reactor.svg" style="width:170mm">
+      <figcaption><b>Figure 8.</b> Fixed-bed pyrolysis set-up to be modelled in M2 (externally heated, nitrogen-purged, with condenser) and the planned reaction scheme. <span class="note-tag tag-concept">CONCEPTUAL</span></figcaption>
+    </figure>
+    <div class="callout"><b>Kinetic versus equilibrium models.</b> A kinetic model (M2) follows reaction rates over time, so its results depend on temperature history and residence time. A thermodynamic equilibrium model (M4 baseline) predicts the composition a system would reach given unlimited time; it is independent of reactor size and residence time and is therefore an idealised limit, not a prediction of a specific reactor's behaviour.</div>
+
+    <h2><span class="num">6.3</span>M3 — Integrated process configuration <span class="st st-plan" style="vertical-align:2px">Planned</span></h2>
+    <p><b>Exists today:</b> a read-only page showing the default pyrolysis–gasification topology and, for each unit, which streams enter and leave (Figure 9). <b>Planned:</b> a flowsheet engine with typed streams (solid, vapour, gas, liquid, heat), configurable routing (for example vapours to a reformer, or raw biomass directly to the gasifier), rejection of physically invalid connections, sequential solution of units with convergence of heat-recovery loops, and element, mass and energy closure reported for every unit and for the whole process.</p>
+    <figure>
+      <img class="shot" src="assets/screenshots/process_pfd.png" style="width:150mm">
+      <figcaption><b>Figure 9.</b> Default process flow diagram in the Process configuration page: pyrolyzer char is routed to the downdraft gasifier, vapours to a condenser and non-condensable gas to a combustor. The diagram is read-only; no stream calculation is performed yet. <span class="note-tag tag-real">REAL SCREENSHOT</span></figcaption>
+    </figure>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 9 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 10 · M4 + M5 ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h2 style="margin-top:0"><span class="num">6.4</span>M4 — Downdraft gasification <span class="st st-plan" style="vertical-align:2px">Planned</span></h2>
+    <p>In a downdraft gasifier the fuel moves down through drying, pyrolysis, oxidation and reduction zones, and the gas leaves below the grate (Figure 10). The MVP model is a 0-D thermodynamic equilibrium baseline: the Gibbs energy of the gas mixture plus solid carbon is minimised subject to element balances (Eq. 3). The equilibrium engine, Cantera 3.2, has already been checked in a technical spike against the NIST-JANAF tables [11][12]: reaction Gibbs energies agreed within 0.35 kJ/mol and enthalpies within 1.13 kJ/mol over 500–1200 K. This is a verification of the thermodynamic engine, not a validation of a gasifier model. Planned outputs: H<sub>2</sub>, CO, CO<sub>2</sub> and CH<sub>4</sub> on a stated basis (dry/wet, N<sub>2</sub>-free/included), gas yield, heating value, carbon conversion and cold gas efficiency; a 1-D zone model follows later [9].</p>
+    <figure>
+      <img src="assets/diagrams/fig10_downdraft_gasifier.svg" style="width:170mm">
+      <figcaption><b>Figure 10.</b> Downdraft gasifier zones and the two planned modelling levels. Zone colours identify zones and do not represent temperature. <span class="note-tag tag-concept">CONCEPTUAL</span></figcaption>
+    </figure>
+    <p class="eq">min G = Σ<sub>i</sub> n<sub>i</sub> [ g°<sub>i</sub>(T) + R T ln( n<sub>i</sub> P / (n<sub>tot</sub> P°) ) ] + n<sub>C</sub> g°<sub>C(s)</sub>(T) &nbsp; subject to &nbsp; Σ<sub>i</sub> a<sub>ij</sub> n<sub>i</sub> = b<sub>j</sub><span class="lbl">(3)</span></p>
+    <p class="eq">ER = n<sub>O₂, supplied</sub> / n<sub>O₂, stoichiometric</sub> &nbsp;&nbsp; CGE = ṁ<sub>gas</sub> LHV<sub>gas</sub> / (ṁ<sub>fuel</sub> LHV<sub>fuel</sub>) &nbsp;&nbsp; X<sub>C</sub> = C<sub>in gas</sub> / C<sub>in feed</sub><span class="lbl">(4)</span></p>
+    <p><b>Assumptions and limits stated in advance:</b> equilibrium models of downdraft gasifiers are known to over-predict H<sub>2</sub> and CO and under-predict CH<sub>4</sub>, and they predict no tar [1][7][17]; tar will be reported as "not estimated", never as zero. Literature reproduction (for example [7]) and comparison with independent downdraft experiments [8] are planned as separate steps.</p>
+
+    <h2><span class="num">6.5</span>M5 — Engineering calculation engine <span class="st st-plan" style="vertical-align:2px">Planned</span> <span class="small muted">(base types implemented)</span></h2>
+    <p><b>Exists today:</b> a value type that carries unit, basis, provenance, assumptions and warnings for every result, and closure checks in M1. <b>Planned:</b> species thermodynamics from NASA polynomials; enthalpy of formation for biomass, char and bio-oil from heating value and elemental composition; a stream object; mixer, splitter, separator and heat-exchanger units; element, mass and energy balance verification with stated tolerances; normal conditions (0 °C, 101.325 kPa) stated on every Nm³ value.</p>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 10 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 11 · ADVANCED ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">7</span>Advanced Modules (M6–M10)</h1>
+    <div class="two" style="gap:4mm">
+      <figure style="margin:0">
+        <img class="shot" src="assets/screenshots/analytics.png" style="width:84mm">
+        <figcaption><b>Figure 11.</b> Analytics page: charts generated automatically from stored runs. <i>Data are software-verification records with arbitrary values.</i> <span class="note-tag tag-real">REAL SCREENSHOT</span></figcaption>
+      </figure>
+      <figure style="margin:0">
+        <img class="shot" src="assets/screenshots/twin.png" style="width:84mm">
+        <figcaption><b>Figure 12.</b> Digital Twin page: interactive 3D downdraft reactor with cut-away and zone inspector. <i>Geometry is conceptual; no simulation data drive it yet.</i> <span class="note-tag tag-real">REAL SCREENSHOT</span></figcaption>
+      </figure>
+    </div>
+    <p class="tcap" style="margin-top:2.6mm"><b>Table 6.</b> Advanced modules: what exists today and what is planned.</p>
+    <table>
+      <tr><th style="width:21%">Module</th><th>Exists today (evidence)</th><th>Planned</th></tr>
+      <tr><td><b>M6</b> Dynamic analytics<br><span class="st st-part">Partially implemented</span></td><td>Chart registry with 5 chart types from saved biomass runs; charts appear only when their data exist (tested)</td><td>Product distribution, syngas composition with basis label, temperature profiles, gas yield, efficiency, scenario overlays, Sankey diagrams</td></tr>
+      <tr><td><b>M7</b> 3D Digital Twin<br><span class="st st-part">Partially implemented</span></td><td>3D reactor with drying, pyrolysis, oxidation and reduction zones, camera presets, cut-away, zone inspector; play/pause disabled</td><td>Playback of simulated pyrolysis time series; flow speeds from calculated mass flows; temperature field once the 1-D model exists</td></tr>
+      <tr><td><b>M8</b> AI models<br><span class="st st-plan">Planned</span></td><td>No model trained; no library installed</td><td>Physics-based anomaly checks first; baseline gas-composition and yield models on published data, with uncertainty and domain warnings</td></tr>
+      <tr><td><b>M9</b> Scenarios and optimization<br><span class="st st-part">Partially implemented</span></td><td>Side-by-side comparison of 2–4 saved runs with differences and input changes</td><td>Comparison of feedstocks and operating conditions; optimization of selected objectives; every candidate re-verified by the engineering model</td></tr>
+      <tr><td><b>M10</b> Reports and history<br><span class="st st-part">Partially implemented</span></td><td>Run history; per-run report (inputs, results, provenance, checks, references) printable to PDF from the browser</td><td>Server-generated PDF with graphs, model versions and data references; reproducibility test</td></tr>
+    </table>
+    <figure>
+      <img src="assets/diagrams/fig13_ai_optimization.svg" style="width:170mm">
+      <figcaption><b>Figure 13.</b> Planned AI and optimization workflows. ML predictions remain labelled as predictions and are never used to overwrite engineering results. <span class="note-tag tag-concept">CONCEPTUAL</span></figcaption>
+    </figure>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 11 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 12 · TIMELINE ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">8</span>Remaining Work and Development Timeline</h1>
+    <p>Twelve calendar days remain until the final submission on <b>10 December 2026</b>. The schedule (Figure 14) follows the dependency order: the calculation engine (M5) is needed by pyrolysis (M2) and gasification (M4); both are needed by the integrated process (M3); analytics and the Digital Twin (M6, M7) display their results. Each engineering model starts only after its model specification (equations, parameters, references, assumptions) is approved by the team.</p>
+    <figure>
+      <img src="assets/diagrams/fig14_gantt.svg" style="width:170mm">
+      <figcaption><b>Figure 14.</b> Development schedule, 29 November – 10 December 2026. Shaded columns are weekend days.</figcaption>
+    </figure>
+    <p class="tcap"><b>Table 7.</b> Phases, deliverables and dependencies.</p>
+    <table>
+      <tr><th style="width:17%">Dates</th><th>Tasks</th><th style="width:30%">Deliverable</th><th style="width:12%">Depends on</th></tr>
+      <tr><td>29–30 Nov</td><td>M0 verification (done); GitHub remote and first CI run; Supabase connection</td><td>Verified foundation, CI result</td><td>—</td></tr>
+      <tr><td>30 Nov–3 Dec</td><td>M1 cited feedstock library and heating values; M5 thermodynamics, streams, balances</td><td>Feedstock catalogue; balance checks</td><td>M0, papers</td></tr>
+      <tr><td>2–6 Dec</td><td>M2 initial kinetic model; M4 equilibrium baseline with KPIs and a literature reproduction check</td><td>First pyrolysis and gasification runs</td><td>M1, M5</td></tr>
+      <tr><td>5–8 Dec</td><td>M3 one integrated template; M6 charts; M7 twin driven by results</td><td>End-to-end demonstration</td><td>M2, M4</td></tr>
+      <tr><td>8–10 Dec</td><td>Integration tests, scientific verification, demo, final report</td><td>Submission package</td><td>All</td></tr>
+    </table>
+    <div class="two" style="gap:5mm">
+      <div class="callout" style="margin:0">
+        <b>Essential MVP by 10 December</b>
+        <ul class="small" style="margin:1mm 0 0">
+          <li>Cited feedstock library; all-basis characterization</li>
+          <li>Initial pyrolysis model with balances</li>
+          <li>Equilibrium gasification with KPIs</li>
+          <li>One integrated pyrolysis → gasification flowsheet</li>
+          <li>Charts and a results-driven basic Digital Twin</li>
+          <li>Automated tests for every calculation module</li>
+        </ul>
+      </div>
+      <div class="callout warn" style="margin:0">
+        <b>Postponed beyond the deadline (not realistic in 12 days)</b>
+        <ul class="small" style="margin:1mm 0 0">
+          <li>1-D zone model; transient simulation; CFD</li>
+          <li>Trained ML models (literature data curation first)</li>
+          <li>Multi-objective optimization (simple sweeps only)</li>
+          <li>Server-generated PDF reports; authentication</li>
+          <li>Updraft and fluidized-bed gasifiers; scale-up module [10]</li>
+          <li>Experimental validation beyond one literature case</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 12 of 13</span></div>
+</section>
+
+<!-- ============================== PAGE 13 · CONCLUSION + REFERENCES ============================== -->
+<section class="page">
+  <div class="frame"></div>
+  <div class="running-head"><b>PYROVERSE — Project Progress and Technical Development Report</b><span>Dept. of ISE, AMC Engineering College</span></div>
+  <div class="content">
+    <h1><span class="num">9</span>Expected Outcomes, Conclusion and References</h1>
+    <figure style="margin-top:0">
+      <img src="assets/diagrams/fig15_integrated_process.svg" style="width:148mm">
+      <figcaption><b>Figure 15.</b> Integrated biomass-to-energy process targeted by PYROVERSE, with the module responsible for each step. <span class="note-tag tag-concept">CONCEPTUAL</span></figcaption>
+    </figure>
+    <div class="two" style="gap:5mm">
+      <div>
+        <h3>Expected outcomes and benefits</h3>
+        <ul class="small">
+          <li>One traceable workflow from feedstock to syngas KPIs, with balances checked at every step.</li>
+          <li>Screening of feedstocks and conditions before costly experiments.</li>
+          <li>A Digital Twin driven by simulation results, marked where conceptual.</li>
+          <li>ML and optimization that support, never replace, engineering calculations.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Current limitations and future work</h3>
+        <ul class="small">
+          <li>Only M0 and part of M1 are implemented; no process model yet.</li>
+          <li>No experimental validation and no own experimental data.</li>
+          <li>Equilibrium is an idealised limit; zone and transient models later.</li>
+          <li>Future: 1-D/transient models, trained ML, optimization, deployment.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:0.5mm"><b>Conclusion.</b> PYROVERSE has a verified software foundation and a first, tested engineering calculation. Each remaining module has a defined, referenced scientific approach, and the schedule to 10 December targets an honest end-to-end MVP rather than research-grade capabilities that cannot be completed and validated in the time available.</p>
+    <h3>References</h3>
+    <ol class="refs">
+      <li>P. Basu, <i>Biomass Gasification, Pyrolysis and Torrefaction: Practical Design and Theory</i>, 3rd ed. Academic Press, 2018.</li>
+      <li>ASTM D3180, <i>Standard Practice for Calculating Coal and Coke Analyses from As-Determined to Different Bases</i>. ASTM International.</li>
+      <li>IUPAC Commission on Isotopic Abundances and Atomic Weights (CIAAW), Standard atomic weights. https://www.ciaaw.org</li>
+      <li>S. A. Channiwala and P. P. Parikh, "A unified correlation for estimating HHV of solid, liquid and gaseous fuels," <i>Fuel</i>, vol. 81, no. 8, pp. 1051–1063, 2002.</li>
+      <li>C. Di Blasi, "Modeling chemical and physical processes of wood and biomass pyrolysis," <i>Progress in Energy and Combustion Science</i>, vol. 34, no. 1, pp. 47–90, 2008.</li>
+      <li>D. Neves, H. Thunman, A. Matos, L. Tarelho and A. Gómez-Barea, "Characterization and prediction of biomass pyrolysis products," <i>Progress in Energy and Combustion Science</i>, vol. 37, no. 5, pp. 611–630, 2011.</li>
+      <li>Z. A. Zainal, R. Ali, C. H. Lean and K. N. Seetharamu, "Prediction of performance of a downdraft gasifier using equilibrium modeling for different biomass materials," <i>Energy Conversion and Management</i>, vol. 42, no. 12, pp. 1499–1515, 2001.</li>
+      <li>T. H. Jayah, L. Aye, R. J. Fuller and D. F. Stewart, "Computer simulation of a downdraft wood gasifier for tea drying," <i>Biomass and Bioenergy</i>, vol. 25, no. 4, pp. 459–469, 2003.</li>
+      <li>D. L. Giltrap, R. McKibbin and G. R. G. Barnes, "A steady state model of gas–char reactions in a downdraft biomass gasifier," <i>Solar Energy</i>, vol. 74, no. 1, pp. 85–91, 2003.</li>
+      <li>T. B. Reed and A. Das, <i>Handbook of Biomass Downdraft Gasifier Engine Systems</i>. Solar Energy Research Institute, Golden, CO, 1988.</li>
+      <li>M. W. Chase, Jr., <i>NIST-JANAF Thermochemical Tables</i>, 4th ed., J. Phys. Chem. Ref. Data, Monograph 9, 1998. https://janaf.nist.gov</li>
+      <li>Cantera Developers, <i>Cantera: an object-oriented software toolkit for chemical kinetics, thermodynamics and transport processes</i>, version 3.2.0. https://cantera.org</li>
+      <li>TNO, Phyllis2 database for the physico-chemical composition of (treated) lignocellulosic biomass. https://phyllis.nl</li>
+      <li>M. Nottingham, E. Wilde and S. Dalal, "Problem Details for HTTP APIs," IETF RFC 9457, 2023.</li>
+      <li>Software documentation: React (react.dev), FastAPI (fastapi.tiangolo.com), PostgreSQL (postgresql.org), Redis (redis.io), RQ (python-rq.org), Docker (docs.docker.com), three.js (threejs.org), React Three Fiber (github.com/pmndrs/react-three-fiber), Apache ECharts (echarts.apache.org).</li>
+      <li>F. Thurner and U. Mann, "Kinetic investigation of wood pyrolysis," <i>Industrial &amp; Engineering Chemistry Process Design and Development</i>, vol. 20, no. 3, pp. 482–488, 1981.</li>
+      <li>S. Jarungthammachote and A. Dutta, "Thermodynamic equilibrium model and second law analysis of a downdraft waste gasifier," <i>Energy</i>, vol. 32, no. 9, pp. 1660–1669, 2007.</li>
+    </ol>
+  </div>
+  <div class="running-foot"><span>Team ECO HARVEST · Academic Year 2026–2027</span><span>Page 13 of 13</span></div>
+</section>
+
+</body>
+</html>

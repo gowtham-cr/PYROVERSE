@@ -1,0 +1,23 @@
+PASS  wood chips listed but disabled (no verified record)
+PASS  [rice-husk-paethanom-2012] UI shows backend results after selection  ->  Calculated by backend | UI {"vmDaf":"87.78","ashDb":"20.60","hc":"1.226","oc":"0.737"} | API {"vmDaf":"87.78","ashDb":"20.60","hc":"1.226","oc":"0.737"}
+PASS  [rice-husk-paethanom-2012] provenance panel shows DOI and closure status
+PASS  [rice husk] moisture not reported -> field left empty (not estimated)
+PASS  [coconut-shell-jiang-2024] UI shows backend results after selection  ->  Calculated by backend | UI {"vmDaf":"81.95","ashDb":"0.45","hc":"1.505","oc":"0.619"} | API {"vmDaf":"81.95","ashDb":"0.45","hc":"1.505","oc":"0.619"}
+PASS  [coconut-shell-jiang-2024] provenance panel shows DOI and closure status
+PASS  [coconut-shell-nunes-2021] UI shows backend results after selection  ->  Calculated by backend | UI {"vmDaf":"75.54","ashDb":"6.38","hc":"1.365","oc":"0.654"} | API {"vmDaf":"75.54","ashDb":"6.38","hc":"1.365","oc":"0.654"}
+PASS  [coconut-shell-nunes-2021] provenance panel shows DOI and closure status
+PASS  [sugarcane-bagasse-nunes-2021] UI shows backend results after selection  ->  Calculated by backend | UI {"vmDaf":"83.38","ashDb":"1.36","hc":"1.653","oc":"0.701"} | API {"vmDaf":"83.38","ashDb":"1.36","hc":"1.653","oc":"0.701"}
+PASS  [sugarcane-bagasse-nunes-2021] provenance panel shows DOI and closure status
+PASS  [pine-sawdust-zhang-2022] UI shows backend results after selection  ->  Calculated by backend | UI {"vmDaf":"83.79","ashDb":"2.27","hc":"1.354","oc":"0.643"} | API {"vmDaf":"83.79","ashDb":"2.27","hc":"1.354","oc":"0.643"}
+PASS  [pine-sawdust-zhang-2022] provenance panel shows DOI and closure status
+PASS  editing a library value shows the 'inputs differ' warning
+PASS  typed value reached the field exactly  ->  1.5
+PASS  closure failure: status names field and total, field marked invalid, save disabled  ->  fixed_carbon: proximate analysis sums to 103.630 wt%, outside 100 ± 0.5 wt%
+PASS  error in hidden Ultimate tab marks that tab  ->  "Ultimate●"
+PASS  manual entry: proximate basis switch to dry works
+PASS  save from UI shows saved run with model and code version  ->  Saved Run 56d4d68f recorded with model 1.0.0, code 86e472c. Open report →
+PASS  saved run appears in run history  ->  56d4d68f
+PASS  report shows inputs, library source and oxygen by difference
+PASS  no browser console errors during the workflow
+
+21 passed, 0 failed

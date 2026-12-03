@@ -1,0 +1,13 @@
+PASS  feed run created  ->  e32ad055-0651-4845-b88c-ad83b9684240
+PASS  air: H2 (dry), gas LHV and cold gas efficiency equal the API  ->  H2 24.0 %, LHV 6.02 MJ/Nm3, CGE 85.1 %
+PASS  air: balances close and the post-check passes  ->  mass -2.4e-13, el 2.2e-13, post 2.8e-13 kJ/mol
+PASS  air: estimate labels and the no-validation statement are shown
+PASS  adiabatic: temperature equals the API and the heat duty is zero  ->  736.6 °C
+PASS  steam: endothermic heat duty shown  ->  5.804 MJ/kg dry fuel
+PASS  steam: cold gas efficiency above 1 is explained  ->  118.7 %
+PASS  1300 °C refused naming the verified range  ->  temperature_c: must be between 600 and 1200 °C, the range in which the thermodynamic data are verified against NIST-JANAF
+PASS  gasification run saved  ->  Saved Run fa8b3a4c , code 260531a-dirty. Open report →
+PASS  report shows inputs, composition, balances and references
+PASS  no browser console errors during the workflow
+
+11 passed, 0 failed
