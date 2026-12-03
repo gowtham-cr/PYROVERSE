@@ -50,3 +50,18 @@
 | CI workflow | Extended; **never run on GitHub** (no remote yet) |
 | Auth | Waiting for D-8 |
 
+## Data corrections to stored runs
+
+Changes made directly in the database to records in `simulation_runs`. Runs have no edit endpoint and no data-quality flag, so the run name is the only label that can mark a test record. Inputs, outputs, code version and timestamps are never changed.
+
+| ID | Date | Records | Change | Reason and approval |
+|---|---|---|---|---|
+| DC-1 | 2026-11-29, 07:21 UTC | `39c7a8d5-77f7-4e15-a6e9-c82b7157f34b` (biomass characterization) | Name changed from "Coconut shell — Jiang, Morgan & Tsai (2024)" to "TEST (heating-value verification; HHV 20.5 is not a measurement)", by a direct SQL `UPDATE` 26 s after the run was saved | The heating-value UI test (`reports/2026-11-29_heating_value_verification/logs/verify-hv-ui.mjs`) enters HHV 20.5 MJ/kg as a measured value and saves under the library record's name. Renamed by the development session during that verification so the test value is not mistaken for data. No team approval was recorded at the time; the change was found in the session transcript and recorded here on 2026-12-03 |
+| DC-2 | 2026-12-03, about 21:07 IST | `97c60dc6-75b6-4f61-b4e5-aeb6d42731ed`, `06e9f7ec-eaea-426a-937c-babb46197169`, `204b9e7a-8eec-4a07-86b1-d115683338df`, `ecc8ddcf-19aa-48af-a771-01f15b44483b`, `786d27b7-d177-42b4-92c4-9d2cf0b36932` (biomass characterization) | Name changed from "Coconut shell — Jiang, Morgan & Tsai (2024)" to "TEST (heating-value UI regression, M4; HHV 20.5 is not a measurement)", with M4, M3, M5, M6 and M7 respectively: the milestone during which each was created | Finding E1 of the 2026-12-03 audit: the same UI test, re-run as a regression check in M3 to M7, saved five more runs under the library name. They stored HHV 20.5 MJ/kg as measured (`hhv_source` empty) next to the Jiang 2024 citation, which applies to the composition only. Jiang 2024 reports 20.92 ± 0.07 MJ/kg. No stored pyrolysis, gasification or flowsheet run, job or training row used them. **Approved by the team on 2026-12-03.** Applied in one transaction that committed only if exactly these 5 rows matched (5 matched). A `pg_dump` of `simulation_runs` (97 rows) was taken first and kept outside the repository. Afterwards: 97 runs, with inputs (without name) and outputs unchanged by checksum |
+
+Follow-up from DC-1 and DC-2, open:
+
+- Each renamed run's stored inputs keep the original sample name, which the report's inputs table shows as "Sample name". Changing it would alter stored inputs and needs its own approval.
+- Jiang 2024 measured its calorific value with a bomb calorimeter on oven-dried samples (Sec. 2.2.3). A team member should confirm in the PDF that Table 1 footnote a ("on a dry basis") covers the calorific row. The team can then decide whether to load 20.92 MJ/kg into the library record `coconut-shell-jiang-2024`, which would be used in new runs only. The same record's note quoting a volatile-matter uncertainty of "± 30468" should read "± 304", as printed.
+- Preventing a repeat: future runs of the heating-value UI test set a TEST run name, as the pyrolysis UI test does. A data-quality or test flag for runs belongs in the planned experimental-data MSD.
+
