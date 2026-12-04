@@ -115,3 +115,23 @@ def test_registry_marks_unsupported_tasks_pending_and_lists_licences():
         assert d["licence"] and d["status"] in {"used", "deferred", "insufficient", "excluded"}
     simulated = [d for d in registry.DATASETS if d["data_origin"].startswith("simulated")]
     assert simulated and all(d["status"] == "excluded" for d in simulated)
+
+
+def test_served_model_reproduces_the_recorded_v1_card(trained):
+    """The validated v1.0.0 results (MSD §9) are preserved: a regression check, not an accuracy target."""
+    c = trained.card
+    assert (c["model_version"], c["selected"], c["n_rows"], c["n_groups"]) == ("1.0.0", "random_forest", 720, 579)
+    assert (c["split"]["n_train"], c["split"]["n_test"]) == (576, 144)
+    recorded = {
+        "linear": (0.757, 0.708, 0.994, 0.860),
+        "random_forest": (0.677, 0.699, 0.996, 0.859),
+        "gradient_boosting": (0.778, 0.702, 0.980, 0.864),
+    }
+    for name, (val, mae, rmse, r2) in recorded.items():
+        got = (c["validation"][name]["mae_mean"], *(c["test"][name][k] for k in ("mae", "rmse", "r2")))
+        assert got == pytest.approx((val, mae, rmse, r2), abs=5e-4), name
+    ref = c["reference_channiwala_parikh_test"]
+    assert (ref["mae"], ref["rmse"], ref["r2"]) == pytest.approx((0.770, 1.077, 0.835), abs=5e-4)
+    assert c["interval"]["half_width_mj_kg"] == pytest.approx(1.615, abs=5e-4)
+    assert round(c["interval"]["test_coverage"] * 144) == 130
+    assert c["reference"]["id"] == "channiwala_parikh" and "10.1016/S0016-2361(01)00131-4" in c["reference"]["citation"]

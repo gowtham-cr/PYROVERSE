@@ -50,8 +50,27 @@ DATASETS = [
         "url": "https://data.mendeley.com/datasets/g36dhg826s/2",
         "licence": "MIT",
         "data_origin": "experimental (literature compilation)",
-        "status": "deferred",
-        "use": "Not used in v1 (D-ML-2): overlaps the same compilations; the M1 estimate uses ultimate analysis.",
+        "status": "used",
+        "use": "HHV-from-proximate baseline (hhv_proximate_v1, D-ML-10): sheets Qian2016, NhuchhenS2, GhugareS1",
+        "compilations": [
+            {
+                "id": "qian2016",
+                "citation": "H. Qian et al., J. Chem. Eng. Data 61, 4039–4045 (2016)",
+                "doi": "10.1021/acs.jced.6b00537",
+            },
+            {
+                "id": "nhuchhen2017",
+                "citation": "D. R. Nhuchhen, M. T. Afzal, Bioengineering 4(1), 7 (2017)",
+                "doi": "10.3390/bioengineering4010007",
+            },
+            {
+                "id": "ghugare2014",
+                "citation": "S. B. Ghugare et al., BioEnergy Res. 7, 681–692 (2014)",
+                "doi": "10.1007/s12155-013-9393-5",
+            },
+        ],
+        "traceability": "Rows trace to the published compilation; the workbook gives no original reference per row. "
+        "Sheet DashtiS1 (no source attributed by the dataset author) and the merged sheet are not used.",
     },
     {
         "id": "gil2022_gasification",
@@ -99,6 +118,14 @@ TASKS = [
         "status": "trained",
         "model_id": "ml.hhv_ultimate.baseline",
         "note": "Baseline on 720 curated measurements from three published compilations (MSD §3–§4).",
+    },
+    {
+        "id": "hhv_proximate",
+        "task": "Biomass HHV from proximate analysis",
+        "targets": "HHV (MJ/kg, dry basis)",
+        "status": "trained",
+        "model_id": "ml.hhv_proximate.baseline",
+        "note": "Baseline on 574 curated measurements from the same three compilations, same protocol (MSD §11).",
     },
     {
         "id": "gasification_composition",

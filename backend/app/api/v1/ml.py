@@ -5,7 +5,14 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
 from app.api.v1.flowsheets import as_validation_error
-from app.schemas.ml import DatasetsOut, HhvPredictIn, HhvPredictOut, ModelsOut
+from app.schemas.ml import (
+    DatasetsOut,
+    HhvPredictIn,
+    HhvPredictOut,
+    HhvProximatePredictIn,
+    HhvProximatePredictOut,
+    ModelsOut,
+)
 from app.services import ml
 from pyroverse_sim.biomass import CharacterizationError
 
@@ -21,7 +28,7 @@ def datasets() -> DatasetsOut:
 
 @router.get("/ml/models", response_model=ModelsOut)
 def models() -> ModelsOut:
-    """Prediction tasks with their status and the HHV baseline's model card (starts training on first call)."""
+    """Tasks with their status; each trained model's card and evaluation report (trains on first call)."""
     return ml.models()
 
 
@@ -30,5 +37,14 @@ def predict_hhv(body: HhvPredictIn, db: Db) -> HhvPredictOut:
     """ML prediction of HHV (dry basis) from ultimate analysis, with a 90 % interval and a domain check."""
     try:
         return ml.predict_hhv(db, body)
+    except CharacterizationError as e:
+        raise as_validation_error(e) from e
+
+
+@router.post("/ml/hhv-proximate/predict", response_model=HhvProximatePredictOut)
+def predict_hhv_proximate(body: HhvProximatePredictIn, db: Db) -> HhvProximatePredictOut:
+    """ML prediction of HHV (dry basis) from proximate analysis, with a 90 % interval and a domain check."""
+    try:
+        return ml.predict_hhv_proximate(db, body)
     except CharacterizationError as e:
         raise as_validation_error(e) from e

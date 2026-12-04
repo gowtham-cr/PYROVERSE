@@ -250,6 +250,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ml/hhv-proximate/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Predict Hhv Proximate
+         * @description ML prediction of HHV (dry basis) from proximate analysis, with a 90 % interval and a domain check.
+         */
+        post: operations["predict_hhv_proximate_api_v1_ml_hhv_proximate_predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ml/hhv/predict": {
         parameters: {
             query?: never;
@@ -279,7 +299,7 @@ export interface paths {
         };
         /**
          * Models
-         * @description Prediction tasks with their status and the HHV baseline's model card (starts training on first call).
+         * @description Tasks with their status; each trained model's card and evaluation report (trains on first call).
          */
         get: operations["models_api_v1_ml_models_get"];
         put?: never;
@@ -776,6 +796,27 @@ export interface components {
              */
             volatile_matter: number;
         };
+        /** BootstrapOut */
+        BootstrapOut: {
+            /**
+             * Ci95
+             * @description Per model: mae, rmse, r2 → 95 % interval
+             */
+            ci95: {
+                [key: string]: {
+                    [key: string]: [
+                        number,
+                        number
+                    ];
+                };
+            };
+            /** Method */
+            method: string;
+            /** N Groups */
+            n_groups: number;
+            /** Paired Mae */
+            paired_mae: components["schemas"]["PairedMaeOut"][];
+        };
         /**
          * CharPropertiesIn
          * @description Measured properties of the ash-free char (decision D-FS-1), needed for route C.
@@ -897,6 +938,47 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /** CorrelationReferenceOut */
+        CorrelationReferenceOut: {
+            /** Citation */
+            citation: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** CoverageLevelOut */
+        CoverageLevelOut: {
+            /** Half Width Mj Kg */
+            half_width_mj_kg: number;
+            /** Level */
+            level: number;
+            /**
+             * Nominal Range
+             * @description Central 95 % binomial range of the test coverage if the true coverage equalled the level (test rows treated as independent; approximate)
+             */
+            nominal_range: [
+                number,
+                number
+            ];
+            /** Test Coverage */
+            test_coverage: number;
+        };
+        /** CoverageOut */
+        CoverageOut: {
+            /** By Domain */
+            by_domain: {
+                [key: string]: components["schemas"]["SubsetOut"];
+            };
+            /** By Source */
+            by_source: {
+                [key: string]: components["schemas"]["SubsetOut"];
+            };
+            /** Leave One Compilation Out */
+            leave_one_compilation_out: components["schemas"]["LocoCoverageOut"][];
+            /** Levels */
+            levels: components["schemas"]["CoverageLevelOut"][];
+        };
         /** CurationOut */
         CurationOut: {
             /** By Source */
@@ -959,7 +1041,11 @@ export interface components {
         };
         /** DatasetsOut */
         DatasetsOut: {
-            curation: components["schemas"]["CurationOut"];
+            /**
+             * Curations
+             * @description Curation counts of every dataset in use, one per trained task
+             */
+            curations: components["schemas"]["CurationOut"][];
             /** Datasets */
             datasets: components["schemas"]["DatasetOut"][];
         };
@@ -1053,6 +1139,54 @@ export interface components {
             unresolved_kg_h: {
                 [key: string]: number;
             };
+        };
+        /** EvaluationOut */
+        EvaluationOut: {
+            coverage: components["schemas"]["CoverageOut"];
+            /** Dataset Summary */
+            dataset_summary: components["schemas"]["SourceSummaryOut"][];
+            feature_experiment: components["schemas"]["FeatureExperimentOut"] | null;
+            label_noise: components["schemas"]["LabelNoiseOut"];
+            leakage: components["schemas"]["LeakageOut"];
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Points */
+            points: components["schemas"]["TestPointOut"][];
+            /** Reference */
+            reference: string;
+            /** Selected */
+            selected: string;
+            test_bootstrap: components["schemas"]["BootstrapOut"];
+        };
+        /** FeatureCandidateOut */
+        FeatureCandidateOut: {
+            /** Augmented Mae Mean */
+            augmented_mae_mean: number;
+            /** Augmented Mae Sd */
+            augmented_mae_sd: number;
+            /** Base Mae Mean */
+            base_mae_mean: number;
+            /** Fold Differences */
+            fold_differences: number[];
+            /** Folds Improved */
+            folds_improved: number;
+        };
+        /** FeatureExperimentOut */
+        FeatureExperimentOut: {
+            /** Adopted */
+            adopted: boolean;
+            /** Candidates */
+            candidates: {
+                [key: string]: components["schemas"]["FeatureCandidateOut"];
+            };
+            /** Data */
+            data: string;
+            /** Features Added */
+            features_added: string[];
+            /** Note */
+            note: string;
         };
         /**
          * FeedstockInputs
@@ -1657,6 +1791,78 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** HhvProximatePredictIn */
+        HhvProximatePredictIn: {
+            /**
+             * Ash
+             * @description wt% dry basis
+             */
+            ash?: number | null;
+            /**
+             * Feed Run Id
+             * @description Saved biomass run (its dry-basis proximate analysis)
+             */
+            feed_run_id?: string | null;
+            /**
+             * Fixed Carbon
+             * @description wt% dry basis
+             */
+            fixed_carbon?: number | null;
+            /**
+             * Volatile Matter
+             * @description wt% dry basis
+             */
+            volatile_matter?: number | null;
+        };
+        /** HhvProximatePredictOut */
+        HhvProximatePredictOut: {
+            /** Domain Notes */
+            domain_notes: string[];
+            /**
+             * Hhv Mj Kg
+             * @description Predicted HHV, MJ/kg dry basis (ML)
+             */
+            hhv_mj_kg: number;
+            /** In Domain */
+            in_domain: boolean;
+            /** Inputs Wt Pct Db */
+            inputs_wt_pct_db: {
+                [key: string]: number;
+            };
+            /** Level */
+            level: number;
+            /** Lower Mj Kg */
+            lower_mj_kg: number;
+            /**
+             * Measured Hhv Mj Kg Db
+             * @description Measured HHV entered in M1, for comparison only
+             */
+            measured_hhv_mj_kg_db: number | null;
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Nn Distance */
+            nn_distance: number;
+            /**
+             * Provenance
+             * @constant
+             */
+            provenance: "ml_prediction";
+            /** Reference Label */
+            reference_label: string;
+            /**
+             * Reference Mj Kg
+             * @description Parikh, Channiwala & Ghosal (2005) on the same input (not ML)
+             */
+            reference_mj_kg: number;
+            /** Source */
+            source: string;
+            /** Upper Mj Kg */
+            upper_mj_kg: number;
+            /** Warnings */
+            warnings: string[];
+        };
         /** ImpliedOut */
         ImpliedOut: {
             /** Components */
@@ -1775,6 +1981,53 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** LabelNoiseOut */
+        LabelNoiseOut: {
+            /** Abs Hhv Difference Max */
+            abs_hhv_difference_max?: number | null;
+            /** Abs Hhv Difference Median */
+            abs_hhv_difference_median?: number | null;
+            /** N Pairs */
+            n_pairs: number;
+            /** Rule */
+            rule: string;
+        };
+        /** LeakExampleOut */
+        LeakExampleOut: {
+            /** Max Feature Difference Wt Pct */
+            max_feature_difference_wt_pct: number;
+            /** Test Hhv */
+            test_hhv: number;
+            /** Test Name */
+            test_name: string;
+            /** Test Source */
+            test_source: string;
+            /** Train Hhv */
+            train_hhv: number;
+            /** Train Name */
+            train_name: string;
+            /** Train Source */
+            train_source: string;
+        };
+        /** LeakSensitivityOut */
+        LeakSensitivityOut: {
+            /** N */
+            n: number;
+            reference: components["schemas"]["MetricsOut"] | null;
+            selected: components["schemas"]["MetricsOut"] | null;
+        };
+        /** LeakageOut */
+        LeakageOut: {
+            /** Examples */
+            examples: components["schemas"]["LeakExampleOut"][];
+            /** N Near Identical */
+            n_near_identical: number;
+            /** N Test */
+            n_test: number;
+            /** Rule */
+            rule: string;
+            without_near_identical: components["schemas"]["LeakSensitivityOut"];
+        };
         /**
          * LibraryCheck
          * @description Result of running the record's inputs through biomass.characterization (default tolerance).
@@ -1794,6 +2047,15 @@ export interface components {
              * @description Closure total of the entered ultimate analysis, if O was reported
              */
             ultimate_total: number | null;
+        };
+        /** LocoCoverageOut */
+        LocoCoverageOut: {
+            /** Coverage At Served Half Width */
+            coverage_at_served_half_width: number;
+            /** Held Out Source */
+            held_out_source: string;
+            /** N */
+            n: number;
         };
         /** LocoOut */
         LocoOut: {
@@ -1854,7 +2116,9 @@ export interface components {
             n_rows: number;
             /** Provenance */
             provenance: string;
-            reference_channiwala_parikh_test: components["schemas"]["MetricsOut"];
+            reference: components["schemas"]["CorrelationReferenceOut"];
+            /** @description The published correlation on the same test rows (not ML) */
+            reference_test: components["schemas"]["MetricsOut"];
             /** Selected */
             selected: string;
             /** Selection Rule */
@@ -1876,9 +2140,13 @@ export interface components {
         };
         /** ModelsOut */
         ModelsOut: {
-            card?: components["schemas"]["ModelCardOut"] | null;
             /** Detail */
             detail?: string | null;
+            /**
+             * Models
+             * @default []
+             */
+            models: components["schemas"]["TrainedModelOut"][];
             /**
              * State
              * @enum {string}
@@ -1886,11 +2154,6 @@ export interface components {
             state: "training" | "ready" | "failed";
             /** Tasks */
             tasks: components["schemas"]["TaskOut"][];
-            /**
-             * Test Points
-             * @default []
-             */
-            test_points: components["schemas"]["TestPointOut"][];
         };
         /** NoVerifiedRecord */
         NoVerifiedRecord: {
@@ -1960,6 +2223,28 @@ export interface components {
             };
             /** Total Runs */
             total_runs: number;
+        };
+        /** PairedMaeOut */
+        PairedMaeOut: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Ci95 */
+            ci95: [
+                number,
+                number
+            ];
+            /**
+             * Conclusion
+             * @enum {string}
+             */
+            conclusion: "a lower" | "b lower" | "not distinguishable";
+            /**
+             * Mae Difference
+             * @description Test MAE of a minus test MAE of b, MJ/kg
+             */
+            mae_difference: number;
         };
         /**
          * Problem
@@ -2343,6 +2628,31 @@ export interface components {
             /** Wood */
             wood: number[];
         };
+        /** SourceSummaryOut */
+        SourceSummaryOut: {
+            /** Groups */
+            groups: number;
+            /**
+             * Hhv
+             * @description Minimum, median, maximum, MJ/kg
+             */
+            hhv: [
+                number,
+                number,
+                number
+            ];
+            /** N */
+            n: number;
+            /** Ranges Wt Pct */
+            ranges_wt_pct: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            };
+            /** Source */
+            source: string;
+        };
         /** StreamOut */
         StreamOut: {
             /** Components Kg H */
@@ -2383,6 +2693,24 @@ export interface components {
             run_id: string;
             /** Stream Id */
             stream_id: string;
+        };
+        /** SubsetOut */
+        SubsetOut: {
+            /**
+             * Bias
+             * @description Mean of predicted − measured, MJ/kg
+             */
+            bias?: number | null;
+            /** Coverage */
+            coverage?: number | null;
+            /** Mae */
+            mae?: number | null;
+            /** N */
+            n: number;
+            /** Reference Bias */
+            reference_bias?: number | null;
+            /** Reference Mae */
+            reference_mae?: number | null;
         };
         /** TaskOut */
         TaskOut: {
@@ -2428,14 +2756,36 @@ export interface components {
         };
         /** TestPointOut */
         TestPointOut: {
+            /**
+             * Covered
+             * @description Measured value inside the served 90 % interval
+             */
+            covered: boolean;
+            /** In Domain */
+            in_domain: boolean;
             /** Measured */
             measured: number;
             /** Name */
             name: string;
-            /** Predicted */
+            /**
+             * Predicted
+             * @description Selected model (served)
+             */
             predicted: number;
+            /**
+             * Reference
+             * @description Reference correlation (not ML)
+             */
+            reference: number;
             /** Source */
             source: string;
+        };
+        /** TrainedModelOut */
+        TrainedModelOut: {
+            card: components["schemas"]["ModelCardOut"];
+            evaluation: components["schemas"]["EvaluationOut"];
+            /** Task Id */
+            task_id: string;
         };
         /** TwinMetric */
         TwinMetric: {
@@ -3339,6 +3689,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DatasetsOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    predict_hhv_proximate_api_v1_ml_hhv_proximate_predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HhvProximatePredictIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HhvProximatePredictOut"];
                 };
             };
             /** @description Validation failed */

@@ -30,6 +30,10 @@ export type MlDatasetsOut = S["DatasetsOut"];
 export type MlModelsOut = S["ModelsOut"];
 export type HhvPredictIn = S["HhvPredictIn"];
 export type HhvPredictOut = S["HhvPredictOut"];
+export type HhvProximatePredictIn = S["HhvProximatePredictIn"];
+export type HhvProximatePredictOut = S["HhvProximatePredictOut"];
+export type MlTrainedModel = S["TrainedModelOut"];
+export type MlEvaluation = S["EvaluationOut"];
 export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];
@@ -158,6 +162,8 @@ export const api = {
   mlModels: () => request<MlModelsOut>("/api/v1/ml/models"),
   predictHhv: (b: HhvPredictIn) =>
     request<HhvPredictOut>("/api/v1/ml/hhv/predict", { method: "POST", body: JSON.stringify(b) }),
+  predictHhvProximate: (b: HhvProximatePredictIn) =>
+    request<HhvProximatePredictOut>("/api/v1/ml/hhv-proximate/predict", { method: "POST", body: JSON.stringify(b) }),
   runs: (kind?: string) => request<RunSummary[]>(`/api/v1/runs${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
