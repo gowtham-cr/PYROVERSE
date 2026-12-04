@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | **Implemented and verified, 2026-11-29 (v1.0.0)**, with the defaults D-DT-1 … D-DT-8 (§7) awaiting team confirmation. Verification: §8. |
+| Status | **Implemented and verified, 2026-11-29 (v1.0.0)**, with the defaults D-DT-1 … D-DT-8 (§7) awaiting team confirmation. Verification: §8. **Extended 2026-12-04 at the user's request (v1.1.0):** unsaved what-if states, operating conditions, mass and energy flows, state comparison, one-variable sensitivity and the G1 objectives of a state (D-DT-9 … D-DT-11, §10). Every value still comes from M1–M5 or the M8 evaluator; nothing is measured or live. |
 | Milestone | M6 (architecture §8, approved requirement A-3: steady-state Digital Twin v1 with synchronized biomass and gas flow, temperature distribution, zones and controls; A-9: driven by simulation results only) |
-| Code | `backend/app/services/twin.py`, `backend/app/api/v1/twin.py` (state assembly); `frontend/src/features/twin/` (3D view) |
-| Depends on | M1–M5, unchanged. The twin adds **no physics**. |
+| Code | `backend/app/services/twin.py`, `backend/app/api/v1/twin.py` (state assembly); `backend/app/services/twin_analysis.py` (sensitivity, G1 state; §10); `frontend/src/features/twin/` (3D view, `TwinAnalysis.tsx`, `whatIfModel.ts`) |
+| Depends on | M1–M5, unchanged; the M8 G1 evaluator (`pyroverse_opt`, unchanged) for D-DT-11. The twin adds **no physics**. |
 
 ## 1. Purpose
 
@@ -89,6 +89,9 @@ The existing Digital Twin page keeps its layout: the 3D view on the left, View a
 | D-DT-6 | Playback only of computed time series (M2); linear interpolation between computed points for display |
 | D-DT-7 | Twin state re-solved from stored inputs, with the M5 reproduction check and M5 audit shown |
 | D-DT-8 | Nothing stored: the twin is recomputed on request |
+| D-DT-9 | What-if states (added 2026-12-04): the request of the shown state with edited operating parameters, solved by M3 exactly as the process page solves it and audited by M5; never stored; labelled "unsaved what-if" wherever it is shown |
+| D-DT-10 | Sensitivity (added 2026-12-04): one variable at a time, 2–25 values entered by the user, one full M3 solve per value with every other input held; refused values reported with the model's reason, never extrapolated or interpolated |
+| D-DT-11 | Objectives of a state (added 2026-12-04): the approved G1 pair and optional user-entered constraints from the M8 evaluator for one gasifier state (route A, air or oxygen, specified temperature, 101.325 kPa, agent at 25 °C); no search |
 
 ## 8. Verification
 
@@ -153,3 +156,34 @@ Screenshots are in `reports/2026-11-29_m6_twin_verification/` (kept out of versi
 - **One time series.** Playback covers only the M2 pyrolyzer; the rest of the plant is steady state.
 - **No live data link.** Coupling to measurements would need the planned data-ingestion interface (architecture §1).
 - **No experimental validation (D-7).**
+- **What-if states are model results.** They change operating parameters only; the route, product data and char analysis of the saved run are kept. They are not stored, and cannot be saved from the twin (save a run on its module page).
+- **Sensitivity is local and one variable at a time.** No interactions between variables, no uncertainty propagation, no global sensitivity indices.
+- **The G1 check covers one state.** It is not an optimum; the M8 search is not built (optimization.md §20).
+
+## 10. What-if states and analyses (added 2026-12-04)
+
+**Request.** The user asked for interactive reactor parameters, temperature and operating-condition views, feed configuration, process state, scenario comparison, material and energy flows, optimization objectives and constraints, sensitivity analysis and performance comparison, **implemented where the existing models support them**, with every displayed value from a simulation or a clearly labelled example, and no fake live sensor data.
+
+| Panel | Source of every value | What it shows |
+|---|---|---|
+| Interactive reactor parameters (what-if) | `POST /twin/what-if`: M3 (with M2 and M4 inside it), audited by M5 | Feed (any saved characterization run), feed rate and basis, route D split, pyrolysis final temperature, heating rate and hold time, gasifying agent, temperature mode, temperature, ER, S/B. The solved state replaces the 3D state, with an "unsaved what-if" badge, and a list of the inputs changed from the saved run |
+| Operating conditions | The shown state(s) | Unit outlet temperatures (on the fixed colour scale when one state is shown) and unit heat duties; saved run and what-if side by side |
+| Material and energy flows | The M3 solution's Sankey data and totals; stream energies from M5 conventions | Mass and energy Sankey, plant totals and residuals, stream table. The energy Sankey is withheld when an energy is missing (D-EC-6) |
+| Process performance comparison | The shown state(s) and up to three other saved runs, each re-solved by `GET /twin/{id}` | Every computed metric by unit, with differences from the first column |
+| Sensitivity analysis | `POST /twin/sensitivity`: one M3 solve per value | One output against one variable, the shown state marked; refused points listed with their reason; closure checks counted |
+| Optimization objectives and constraints | `POST /twin/objectives`: `pyroverse_opt.evaluate` and `G1Problem.classify` | CGE and Q⁺ with provenance (estimated when the feed HHV is the correlation estimate, Rule 2); each entered constraint with g and its scaled violation; the two-call and audit checks; the §15 labels; whether the state lies in the G1 default bounds |
+
+**What is not built, and why.**
+- **No live or sensor data.** There is no plant and no data-ingestion interface (§9); nothing on the page claims real-time monitoring.
+- **No optimization search.** Its settings (optimization.md §18 steps 4–7) are not approved.
+- **No change to the completed Scenario comparison page** (optimization.md Q10 is open). Run comparison is in the twin instead.
+- **No new physics, no stored results, no migration.** The saved-run endpoint `GET /twin/{run_id}` keeps every field; it gains `request`, `totals`, `sankey_mass` and `sankey_energy`.
+
+**Verification.**
+- Backend `tests/test_twin_analysis.py`, 14 tests:
+  - the what-if of a saved run's request reproduces its twin exactly (routes A–D, and M2 and M4 runs) and stores nothing;
+  - a what-if equals the flowsheet solve of the same request; out-of-range inputs are refused at the field;
+  - each sensitivity point equals a direct solve at that value; model refusals are per point; impossible sweeps are refused;
+  - G1 objectives agree with the twin's CGE (relative 10⁻⁹); constraints use the fixed scales; non-G1 states and feeds without HHV are refused; labels for a scanned library feed with estimated HHV.
+- Frontend `TwinAnalysis.test.tsx` (6 tests) and `whatIfModel.test.ts` (7 tests): only edited inputs change; admissibility checks; sweep requests; G1 request without default constraints; flows; comparison with other saved runs.
+- The browser check on the running stack is pending: Docker is unavailable on the development machine (2026-12-04).

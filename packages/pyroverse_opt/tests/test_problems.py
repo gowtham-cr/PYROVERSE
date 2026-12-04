@@ -3,6 +3,8 @@
 Evaluations built by hand below carry arbitrary test values, not model results or data.
 """
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -25,6 +27,7 @@ from pyroverse_sim.biomass.characterization import BiomassSample, characterize
 from pyroverse_sim.biomass.heating_value import HeatingValueInput, heating_value
 
 AIR = FixedInputs("air")
+SCAN = Path(__file__).resolve().parents[3] / "reports" / "2026-12-04_m8_robustness_scan" / "summary.json"
 
 
 def ok(**kw) -> Evaluation:
@@ -76,6 +79,21 @@ def test_thresholds_have_no_defaults_and_are_checked():
 def test_q_max_below_zero_is_refused_with_the_reason():
     with pytest.raises(StudyError, match="every feasible candidate would have Q⁺ = 0"):
         G1Problem(AIR, constraints=Constraints(max_heat_mj_per_kg=-0.1))
+
+
+def test_default_bounds_and_fixed_cv_follow_the_robustness_scan():
+    """§3.4 and G-4: the scan's record, not a chosen number, sets the default box and the fixed CV."""
+    if not SCAN.exists():
+        pytest.skip("robustness-scan summary not present")
+    s = json.loads(SCAN.read_text(encoding="utf-8"))
+    assert s["outcomes"] == {"ok": s["points"]}  # no failed or refused point: the default box is the outer box
+    c = s["conditions"]
+    assert DEFAULT_BOUNDS == {
+        "temperature_c": tuple(c["temperature_c"][:2]),
+        "equivalence_ratio": tuple(c["equivalence_ratio"][:2]),
+    }
+    assert all(x["route_checks_all_passed"] and x["audits_all_passed"] for x in s["combinations"].values())
+    assert FIXED_CV >= 10 * s["max_violation_all_constraints"]
 
 
 # ---- Constraints and outcomes ------------------------------------------------------------------------------------

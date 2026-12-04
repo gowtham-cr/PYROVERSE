@@ -6,3 +6,30 @@
   250/1210 lines, 481 s
   300/1210 lines, 597 s
   350/1210 lines, 716 s
+  400/1210 lines, 834 s
+  450/1210 lines, 963 s
+  500/1210 lines, 1100 s
+  550/1210 lines, 1226 s
+  600/1210 lines, 1371 s
+  650/1210 lines, 1528 s
+  700/1210 lines, 1663 s
+  750/1210 lines, 2973 s
+  800/1210 lines, 3080 s
+  850/1210 lines, 3196 s
+  900/1210 lines, 3293 s
+  950/1210 lines, 3432 s
+  1000/1210 lines, 3554 s
+  1050/1210 lines, 3686 s
+  1100/1210 lines, 3810 s
+  1150/1210 lines, 3973 s
+  1200/1210 lines, 4104 s
+  1210/1210 lines, 4133 s
+{
+ "points": 119790,
+ "outcomes": {
+  "ok": 119790
+ },
+ "wall_time_s": 4132.922327,
+ "mean_evaluation_ms": 240.1788758719428
+}
+exit 0

@@ -3,7 +3,7 @@ import type { EChartsCoreOption } from "echarts/core";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { api, type TwinOut, type TwinTimeline } from "../../api/client";
+import { api, type TwinTimeline, type TwinWhatIfOut } from "../../api/client";
 import { Chart } from "../../charts/Chart";
 import { CHART_CHROME } from "../../charts/chrome";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
@@ -16,7 +16,9 @@ import { AUDITABLE_KINDS, KIND_LABEL } from "../calc/calcModel";
 import { shortId } from "../history/RunTable";
 import type { Selection } from "./PlantScene";
 import { type CameraPreset, ReactorScene, ZONES, type ZoneKey } from "./ReactorScene";
+import { TwinAnalysis } from "./TwinAnalysis";
 import { INFERNO, PLAYBACK_SPEEDS, sampleTimeline, STREAM_COLOR } from "./twinModel";
+import { isWhatIf, type TwinState } from "./whatIfModel";
 
 const PlantScene = lazy(() => import("./PlantScene").then((m) => ({ default: m.PlantScene })));
 
@@ -189,7 +191,7 @@ function timelineOption(tl: TwinTimeline, t: number): EChartsCoreOption {
   };
 }
 
-function Inspector({ twin, selection, onSelect, playbackT }: { twin: TwinOut; selection: Selection; onSelect: (s: Selection) => void; playbackT: number | null }) {
+function Inspector({ twin, selection, onSelect, playbackT }: { twin: TwinState; selection: Selection; onSelect: (s: Selection) => void; playbackT: number | null }) {
   const unit = selection?.kind === "unit" ? twin.units.find((u) => u.id === selection.id) : undefined;
   const stream = selection?.kind === "stream" ? twin.streams.find((s) => s.id === selection.id) : undefined;
   const streamLink = (id: string) => {
@@ -271,7 +273,8 @@ function Inspector({ twin, selection, onSelect, playbackT }: { twin: TwinOut; se
   return <p className="text-[12.5px] text-text-secondary">Select a unit or a line in the 3D view, or in the equipment list.</p>;
 }
 
-function PlantTwin({ twin }: { twin: TwinOut }) {
+function PlantTwin({ twin }: { twin: TwinState }) {
+  const stateKey = isWhatIf(twin) ? `what-if:${JSON.stringify(twin.request)}` : twin.run_id;
   const tl = twin.timeline;
   const tEnd = tl ? tl.t_min[tl.t_min.length - 1]! : 0;
   const [t, setT] = useState(tEnd);
@@ -288,7 +291,7 @@ function PlantTwin({ twin }: { twin: TwinOut }) {
     setT(tEnd);
     setPlaying(false);
     setSelection(null);
-  }, [twin.run_id, tEnd]);
+  }, [stateKey, tEnd]);
 
   // Model time advanced by the loop itself, so frames that arrive before React re-renders lose no time.
   const tRef = useRef(t);
@@ -469,28 +472,49 @@ function PlantTwin({ twin }: { twin: TwinOut }) {
             <EmptyState title="No computed time series">{twin.timeline_note}</EmptyState>
           )}
         </Panel>
-        <Panel code="DTW-RUN" title="Run state">
-          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[12px]">
-            <dt className="text-text-secondary">Run</dt>
-            <dd className="text-right">{twin.run_name}</dd>
-            <dt className="text-text-secondary">Kind · route</dt>
-            <dd>
-              {KIND_LABEL[twin.run_kind] ?? twin.run_kind} · {twin.route}
-            </dd>
-            <dt className="text-text-secondary">Feed</dt>
-            <dd className="text-right">{twin.feed_name}</dd>
-            <dt className="text-text-secondary">Stored outputs reproduced</dt>
-            <dd>
-              <Badge tone={twin.reproduced ? "ok" : "error"}>{twin.reproduced ? "Yes" : "No"}</Badge>
-            </dd>
-            <dt className="text-text-secondary">Closure checks (M5)</dt>
-            <dd>
-              <Badge tone={twin.checks_passed ? "ok" : "error"}>{twin.checks_passed ? "Pass" : "Fail"}</Badge>
-            </dd>
-            <dt className="text-text-secondary">Code</dt>
-            <dd className="num">{twin.run_code_version === twin.code_version ? twin.code_version : `${twin.run_code_version ?? "—"} → ${twin.code_version}`}</dd>
-          </dl>
-          {twin.basis_note && <p className="mt-2 text-[11.5px] text-warn">{twin.basis_note}</p>}
+        <Panel code="DTW-RUN" title={isWhatIf(twin) ? "What-if state" : "Run state"}>
+          {isWhatIf(twin) ? (
+            <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[12px]">
+              <dt className="text-text-secondary">Source</dt>
+              <dd>
+                <Badge tone="warn">Unsaved what-if · not stored</Badge>
+              </dd>
+              <dt className="text-text-secondary">Route</dt>
+              <dd>{twin.route}</dd>
+              <dt className="text-text-secondary">Feed</dt>
+              <dd className="text-right">{twin.feed_name}</dd>
+              <dt className="text-text-secondary">Closure checks (M5)</dt>
+              <dd>
+                <Badge tone={twin.checks_passed ? "ok" : "error"}>{twin.checks_passed ? "Pass" : "Fail"}</Badge>
+              </dd>
+              <dt className="text-text-secondary">Code</dt>
+              <dd className="num">{twin.code_version}</dd>
+            </dl>
+          ) : (
+            <>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[12px]">
+                <dt className="text-text-secondary">Run</dt>
+                <dd className="text-right">{twin.run_name}</dd>
+                <dt className="text-text-secondary">Kind · route</dt>
+                <dd>
+                  {KIND_LABEL[twin.run_kind] ?? twin.run_kind} · {twin.route}
+                </dd>
+                <dt className="text-text-secondary">Feed</dt>
+                <dd className="text-right">{twin.feed_name}</dd>
+                <dt className="text-text-secondary">Stored outputs reproduced</dt>
+                <dd>
+                  <Badge tone={twin.reproduced ? "ok" : "error"}>{twin.reproduced ? "Yes" : "No"}</Badge>
+                </dd>
+                <dt className="text-text-secondary">Closure checks (M5)</dt>
+                <dd>
+                  <Badge tone={twin.checks_passed ? "ok" : "error"}>{twin.checks_passed ? "Pass" : "Fail"}</Badge>
+                </dd>
+                <dt className="text-text-secondary">Code</dt>
+                <dd className="num">{twin.run_code_version === twin.code_version ? twin.code_version : `${twin.run_code_version ?? "—"} → ${twin.code_version}`}</dd>
+              </dl>
+              {twin.basis_note && <p className="mt-2 text-[11.5px] text-warn">{twin.basis_note}</p>}
+            </>
+          )}
           <ul className="mt-3 list-disc pl-5 text-[11.5px] text-text-secondary">
             {twin.assumptions.map((a) => (
               <li key={a}>{a}</li>
@@ -508,12 +532,16 @@ export function TwinPage() {
   const runId = params.get("run") ?? "";
   const setRunId = (id: string) => setParams(id ? { run: id } : {}, { replace: true });
   const twin = useQuery({ queryKey: ["twin", runId], queryFn: () => api.twin(runId), enabled: !!runId, retry: false });
+  // An unsaved what-if state replaces the shown state until the user returns to the saved run (D-DT-9).
+  const [whatIf, setWhatIf] = useState<TwinWhatIfOut | null>(null);
+  useEffect(() => setWhatIf(null), [runId]);
+  const shown = whatIf ?? twin.data;
   return (
     <div>
       <PageHeader
         code="DTW-06 · M6"
         title="Digital Twin"
-        description="Simulation-driven virtual twin: a saved run shown in 3D from its computed results — units at their computed temperatures, particle density following computed mass flows, and playback of the pyrolyzer's computed time series. Geometry is conceptual; nothing is computed in the browser."
+        description="Simulation-driven virtual twin: a saved run shown in 3D from its computed results — units at their computed temperatures, particle density following computed mass flows, and playback of the pyrolyzer's computed time series. Change operating parameters to see an unsaved what-if state, sweep one variable, and check the G1 objectives. Geometry is conceptual; nothing is measured, live or computed in the browser."
         status={<ModuleStatusBadge status="live" milestone="M6" />}
       />
       <div className="mb-5 grid items-end gap-4 md:grid-cols-[minmax(0,560px)_1fr]">
@@ -526,14 +554,21 @@ export function TwinPage() {
           ) : twin.isError ? (
             <span className="text-error">{twin.error.message}</span>
           ) : (
-            <span className="text-accent">Twin state from the backend</span>
+            whatIf ? (
+              <span className="text-warn">Unsaved what-if state: solved by the models, not stored, not a measurement</span>
+            ) : (
+              <span className="text-accent">Twin state from the backend</span>
+            )
           )}
         </p>
       </div>
       {!runId ? (
         <ConceptualView />
-      ) : twin.data ? (
-        <PlantTwin twin={twin.data} />
+      ) : twin.data && shown ? (
+        <>
+          <PlantTwin twin={shown} />
+          <TwinAnalysis saved={twin.data} whatIf={whatIf} onWhatIf={setWhatIf} />
+        </>
       ) : (
         <Panel code="DTW-LD" title="Digital Twin">
           <EmptyState title={twin.isError ? "Twin not available" : "Recomputing the run…"}>

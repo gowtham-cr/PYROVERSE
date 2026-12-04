@@ -21,7 +21,10 @@ MODEL_LIMITS = {"temperature_c": (geq.T_MIN_C, geq.T_MAX_C), "equivalence_ratio"
 
 DEFAULT_BOUNDS = {"temperature_c": (600.0, 1200.0), "equivalence_ratio": (0.01, 0.99)}
 """Default search bounds: the largest box, within the outer scan box of D-OP-5, in which the robustness scan
-(§3.4) found no failed point and every audit closed. PENDING: set from the scan result."""
+(§3.4) found no failed point and every audit closed. The scan of 2026-12-04 (reports/2026-12-04_m8_robustness_scan)
+evaluated all 119,790 grid points of the outer box (5 library feeds × air and oxygen × T 600–1200 °C in 5 °C steps ×
+ER 0.01–0.99 in 0.01 steps): every point was ok and every route check and audit closed, so the default bounds are
+the whole outer box."""
 
 SCANNED_FEEDS = (
     "rice-husk-paethanom-2012",
@@ -55,9 +58,12 @@ OBJECTIVES = (
 SCALES = {"C-G1": 0.01, "C-G2": 1.0, "C-G3": 0.1}
 """Fixed physical scales s_j: carbon conversion (1), MJ/kg dry fuel, MJ/Nm³."""
 
-FIXED_CV: float = math.inf
-"""Constraint violation given to refused and failed candidates (G-4), above the largest violation the robustness
-scan finds in the default box. PENDING: set from the scan result."""
+FIXED_CV: float = 2100.0
+"""Constraint violation given to refused and failed candidates (G-4). The robustness scan bounds the largest violation
+any admissible set of thresholds can give an evaluated candidate in the default box at 202.9 (coconut shell, Jiang
+2024, oxygen; summary.json ``max_violation_all_constraints``). The value is ten times that, rounded up to the next
+hundred: a safety margin without a source, so that every evaluated candidate ranks above every refused or failed one
+under Deb's rules. Awaiting team confirmation (§18 D-OP-9, §22.3 G-4)."""
 
 ABORT_BATCH_SHARE = 0.25
 ABORT_TOTAL_SHARE = 0.05

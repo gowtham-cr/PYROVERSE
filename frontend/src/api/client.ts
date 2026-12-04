@@ -20,6 +20,12 @@ export type TwinOut = S["TwinOut"];
 export type TwinUnit = S["TwinUnit"];
 export type TwinStream = S["TwinStream"];
 export type TwinTimeline = S["TwinTimeline"];
+export type TwinWhatIfOut = S["TwinWhatIfOut"];
+export type SankeyOut = S["SankeyOut"];
+export type SensitivityIn = S["SensitivityIn"];
+export type SensitivityOut = S["SensitivityOut"];
+export type G1StateIn = S["G1StateIn"];
+export type G1StateOut = S["G1StateOut"];
 export type MlDatasetsOut = S["DatasetsOut"];
 export type MlModelsOut = S["ModelsOut"];
 export type HhvPredictIn = S["HhvPredictIn"];
@@ -141,6 +147,13 @@ export const api = {
   operate: (b: OperationIn) =>
     request<OperationOut>("/api/v1/calc/operations", { method: "POST", body: JSON.stringify(b) }),
   twin: (runId: string) => request<TwinOut>(`/api/v1/twin/${encodeURIComponent(runId)}`),
+  /** Unsaved what-if state: solved by M3 and audited by M5, never stored (D-DT-9). */
+  twinWhatIf: (b: FlowsheetIn) =>
+    request<TwinWhatIfOut>("/api/v1/twin/what-if", { method: "POST", body: JSON.stringify(b) }),
+  twinSensitivity: (b: SensitivityIn) =>
+    request<SensitivityOut>("/api/v1/twin/sensitivity", { method: "POST", body: JSON.stringify(b) }),
+  twinObjectives: (b: G1StateIn) =>
+    request<G1StateOut>("/api/v1/twin/objectives", { method: "POST", body: JSON.stringify(b) }),
   mlDatasets: () => request<MlDatasetsOut>("/api/v1/ml/datasets"),
   mlModels: () => request<MlModelsOut>("/api/v1/ml/models"),
   predictHhv: (b: HhvPredictIn) =>

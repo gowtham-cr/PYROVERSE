@@ -8,7 +8,7 @@ import { fmt, Readout } from "../../components/ui/Readout";
 
 type Sankey = FlowsheetOut["sankey_mass"];
 
-function sankeyOption(s: Sankey, unit: string): EChartsCoreOption {
+export function sankeyOption(s: Sankey, unit: string): EChartsCoreOption {
   return {
     tooltip: { trigger: "item", valueFormatter: (v: unknown) => (typeof v === "number" ? `${v.toFixed(2)} ${unit}` : String(v)) },
     series: [

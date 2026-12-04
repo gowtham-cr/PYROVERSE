@@ -495,6 +495,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/twin/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Twin Objectives
+         * @description G1 objectives and optional constraints of one gasifier state (M8 evaluator). No search is run.
+         */
+        post: operations["twin_objectives_api_v1_twin_objectives_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/sensitivity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Twin Sensitivity
+         * @description One-variable sweep around a request: one M3 solve per value (at most 25). Nothing is stored.
+         */
+        post: operations["twin_sensitivity_api_v1_twin_sensitivity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/twin/what-if": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Twin What If
+         * @description State of an unsaved flowsheet request, solved by M3 and audited by M5, for the 3D twin. Nothing is stored.
+         */
+        post: operations["twin_what_if_api_v1_twin_what_if_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/twin/{run_id}": {
         parameters: {
             query?: never;
@@ -1158,6 +1218,126 @@ export interface components {
             units: components["schemas"]["UnitOut"][];
             /** Warnings */
             warnings: string[];
+        };
+        /** G1Constraint */
+        G1Constraint: {
+            /**
+             * G
+             * @description Constraint value; ≤ 0 is satisfied
+             */
+            g: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Satisfied */
+            satisfied: boolean;
+            /** Scale */
+            scale: number;
+            /** Threshold */
+            threshold: number;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+        };
+        /**
+         * G1ConstraintsIn
+         * @description Optional thresholds (MSD optimization.md §5): none has a default (D-OP-29).
+         */
+        G1ConstraintsIn: {
+            /**
+             * Max Heat Mj Per Kg
+             * @description C-G2, MJ/kg dry fuel, at least 0
+             */
+            max_heat_mj_per_kg?: number | null;
+            /**
+             * Min Carbon Conversion
+             * @description C-G1, fraction (0, 1]
+             */
+            min_carbon_conversion?: number | null;
+            /**
+             * Min Gas Lhv Mj Nm3
+             * @description C-G3, MJ/Nm³ dry gas
+             */
+            min_gas_lhv_mj_nm3?: number | null;
+            /**
+             * Min Heat Mj Per Kg
+             * @description C-G2 lower limit, MJ/kg dry fuel
+             */
+            min_heat_mj_per_kg?: number | null;
+        };
+        /** G1Objective */
+        G1Objective: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Provenance */
+            provenance: string;
+            /**
+             * Sense
+             * @enum {string}
+             */
+            sense: "max" | "min";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** G1StateIn */
+        G1StateIn: {
+            constraints?: components["schemas"]["G1ConstraintsIn"];
+            request: components["schemas"]["FlowsheetIn"];
+        };
+        /** G1StateOut */
+        G1StateOut: {
+            /** Agent */
+            agent: string;
+            /** Audit Passed */
+            audit_passed: boolean | null;
+            /** Constraints */
+            constraints: components["schemas"]["G1Constraint"][];
+            /**
+             * Cv
+             * @description Σ max(0, g_j)/s_j of the active constraints; None if not evaluated
+             */
+            cv: number | null;
+            /** Default Bounds */
+            default_bounds: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            };
+            /** Detail */
+            detail: string | null;
+            /** Equivalence Ratio */
+            equivalence_ratio: number;
+            /** Labels */
+            labels: string[];
+            /** Notes */
+            notes: string[];
+            /** Objectives */
+            objectives: components["schemas"]["G1Objective"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "infeasible" | "refused" | "failed";
+            /** Route Checks Passed */
+            route_checks_passed: boolean | null;
+            /** Study */
+            study: string;
+            /** Temperature C */
+            temperature_c: number;
+            /** Within Default Bounds */
+            within_default_bounds: boolean;
+            /** Worst Agreement */
+            worst_agreement: [
+                string,
+                number
+            ] | null;
         };
         /** GasPropertiesOut */
         GasPropertiesOut: {
@@ -2083,6 +2263,71 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** SensitivityIn */
+        SensitivityIn: {
+            request: components["schemas"]["FlowsheetIn"];
+            /**
+             * Values
+             * @description Values of the variable, one solve each
+             */
+            values: number[];
+            /**
+             * Variable
+             * @enum {string}
+             */
+            variable: "gasifier.temperature_c" | "gasifier.equivalence_ratio" | "gasifier.steam_to_biomass" | "programme.tf_c" | "programme.heating_rate_k_min" | "programme.hold_min" | "feed_rate_kg_h" | "split_to_gasifier";
+        };
+        /** SensitivityOut */
+        SensitivityOut: {
+            /** Base Value */
+            base_value: number | null;
+            /** Label */
+            label: string;
+            /** Model */
+            model: string;
+            /** Notes */
+            notes: string[];
+            /** Outputs */
+            outputs: components["schemas"]["SensitivityOutput"][];
+            /** Points */
+            points: components["schemas"]["SensitivityPoint"][];
+            /** Unit */
+            unit: string;
+            /** Variable */
+            variable: string;
+        };
+        /** SensitivityOutput */
+        SensitivityOutput: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /**
+             * Unit Id
+             * @description Unit that computes it; None for plant totals
+             */
+            unit_id: string | null;
+        };
+        /** SensitivityPoint */
+        SensitivityPoint: {
+            /** Checks Passed */
+            checks_passed?: boolean | null;
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "refused" | "failed";
+            /** Outputs */
+            outputs?: {
+                [key: string]: number | null;
+            };
+            /** Value */
+            value: number;
+        };
         /** SeriesOut */
         SeriesOut: {
             /** Char */
@@ -2206,7 +2451,10 @@ export interface components {
             /** Value */
             value?: number | null;
         };
-        /** TwinOut */
+        /**
+         * TwinOut
+         * @description Recomputed state of a saved run.
+         */
         TwinOut: {
             /** Assumptions */
             assumptions: string[];
@@ -2228,6 +2476,8 @@ export interface components {
             representation: components["schemas"]["RepresentationNote"][];
             /** Reproduced */
             reproduced: boolean;
+            /** @description The flowsheet request that reproduces this state (an M4 run as route A, an M2 run as route B): the starting point of a what-if */
+            request?: components["schemas"]["FlowsheetIn"] | null;
             /** Route */
             route: string;
             /** Run Code Version */
@@ -2241,6 +2491,8 @@ export interface components {
             run_kind: string;
             /** Run Name */
             run_name: string;
+            sankey_energy?: components["schemas"]["SankeyOut"] | null;
+            sankey_mass?: components["schemas"]["SankeyOut"] | null;
             /** Streams */
             streams: components["schemas"]["TwinStream"][];
             /** Temperature Scale C */
@@ -2251,6 +2503,7 @@ export interface components {
             timeline: components["schemas"]["TwinTimeline"] | null;
             /** Timeline Note */
             timeline_note: string | null;
+            totals?: components["schemas"]["TwinTotals"] | null;
             /** Units */
             units: components["schemas"]["TwinUnit"][];
             /** Warnings */
@@ -2304,6 +2557,28 @@ export interface components {
             /** Unit Id */
             unit_id: string;
         };
+        /**
+         * TwinTotals
+         * @description Plant totals of the M3 solution (flowsheet engine).
+         */
+        TwinTotals: {
+            /** Energy In Kw */
+            energy_in_kw: number | null;
+            /** Energy Missing */
+            energy_missing: string[];
+            /** Energy Out Kw */
+            energy_out_kw: number | null;
+            /** Energy Residual */
+            energy_residual: number | null;
+            /** Heat Total Kw */
+            heat_total_kw: number | null;
+            /** Mass In Kg H */
+            mass_in_kg_h: number;
+            /** Mass Out Kg H */
+            mass_out_kg_h: number;
+            /** Mass Residual */
+            mass_residual: number;
+        };
         /** TwinUnit */
         TwinUnit: {
             /** Element Residual */
@@ -2340,6 +2615,66 @@ export interface components {
             temperature_c: number | null;
             /** Temperature Note */
             temperature_note: string;
+        };
+        /**
+         * TwinWhatIfOut
+         * @description State of an unsaved what-if request: solved by M3 and audited by M5, never stored.
+         */
+        TwinWhatIfOut: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Checks Passed */
+            checks_passed: boolean;
+            /** Code Version */
+            code_version: string;
+            /** Description */
+            description: string;
+            /** Feed Name */
+            feed_name: string;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             */
+            feed_run_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Representation */
+            representation: components["schemas"]["RepresentationNote"][];
+            /** @description The flowsheet request that reproduces this state (an M4 run as route A, an M2 run as route B): the starting point of a what-if */
+            request?: components["schemas"]["FlowsheetIn"] | null;
+            /** Route */
+            route: string;
+            sankey_energy?: components["schemas"]["SankeyOut"] | null;
+            sankey_mass?: components["schemas"]["SankeyOut"] | null;
+            /**
+             * Saved
+             * @default false
+             * @constant
+             */
+            saved: false;
+            /**
+             * Source
+             * @default what-if
+             * @constant
+             */
+            source: "what-if";
+            /** Streams */
+            streams: components["schemas"]["TwinStream"][];
+            /** Temperature Scale C */
+            temperature_scale_c: [
+                number,
+                number
+            ];
+            timeline: components["schemas"]["TwinTimeline"] | null;
+            /** Timeline Note */
+            timeline_note: string | null;
+            totals?: components["schemas"]["TwinTotals"] | null;
+            /** Units */
+            units: components["schemas"]["TwinUnit"][];
+            /** Warnings */
+            warnings: string[];
         };
         /** UnitBalanceOut */
         UnitBalanceOut: {
@@ -3562,6 +3897,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    twin_objectives_api_v1_twin_objectives_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["G1StateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["G1StateOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    twin_sensitivity_api_v1_twin_sensitivity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensitivityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensitivityOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    twin_what_if_api_v1_twin_what_if_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowsheetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwinWhatIfOut"];
                 };
             };
             /** @description Validation failed */

@@ -1,0 +1,612 @@
+{
+ "date": "2026-12-04",
+ "conditions": {
+  "agents": [
+   "air",
+   "oxygen"
+  ],
+  "pressure_kpa": 101.325,
+  "agent_temperature_c": 25.0,
+  "feeds": [
+   "rice-husk-paethanom-2012",
+   "coconut-shell-jiang-2024",
+   "coconut-shell-nunes-2021",
+   "sugarcane-bagasse-nunes-2021",
+   "pine-sawdust-zhang-2022"
+  ],
+  "feed_hhv": "Channiwala & Parikh (2002) estimate for every feed (no measured HHV in the library records)",
+  "temperature_c": [
+   600.0,
+   1200.0,
+   5.0
+  ],
+  "equivalence_ratio": [
+   0.01,
+   0.99,
+   0.01
+  ],
+  "agreement_tolerance": 1e-09,
+  "constraint_scales": {
+   "C-G1": 0.01,
+   "C-G2": 1.0,
+   "C-G3": 0.1
+  }
+ },
+ "environment": {
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processes": 7,
+  "pyroverse_sim": "0.0.1",
+  "pyroverse_opt": "0.0.1",
+  "m4": "gasification.equilibrium.gibbs_0d 1.0.0"
+ },
+ "points": 119790,
+ "outcomes": {
+  "ok": 119790
+ },
+ "wall_time_s": 4132.922327,
+ "mean_evaluation_ms": 240.1788758719428,
+ "max_violation_all_constraints": 202.91360227899997,
+ "combinations": {
+  "rice-husk-paethanom-2012 / air": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 7.552003467026225e-11,
+   "max_element_residual": 1.8853855921980679e-10,
+   "max_scaled_agreement": {
+    "value": 4.9999553108914796e-11,
+    "quantity": "y_dry CO"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0120229668,
+    1.0716497943
+   ],
+   "range_q": [
+    -9.3735262269,
+    3.5800656974
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.0478053884,
+    11.4855479892
+   ],
+   "range_carbon_conversion": [
+    0.3974594068,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.0,
+    0.0
+   ],
+   "share_q_le_0": 0.6518073294932799,
+   "grid_front": {
+    "size": 202,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.8528399988,
+     1.0716497943
+    ],
+    "range_q_plus": [
+     0.0,
+     3.389788349
+    ],
+    "min_carbon_conversion": 0.9915951167,
+    "reference_resolution_r": 0.008082506572626918
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 60.254059319999996,
+    "C-G2": 12.9535919243,
+    "C-G3": 114.377426008
+   },
+   "max_violation_all_constraints": 187.58507725229998
+  },
+  "rice-husk-paethanom-2012 / oxygen": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 2.97966096240998e-11,
+   "max_element_residual": 7.51957626422294e-11,
+   "max_scaled_agreement": {
+    "value": 4.9998333164630315e-11,
+    "quantity": "y_dry N2"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0120229599,
+    1.0713630997
+   ],
+   "range_q": [
+    -11.2876489376,
+    3.5381998912
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.2121775589,
+    11.901403055
+   ],
+   "range_carbon_conversion": [
+    0.3960795989,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.0,
+    0.0
+   ],
+   "share_q_le_0": 0.7376241756407046,
+   "grid_front": {
+    "size": 220,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.9042510222,
+     1.0713630997
+    ],
+    "range_q_plus": [
+     0.0,
+     2.8042796989
+    ],
+    "min_carbon_conversion": 0.9920334595,
+    "reference_resolution_r": 0.0072639922078396165
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 60.392040109999996,
+    "C-G2": 14.8258488288,
+    "C-G3": 116.89225496099998
+   },
+   "max_violation_all_constraints": 192.11014389979997
+  },
+  "coconut-shell-jiang-2024 / air": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 3.7678660191886593e-10,
+   "max_element_residual": 2.107847344905057e-10,
+   "max_scaled_agreement": {
+    "value": 4.999944902550624e-11,
+    "quantity": "y_dry CO"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0117885739,
+    1.0032484892
+   ],
+   "range_q": [
+    -14.6667711575,
+    4.3423943937
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.0487748091,
+    11.3481543572
+   ],
+   "range_carbon_conversion": [
+    0.3508375979,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.00833215845290081,
+    0.00833215845290081
+   ],
+   "share_q_le_0": 0.6865347691793973,
+   "grid_front": {
+    "size": 160,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.8610508392,
+     1.0032484892
+    ],
+    "range_q_plus": [
+     0.0,
+     3.9505827931
+    ],
+    "min_carbon_conversion": 0.9911246031,
+    "reference_resolution_r": 0.010233083178998303
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 64.91624021,
+    "C-G2": 19.0091655512,
+    "C-G3": 112.993795481
+   },
+   "max_violation_all_constraints": 196.91920124220002
+  },
+  "coconut-shell-jiang-2024 / oxygen": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 7.878853125475871e-11,
+   "max_element_residual": 3.710902813652025e-11,
+   "max_scaled_agreement": {
+    "value": 4.9997506135213143e-11,
+    "quantity": "y_dry H2"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0117885665,
+    1.0031619427
+   ],
+   "range_q": [
+    -17.5910032715,
+    4.2784165165
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.2395483749,
+    11.843331776
+   ],
+   "range_carbon_conversion": [
+    0.3499365152,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.00833215845290081,
+    0.00833215845290081
+   ],
+   "share_q_le_0": 0.7670089322981885,
+   "grid_front": {
+    "size": 160,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.9098779701,
+     1.0031619427
+    ],
+    "range_q_plus": [
+     0.0,
+     2.8023838716
+    ],
+    "min_carbon_conversion": 0.991183066,
+    "reference_resolution_r": 0.00998062196031937
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 65.00634848,
+    "C-G2": 21.869419788000002,
+    "C-G3": 116.03783401099999
+   },
+   "max_violation_all_constraints": 202.91360227899997
+  },
+  "coconut-shell-nunes-2021 / air": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 2.7200997010368155e-10,
+   "max_element_residual": 2.2581531759266483e-10,
+   "max_scaled_agreement": {
+    "value": 4.999980984798924e-11,
+    "quantity": "y_dry CO"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0119018107,
+    1.0823368669
+   ],
+   "range_q": [
+    -12.4926043383,
+    4.8842274185
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.0481380188,
+    11.3984332218
+   ],
+   "range_carbon_conversion": [
+    0.4149224568,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.0,
+    0.0
+   ],
+   "share_q_le_0": 0.6543951915852743,
+   "grid_front": {
+    "size": 196,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.8543005241,
+     1.0823368669
+    ],
+    "range_q_plus": [
+     0.0,
+     4.6699598007
+    ],
+    "min_carbon_conversion": 0.9912340541,
+    "reference_resolution_r": 0.008158317539184305
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 58.50775431999999,
+    "C-G2": 17.3768317568,
+    "C-G3": 113.50295202999999
+   },
+   "max_violation_all_constraints": 189.38753810679998
+  },
+  "coconut-shell-nunes-2021 / oxygen": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 1.9195312006559107e-10,
+   "max_element_residual": 3.6761802302670004e-11,
+   "max_scaled_agreement": {
+    "value": 4.999989311471609e-11,
+    "quantity": "y_dry CO"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0119018048,
+    1.0821380409
+   ],
+   "range_q": [
+    -15.0422859086,
+    4.8284520244
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.22609871,
+    11.7827319446
+   ],
+   "range_carbon_conversion": [
+    0.4137896141,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.0,
+    0.0
+   ],
+   "share_q_le_0": 0.7387928875532181,
+   "grid_front": {
+    "size": 218,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.9035983336,
+     1.0821380409
+    ],
+    "range_q_plus": [
+     0.0,
+     4.0012968595
+    ],
+    "min_carbon_conversion": 0.99145891,
+    "reference_resolution_r": 0.007281030149364703
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 58.621038590000005,
+    "C-G2": 19.870737933,
+    "C-G3": 115.566332346
+   },
+   "max_violation_all_constraints": 194.058108869
+  },
+  "sugarcane-bagasse-nunes-2021 / air": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 7.705516225087194e-10,
+   "max_element_residual": 2.36770477730286e-10,
+   "max_scaled_agreement": {
+    "value": 4.9999273012031674e-11,
+    "quantity": "y_dry CH4"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0117393584,
+    1.0716777383
+   ],
+   "range_q": [
+    -13.4418046856,
+    4.9743913795
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.0484330312,
+    11.3842665198
+   ],
+   "range_carbon_conversion": [
+    0.41982043,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.0,
+    0.0
+   ],
+   "share_q_le_0": 0.6691710493363386,
+   "grid_front": {
+    "size": 184,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.8618117712,
+     1.0716777383
+    ],
+    "range_q_plus": [
+     0.0,
+     4.7293855239
+    ],
+    "min_carbon_conversion": 0.9920483994,
+    "reference_resolution_r": 0.008661228240742985
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 58.017956999999996,
+    "C-G2": 18.4161960651,
+    "C-G3": 113.358334886
+   },
+   "max_violation_all_constraints": 189.7924879511
+  },
+  "sugarcane-bagasse-nunes-2021 / oxygen": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 1.7904611127050885e-10,
+   "max_element_residual": 2.8336861911944753e-11,
+   "max_scaled_agreement": {
+    "value": 4.999994483940836e-11,
+    "quantity": "y_dry CH4"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0117393529,
+    1.0716200627
+   ],
+   "range_q": [
+    -16.1475574217,
+    4.9151952472
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.2362848401,
+    11.7612092677
+   ],
+   "range_carbon_conversion": [
+    0.4188536693,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.0,
+    0.0
+   ],
+   "share_q_le_0": 0.7507304449453209,
+   "grid_front": {
+    "size": 193,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.9042436002,
+     1.0716200627
+    ],
+    "range_q_plus": [
+     0.0,
+     4.0211096792
+    ],
+    "min_carbon_conversion": 0.9919282486,
+    "reference_resolution_r": 0.008136066708814898
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 58.11463307,
+    "C-G2": 21.0627526689,
+    "C-G3": 115.249244276
+   },
+   "max_violation_all_constraints": 194.42663001489998
+  },
+  "pine-sawdust-zhang-2022 / air": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 7.197797913249815e-11,
+   "max_element_residual": 1.8182971076858542e-10,
+   "max_scaled_agreement": {
+    "value": 4.999878289169146e-11,
+    "quantity": "y_dry N2"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0117850695,
+    1.0032729658
+   ],
+   "range_q": [
+    -13.6654456848,
+    4.0846199866
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.0485010173,
+    11.4042198074
+   ],
+   "range_carbon_conversion": [
+    0.3562256217,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.001851590767311291,
+    0.001851590767311291
+   ],
+   "share_q_le_0": 0.6877034810919108,
+   "grid_front": {
+    "size": 168,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.8605212523,
+     1.0032729658
+    ],
+    "range_q_plus": [
+     0.0,
+     3.6826354165
+    ],
+    "min_carbon_conversion": 0.9919368534,
+    "reference_resolution_r": 0.009937339437868268
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 64.37743783,
+    "C-G2": 17.7500656714,
+    "C-G3": 113.557187901
+   },
+   "max_violation_all_constraints": 195.6846914024
+  },
+  "pine-sawdust-zhang-2022 / oxygen": {
+   "points": 11979,
+   "outcomes": {
+    "ok": 11979
+   },
+   "not_ok": [],
+   "max_post_check_kj": 8.86402062860725e-11,
+   "max_element_residual": 5.097743044742263e-11,
+   "max_scaled_agreement": {
+    "value": 4.999997957983934e-11,
+    "quantity": "y_dry N2"
+   },
+   "route_checks_all_passed": true,
+   "audits_all_passed": true,
+   "range_cge": [
+    0.0117850619,
+    1.0032455615
+   ],
+   "range_q": [
+    -16.3782569173,
+    4.0252741623
+   ],
+   "range_gas_lhv_mj_nm3": [
+    0.2297165463,
+    11.8874308256
+   ],
+   "range_carbon_conversion": [
+    0.3551049166,
+    1.0
+   ],
+   "range_sulfur_term_mj_per_kg": [
+    0.001851590767311291,
+    0.001851590767311291
+   ],
+   "share_q_le_0": 0.7680941647883797,
+   "grid_front": {
+    "size": 164,
+    "at_grid_bound": 1,
+    "range_cge": [
+     0.9104061108,
+     1.0032455615
+    ],
+    "range_q_plus": [
+     0.0,
+     2.6186041354
+    ],
+    "min_carbon_conversion": 0.9921369038,
+    "reference_resolution_r": 0.010026654505696338
+   },
+   "max_violation_by_constraint": {
+    "C-G1": 64.48950834,
+    "C-G2": 20.4035310796,
+    "C-G3": 116.57714279299998
+   },
+   "max_violation_all_constraints": 201.47018221259998
+  }
+ }
+}

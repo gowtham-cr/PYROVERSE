@@ -10,6 +10,7 @@ requires-python = ">=3.12,<3.15"
 dependencies = [
   "pyroverse-sim",
   "pyroverse-ml",
+  "pyroverse-opt",
   "fastapi>=0.165,<1",
   "uvicorn[standard]>=0.32",
   "pydantic>=2.9",

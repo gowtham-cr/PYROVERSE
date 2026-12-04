@@ -1873,6 +1873,341 @@
         "title": "FlowsheetOut",
         "type": "object"
       },
+      "G1Constraint": {
+        "properties": {
+          "g": {
+            "description": "Constraint value; \u2264 0 is satisfied",
+            "title": "G",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "satisfied": {
+            "title": "Satisfied",
+            "type": "boolean"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "number"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "threshold",
+          "value",
+          "g",
+          "scale",
+          "satisfied",
+          "unit"
+        ],
+        "title": "G1Constraint",
+        "type": "object"
+      },
+      "G1ConstraintsIn": {
+        "additionalProperties": false,
+        "description": "Optional thresholds (MSD optimization.md \u00a75): none has a default (D-OP-29).",
+        "properties": {
+          "max_heat_mj_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G2, MJ/kg dry fuel, at least 0",
+            "title": "Max Heat Mj Per Kg"
+          },
+          "min_carbon_conversion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G1, fraction (0, 1]",
+            "title": "Min Carbon Conversion"
+          },
+          "min_gas_lhv_mj_nm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G3, MJ/Nm\u00b3 dry gas",
+            "title": "Min Gas Lhv Mj Nm3"
+          },
+          "min_heat_mj_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G2 lower limit, MJ/kg dry fuel",
+            "title": "Min Heat Mj Per Kg"
+          }
+        },
+        "title": "G1ConstraintsIn",
+        "type": "object"
+      },
+      "G1Objective": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "sense": {
+            "enum": [
+              "max",
+              "min"
+            ],
+            "title": "Sense",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "sense",
+          "value",
+          "unit",
+          "provenance"
+        ],
+        "title": "G1Objective",
+        "type": "object"
+      },
+      "G1StateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "constraints": {
+            "$ref": "#/components/schemas/G1ConstraintsIn"
+          },
+          "request": {
+            "$ref": "#/components/schemas/FlowsheetIn"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "G1StateIn",
+        "type": "object"
+      },
+      "G1StateOut": {
+        "properties": {
+          "agent": {
+            "title": "Agent",
+            "type": "string"
+          },
+          "audit_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Passed"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/G1Constraint"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "cv": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\u03a3 max(0, g_j)/s_j of the active constraints; None if not evaluated",
+            "title": "Cv"
+          },
+          "default_bounds": {
+            "additionalProperties": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Default Bounds",
+            "type": "object"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "equivalence_ratio": {
+            "title": "Equivalence Ratio",
+            "type": "number"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/G1Objective"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "ok",
+              "infeasible",
+              "refused",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "route_checks_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Checks Passed"
+          },
+          "study": {
+            "title": "Study",
+            "type": "string"
+          },
+          "temperature_c": {
+            "title": "Temperature C",
+            "type": "number"
+          },
+          "within_default_bounds": {
+            "title": "Within Default Bounds",
+            "type": "boolean"
+          },
+          "worst_agreement": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Agreement"
+          }
+        },
+        "required": [
+          "study",
+          "agent",
+          "temperature_c",
+          "equivalence_ratio",
+          "outcome",
+          "detail",
+          "within_default_bounds",
+          "default_bounds",
+          "objectives",
+          "constraints",
+          "cv",
+          "route_checks_passed",
+          "audit_passed",
+          "worst_agreement",
+          "labels",
+          "notes"
+        ],
+        "title": "G1StateOut",
+        "type": "object"
+      },
       "GasPropertiesOut": {
         "properties": {
           "dew_point_c": {
@@ -4358,6 +4693,204 @@
         "title": "ScreenedOut",
         "type": "object"
       },
+      "SensitivityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/FlowsheetIn"
+          },
+          "values": {
+            "description": "Values of the variable, one solve each",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 25,
+            "minItems": 2,
+            "title": "Values",
+            "type": "array"
+          },
+          "variable": {
+            "enum": [
+              "gasifier.temperature_c",
+              "gasifier.equivalence_ratio",
+              "gasifier.steam_to_biomass",
+              "programme.tf_c",
+              "programme.heating_rate_k_min",
+              "programme.hold_min",
+              "feed_rate_kg_h",
+              "split_to_gasifier"
+            ],
+            "title": "Variable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request",
+          "variable",
+          "values"
+        ],
+        "title": "SensitivityIn",
+        "type": "object"
+      },
+      "SensitivityOut": {
+        "properties": {
+          "base_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Value"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityOutput"
+            },
+            "title": "Outputs",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "variable": {
+            "title": "Variable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "label",
+          "unit",
+          "base_value",
+          "model",
+          "outputs",
+          "points",
+          "notes"
+        ],
+        "title": "SensitivityOut",
+        "type": "object"
+      },
+      "SensitivityOutput": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unit that computes it; None for plant totals",
+            "title": "Unit Id"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "unit",
+          "unit_id"
+        ],
+        "title": "SensitivityOutput",
+        "type": "object"
+      },
+      "SensitivityPoint": {
+        "properties": {
+          "checks_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checks Passed"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "outcome": {
+            "enum": [
+              "ok",
+              "refused",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "outputs": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Outputs",
+            "type": "object"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "outcome"
+        ],
+        "title": "SensitivityPoint",
+        "type": "object"
+      },
       "SeriesOut": {
         "properties": {
           "char": {
@@ -4685,6 +5218,7 @@
         "type": "object"
       },
       "TwinOut": {
+        "description": "Recomputed state of a saved run.",
         "properties": {
           "assumptions": {
             "items": {
@@ -4739,6 +5273,17 @@
             "title": "Reproduced",
             "type": "boolean"
           },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowsheetIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The flowsheet request that reproduces this state (an M4 run as route A, an M2 run as route B): the starting point of a what-if"
+          },
           "route": {
             "title": "Route",
             "type": "string"
@@ -4766,6 +5311,26 @@
           "run_name": {
             "title": "Run Name",
             "type": "string"
+          },
+          "sankey_energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SankeyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sankey_mass": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SankeyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "streams": {
             "items": {
@@ -4809,6 +5374,16 @@
             ],
             "title": "Timeline Note"
           },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwinTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "units": {
             "items": {
               "$ref": "#/components/schemas/TwinUnit"
@@ -4827,16 +5402,10 @@
         "required": [
           "model_id",
           "model_version",
-          "run_id",
-          "run_kind",
-          "run_name",
           "route",
           "description",
           "feed_name",
-          "run_code_version",
           "code_version",
-          "basis_note",
-          "reproduced",
           "checks_passed",
           "units",
           "streams",
@@ -4845,7 +5414,13 @@
           "temperature_scale_c",
           "representation",
           "warnings",
-          "assumptions"
+          "assumptions",
+          "run_id",
+          "run_kind",
+          "run_name",
+          "run_code_version",
+          "basis_note",
+          "reproduced"
         ],
         "title": "TwinOut",
         "type": "object"
@@ -4970,6 +5545,86 @@
         "title": "TwinTimeline",
         "type": "object"
       },
+      "TwinTotals": {
+        "description": "Plant totals of the M3 solution (flowsheet engine).",
+        "properties": {
+          "energy_in_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy In Kw"
+          },
+          "energy_missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Energy Missing",
+            "type": "array"
+          },
+          "energy_out_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Out Kw"
+          },
+          "energy_residual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Residual"
+          },
+          "heat_total_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Total Kw"
+          },
+          "mass_in_kg_h": {
+            "title": "Mass In Kg H",
+            "type": "number"
+          },
+          "mass_out_kg_h": {
+            "title": "Mass Out Kg H",
+            "type": "number"
+          },
+          "mass_residual": {
+            "title": "Mass Residual",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mass_in_kg_h",
+          "mass_out_kg_h",
+          "mass_residual",
+          "energy_in_kw",
+          "energy_out_kw",
+          "heat_total_kw",
+          "energy_residual",
+          "energy_missing"
+        ],
+        "title": "TwinTotals",
+        "type": "object"
+      },
       "TwinUnit": {
         "properties": {
           "element_residual": {
@@ -5085,6 +5740,187 @@
           "representation"
         ],
         "title": "TwinUnit",
+        "type": "object"
+      },
+      "TwinWhatIfOut": {
+        "description": "State of an unsaved what-if request: solved by M3 and audited by M5, never stored.",
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "code_version": {
+            "title": "Code Version",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "feed_name": {
+            "title": "Feed Name",
+            "type": "string"
+          },
+          "feed_run_id": {
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "representation": {
+            "items": {
+              "$ref": "#/components/schemas/RepresentationNote"
+            },
+            "title": "Representation",
+            "type": "array"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowsheetIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The flowsheet request that reproduces this state (an M4 run as route A, an M2 run as route B): the starting point of a what-if"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "sankey_energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SankeyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sankey_mass": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SankeyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "saved": {
+            "const": false,
+            "default": false,
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "source": {
+            "const": "what-if",
+            "default": "what-if",
+            "title": "Source",
+            "type": "string"
+          },
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/TwinStream"
+            },
+            "title": "Streams",
+            "type": "array"
+          },
+          "temperature_scale_c": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Temperature Scale C",
+            "type": "array"
+          },
+          "timeline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwinTimeline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeline_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeline Note"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwinTotals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/TwinUnit"
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_version",
+          "route",
+          "description",
+          "feed_name",
+          "code_version",
+          "checks_passed",
+          "units",
+          "streams",
+          "timeline",
+          "timeline_note",
+          "temperature_scale_c",
+          "representation",
+          "warnings",
+          "assumptions",
+          "feed_run_id"
+        ],
+        "title": "TwinWhatIfOut",
         "type": "object"
       },
       "UnitBalanceOut": {
@@ -6960,6 +7796,168 @@
         "summary": "Get Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/twin/objectives": {
+      "post": {
+        "description": "G1 objectives and optional constraints of one gasifier state (M8 evaluator). No search is run.",
+        "operationId": "twin_objectives_api_v1_twin_objectives_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/G1StateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/G1StateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Twin Objectives",
+        "tags": [
+          "twin"
+        ]
+      }
+    },
+    "/api/v1/twin/sensitivity": {
+      "post": {
+        "description": "One-variable sweep around a request: one M3 solve per value (at most 25). Nothing is stored.",
+        "operationId": "twin_sensitivity_api_v1_twin_sensitivity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensitivityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensitivityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Twin Sensitivity",
+        "tags": [
+          "twin"
+        ]
+      }
+    },
+    "/api/v1/twin/what-if": {
+      "post": {
+        "description": "State of an unsaved flowsheet request, solved by M3 and audited by M5, for the 3D twin. Nothing is stored.",
+        "operationId": "twin_what_if_api_v1_twin_what_if_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowsheetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwinWhatIfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Twin What If",
+        "tags": [
+          "twin"
         ]
       }
     },

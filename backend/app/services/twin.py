@@ -1,26 +1,40 @@
-"""Digital Twin v1 (M6): assembles the stored, recomputed state of a saved run for 3D playback.
+"""Digital Twin (M6): assembles the recomputed state of a saved run, or of an unsaved what-if request, for 3D
+playback.
 
-No physics here (architecture §8; MSD docs/methodology/digital-twin.md): the run is re-solved from its stored inputs
-with the verified models (M5 D-EC-10), audited by the M5 engine, and the pyrolyzer's M2 time series is attached.
+No physics here (architecture §8; MSD docs/methodology/digital-twin.md): a saved run is re-solved from its stored
+inputs with the verified models (M5 D-EC-10); a what-if request is solved by M3 exactly as the flowsheet page solves it
+(D-DT-9). Both are audited by the M5 engine, and the pyrolyzer's M2 time series is attached.
 """
 
 from __future__ import annotations
 
 import uuid
-from dataclasses import replace
+from dataclasses import asdict, replace
 
 from sqlalchemy.orm import Session
 
 from app.core.config import code_version
-from app.schemas.twin import RepresentationNote, TwinMetric, TwinOut, TwinStream, TwinTimeline, TwinUnit
-from app.services.calc import reproduction, solve_run
+from app.schemas.flowsheet import FlowsheetIn, GasifierConditionsIn, SankeyOut
+from app.schemas.twin import (
+    RepresentationNote,
+    TwinMetric,
+    TwinOut,
+    TwinStream,
+    TwinTimeline,
+    TwinTotals,
+    TwinUnit,
+    TwinWhatIfOut,
+)
+from app.services.calc import Solved, reproduction, solve_run
+from app.services.flowsheet import flowsheet_input
 from pyroverse_sim import calc
 from pyroverse_sim.calc.properties import T_MAX_C, T_MIN_C
+from pyroverse_sim.flowsheet import FlowsheetInput, run
 from pyroverse_sim.pyrolysis import PyrolyzerInput
 from pyroverse_sim.pyrolysis import simulate as simulate_pyrolyzer
 
 MODEL_ID = "twin.virtual"
-MODEL_VERSION = "1.0.0"
+MODEL_VERSION = "1.1.0"  # 1.1.0 (2026-12-04): what-if states, request, totals and Sankey fields (D-DT-9)
 KIND = {"M-102": "splitter", "R-201": "pyrolyzer", "S-202": "separator", "C-205": "transfer", "R-301": "gasifier"}
 CONCEPTUAL = "conceptual representation (0-D, drawn uniformly)"
 REPRESENTATION = [
@@ -58,6 +72,11 @@ ASSUMPTIONS = [
     "Unit closure (mass, elements, energy) is from the M5 engine audit.",
     "Playback is the M2 kinetic solution along the temperature programme (residence time since entry); the rest of "
     "the plant is steady state.",
+]
+WHAT_IF_ASSUMPTIONS = [
+    "Unsaved what-if state: the request is solved by M3 with the current code, as the process page solves it, and is "
+    "never stored (D-DT-9). It is a model result, not a measurement or a live plant reading.",
+    *ASSUMPTIONS[1:],
 ]
 
 
@@ -144,16 +163,34 @@ def _timeline(s) -> tuple[TwinTimeline | None, str | None]:
     )
 
 
-def twin_state(db: Session, run_id: uuid.UUID) -> TwinOut:
-    s = solve_run(db, run_id)
+def request_from_input(name: str, feed_run_id: uuid.UUID, inp: FlowsheetInput) -> FlowsheetIn:
+    """The flowsheet request that M3 solves to this input (an M4 run as route A, an M2 run as route B, D-EC-10)."""
+    g = inp.gasifier
+    return FlowsheetIn(
+        name=name,
+        feed_run_id=feed_run_id,
+        route=inp.route,
+        feed_rate_kg_h=inp.feed_rate_kg_h,
+        feed_rate_basis=inp.feed_rate_basis,
+        split_to_gasifier=inp.split_to_gasifier,
+        programme=asdict(inp.programme) if inp.programme else None,
+        pyrolysis_pressure_kpa=inp.pyrolysis_pressure_kpa,
+        particle_size_mm=inp.particle_size_mm,
+        products=asdict(inp.products),
+        gasifier={k: v for k, v in asdict(g).items() if k in GasifierConditionsIn.model_fields} if g else None,
+        char=asdict(inp.char) if inp.char else None,
+    )
+
+
+def _assemble(s: Solved) -> tuple[dict, list, list]:
+    """Fields shared by saved and what-if states, and the M5 streams and specs (for the reproduction check)."""
     streams, specs = calc.flowsheet_streams(s.char, s.hv, s.inp, s.result)
     a = calc.audit(streams, specs)
-    rep = reproduction(s, streams, specs)
-    reproduced = all(x.passed for x in rep)
-    by_id = {x.id: x for x in s.result.streams}
+    r = s.result
+    by_id = {x.id: x for x in r.streams}
     bal = {b.id: b for b in a.units}
     units = []
-    for u in s.result.units:
+    for u in r.units:
         outs = {float(by_id[o].temperature_c) for o in u.outlets}
         t = outs.pop() if len(outs) == 1 else None
         b = bal[u.id]
@@ -189,29 +226,63 @@ def twin_state(db: Session, run_id: uuid.UUID) -> TwinOut:
                 k: float(v) for k, v in sorted(x.components_kg_h.items(), key=lambda kv: -kv[1])[:6] if v > 0
             },
         )
-        for x in s.result.streams
+        for x in r.streams
     ]
     timeline, t_note = _timeline(s)
+    fields = {
+        "model_id": MODEL_ID,
+        "model_version": MODEL_VERSION,
+        "route": r.route,
+        "description": r.description,
+        "feed_name": s.feed.name,
+        "code_version": code_version(),
+        "checks_passed": a.checks_passed and (timeline is None or timeline.consistent),
+        "units": units,
+        "streams": twin_streams,
+        "timeline": timeline,
+        "timeline_note": t_note,
+        "temperature_scale_c": (T_MIN_C, T_MAX_C),
+        "representation": REPRESENTATION,
+        "warnings": r.warnings,
+        "totals": TwinTotals(
+            mass_in_kg_h=r.mass_in_kg_h,
+            mass_out_kg_h=r.mass_out_kg_h,
+            mass_residual=r.mass_residual,
+            energy_in_kw=r.energy_in_kw,
+            energy_out_kw=r.energy_out_kw,
+            heat_total_kw=r.heat_total_kw,
+            energy_residual=r.energy_residual,
+            energy_missing=list(r.energy_missing),
+        ),
+        "sankey_mass": SankeyOut(**r.sankey_mass),
+        "sankey_energy": SankeyOut(**r.sankey_energy) if r.sankey_energy else None,
+    }
+    return fields, streams, specs
+
+
+def twin_state(db: Session, run_id: uuid.UUID) -> TwinOut:
+    s = solve_run(db, run_id)
+    fields, streams, specs = _assemble(s)
+    reproduced = all(x.passed for x in reproduction(s, streams, specs))
+    request = (
+        FlowsheetIn(**s.run.inputs) if s.run.kind == "flowsheet" else request_from_input(s.run.name, s.feed.id, s.inp)
+    )
     return TwinOut(
-        model_id=MODEL_ID,
-        model_version=MODEL_VERSION,
+        **{**fields, "checks_passed": fields["checks_passed"] and reproduced},
         run_id=s.run.id,
         run_kind=s.run.kind,
         run_name=s.run.name,
-        route=s.result.route,
-        description=s.result.description,
-        feed_name=s.feed.name,
         run_code_version=s.run.code_version,
-        code_version=code_version(),
         basis_note=s.basis_note,
         reproduced=reproduced,
-        checks_passed=a.checks_passed and reproduced and (timeline is None or timeline.consistent),
-        units=units,
-        streams=twin_streams,
-        timeline=timeline,
-        timeline_note=t_note,
-        temperature_scale_c=(T_MIN_C, T_MAX_C),
-        representation=REPRESENTATION,
-        warnings=s.result.warnings,
         assumptions=ASSUMPTIONS,
+        request=request,
     )
+
+
+def what_if_state(db: Session, body: FlowsheetIn) -> TwinWhatIfOut:
+    """Solve an unsaved request (D-DT-9). Raises CharacterizationError or PyrolysisError on invalid input."""
+    feed, char, hv, inp = flowsheet_input(db, body)
+    s = Solved(None, feed, char, hv, inp, run(char, hv, inp), None)  # type: ignore[arg-type]  # no saved run
+    fields, _, _ = _assemble(s)
+    return TwinWhatIfOut(**fields, assumptions=WHAT_IF_ASSUMPTIONS, request=body, feed_run_id=feed.id)
