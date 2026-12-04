@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import type { EChartsCoreOption } from "echarts/core";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { api, type TwinOut, type TwinTimeline } from "../../api/client";
 import { Chart } from "../../charts/Chart";
+import { CHART_CHROME } from "../../charts/chrome";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -36,9 +38,9 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`relative h-4 w-8 rounded-xs border transition-colors duration-(--duration-fast) hover:border-accent-2 ${checked ? "border-accent bg-accent/30" : "border-border-strong/60 bg-inset"}`}
+        className={`relative h-4 w-8 rounded-full border transition-[border-color,background-color,box-shadow] duration-(--duration-fast) hover:border-accent-2 ${checked ? "border-accent bg-accent/30 shadow-[0_0_10px_-3px_var(--color-accent)]" : "border-border-strong/60 bg-inset"}`}
       >
-        <span className={`absolute top-0.5 size-2.5 rounded-xs transition-all duration-(--duration-fast) ${checked ? "left-[18px] bg-accent" : "left-0.5 bg-text-secondary"}`} />
+        <span className={`absolute top-0.5 size-2.5 rounded-full transition-all duration-(--duration-fast) ${checked ? "left-[18px] bg-accent-strong" : "left-0.5 bg-text-secondary"}`} />
       </button>
     </label>
   );
@@ -47,7 +49,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 function RunPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const runs = useQuery({
     queryKey: ["runs", "auditable"],
-    queryFn: async () => (await api.runs()).filter((r) => (AUDITABLE_KINDS as readonly string[]).includes(r.kind)),
+    queryFn: async () => (await api.allRuns()).filter((r) => (AUDITABLE_KINDS as readonly string[]).includes(r.kind)),
     retry: false,
   });
   return (
@@ -80,7 +82,7 @@ function ConceptualView() {
           <Badge tone="warn">Conceptual geometry · not to scale</Badge>
           <Badge>No simulation data · zone colours are identities, not temperatures</Badge>
         </div>
-        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-3 rounded-sm border border-border bg-panel/85 px-3 py-2 backdrop-blur">
+        <div className="glass absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-3 px-3 py-2">
           <span className="text-[11px] text-text-secondary">Select a saved run to drive the twin with its computed results.</span>
           <Button
             size="sm"
@@ -150,7 +152,7 @@ function ConceptualView() {
 function ColourBar({ scale }: { scale: readonly [number, number] }) {
   const ticks = [scale[0], 300, 600, 900, scale[1]];
   return (
-    <div className="pointer-events-none flex flex-col gap-1 rounded-sm border border-border bg-panel/85 px-2.5 py-2 backdrop-blur" aria-label="Temperature colour scale">
+    <div className="glass pointer-events-none flex flex-col gap-1 px-2.5 py-2" aria-label="Temperature colour scale">
       <span className="label">Unit temperature (°C)</span>
       <div className="h-2.5 w-52" style={{ background: `linear-gradient(to right, ${INFERNO.join(", ")})` }} />
       <div className="num relative h-3 w-52 text-[10px] text-text-secondary">
@@ -167,7 +169,7 @@ function ColourBar({ scale }: { scale: readonly [number, number] }) {
 function timelineOption(tl: TwinTimeline, t: number): EChartsCoreOption {
   return {
     tooltip: { trigger: "axis", valueFormatter: (v: unknown) => (typeof v === "number" ? v.toFixed(2) : String(v)) },
-    legend: { top: 0, textStyle: { color: "#94a3b8", fontSize: 11 } },
+    legend: { top: 0, textStyle: { color: CHART_CHROME.text, fontSize: 11 } },
     grid: { left: 48, right: 56, top: 30, bottom: 36 },
     xAxis: { type: "value", name: "Residence time (min)", nameLocation: "middle", nameGap: 24, min: 0, max: tl.t_min[tl.t_min.length - 1] },
     yAxis: [
@@ -182,7 +184,7 @@ function timelineOption(tl: TwinTimeline, t: number): EChartsCoreOption {
         data: tl.t_min.map((x, j) => [x, 100 * v[j]!]),
         ...(i === 0 ? { markLine: { silent: true, symbol: "none", lineStyle: { color: "#22d3ee", width: 1.5 }, label: { show: false }, data: [{ xAxis: t }] } } : {}),
       })),
-      { type: "line", name: "Temperature", yAxisIndex: 1, showSymbol: false, color: "#cbd5e1", lineStyle: { type: "dashed", color: "#cbd5e1" }, data: tl.t_min.map((x, j) => [x, tl.temperature_c[j]!]) },
+      { type: "line", name: "Temperature", yAxisIndex: 1, showSymbol: false, color: CHART_CHROME.strong, lineStyle: { type: "dashed", color: CHART_CHROME.strong }, data: tl.t_min.map((x, j) => [x, tl.temperature_c[j]!]) },
     ],
   };
 }
@@ -225,7 +227,7 @@ function Inspector({ twin, selection, onSelect, playbackT }: { twin: TwinOut; se
           ))}
         </dl>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-text-secondary">
-          <Badge tone={unit.passed ? "accent" : "error"}>{unit.passed ? "Balances close" : "Balance fails"}</Badge>
+          <Badge tone={unit.passed ? "ok" : "error"}>{unit.passed ? "Balances close" : "Balance fails"}</Badge>
           mass {unit.mass_residual.toExponential(1)} · elements {unit.element_residual === null ? "n/a" : unit.element_residual.toExponential(1)} · energy{" "}
           {unit.energy_residual === null ? "n/a" : unit.energy_residual.toExponential(1)}
         </div>
@@ -351,7 +353,7 @@ function PlantTwin({ twin }: { twin: TwinOut }) {
           <div className="absolute top-3 right-3">
             <ColourBar scale={twin.temperature_scale_c} />
           </div>
-          <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-3 rounded-sm border border-border bg-panel/85 px-3 py-2 backdrop-blur">
+          <div className="glass absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-3 px-3 py-2">
             <Button
               size="sm"
               variant="secondary"
@@ -374,7 +376,7 @@ function PlantTwin({ twin }: { twin: TwinOut }) {
                 disabled={!tl}
                 value={speed}
                 onChange={(e) => setSpeed(Number(e.target.value))}
-                className="h-6 rounded-sm border border-border bg-inset px-1 text-[11px] disabled:opacity-50"
+                className="h-6 rounded-md border border-border-strong/50 bg-inset/80 px-1 text-[11px] disabled:opacity-50"
               >
                 {PLAYBACK_SPEEDS.map((s) => (
                   <option key={s} value={s}>
@@ -479,11 +481,11 @@ function PlantTwin({ twin }: { twin: TwinOut }) {
             <dd className="text-right">{twin.feed_name}</dd>
             <dt className="text-text-secondary">Stored outputs reproduced</dt>
             <dd>
-              <Badge tone={twin.reproduced ? "accent" : "error"}>{twin.reproduced ? "Yes" : "No"}</Badge>
+              <Badge tone={twin.reproduced ? "ok" : "error"}>{twin.reproduced ? "Yes" : "No"}</Badge>
             </dd>
             <dt className="text-text-secondary">Closure checks (M5)</dt>
             <dd>
-              <Badge tone={twin.checks_passed ? "accent" : "error"}>{twin.checks_passed ? "Pass" : "Fail"}</Badge>
+              <Badge tone={twin.checks_passed ? "ok" : "error"}>{twin.checks_passed ? "Pass" : "Fail"}</Badge>
             </dd>
             <dt className="text-text-secondary">Code</dt>
             <dd className="num">{twin.run_code_version === twin.code_version ? twin.code_version : `${twin.run_code_version ?? "—"} → ${twin.code_version}`}</dd>
@@ -501,7 +503,10 @@ function PlantTwin({ twin }: { twin: TwinOut }) {
 }
 
 export function TwinPage() {
-  const [runId, setRunId] = useState("");
+  // The selected run lives in the URL (?run=<id>), so other pages can open a run in the twin.
+  const [params, setParams] = useSearchParams();
+  const runId = params.get("run") ?? "";
+  const setRunId = (id: string) => setParams(id ? { run: id } : {}, { replace: true });
   const twin = useQuery({ queryKey: ["twin", runId], queryFn: () => api.twin(runId), enabled: !!runId, retry: false });
   return (
     <div>

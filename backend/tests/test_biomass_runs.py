@@ -72,3 +72,16 @@ def test_invalid_run_is_not_saved(client):
 
 def test_unknown_run_is_404(client):
     assert client.get("/api/v1/runs/00000000-0000-0000-0000-000000000000").status_code == 404
+
+
+def test_run_lists_page_with_limit_and_offset_without_repeats_or_gaps(client):
+    ids = {client.post("/api/v1/runs/biomass", json={**SAMPLE, "name": f"Paging {i}"}).json()["id"] for i in range(5)}
+    for path in ("/api/v1/runs", "/api/v1/runs/full"):
+        everything = [x["id"] for x in client.get(f"{path}?limit=50").json()]
+        pages = [[x["id"] for x in client.get(f"{path}?limit=2&offset={o}").json()] for o in (0, 2, 4, 6)]
+        assert [len(p) for p in pages] == [2, 2, 1, 0]
+        assert sum(pages, []) == everything
+        assert set(everything) == ids
+    # The default (no offset) is unchanged: the newest runs first.
+    assert [x["id"] for x in client.get("/api/v1/runs").json()] == everything
+    assert client.get("/api/v1/runs?offset=-1").status_code == 422

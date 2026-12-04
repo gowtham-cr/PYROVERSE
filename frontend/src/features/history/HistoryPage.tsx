@@ -11,7 +11,7 @@ import { KIND_LABEL, RunTable } from "./RunTable";
 
 export function HistoryPage() {
   const [kind, setKind] = useState<string>("all");
-  const runs = useQuery({ queryKey: ["runs", kind], queryFn: () => api.runs(kind === "all" ? undefined : kind), retry: false });
+  const runs = useQuery({ queryKey: ["runs", kind], queryFn: () => api.allRuns(kind === "all" ? undefined : kind), retry: false });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
   const toggle = (id: string) =>
@@ -50,7 +50,7 @@ export function HistoryPage() {
             aria-label="Run type"
             value={kind}
             onChange={(e) => setKind(e.target.value)}
-            className="num h-6 cursor-pointer rounded-sm border border-border-strong/50 bg-inset px-2 text-[11px] text-text-primary"
+            className="num h-6 cursor-pointer rounded-md border border-border-strong/50 bg-inset/80 px-2 text-[11px] text-text-primary"
           >
             {[["all", "All run types"], ...Object.entries(KIND_LABEL)].map(([value, label]) => (
               <option key={value} value={value} className="bg-panel">

@@ -30,23 +30,28 @@ def create_biomass_run(sample: BiomassSampleIn, db: Db) -> SimulationRun:
     return run
 
 
+Offset = Annotated[int, Query(ge=0, description="Runs to skip, newest first; page with limit and offset")]
+
+
+def _page(kind: str | None, limit: int, offset: int):
+    # created_at then id: a total order, so consecutive pages neither repeat nor skip a run.
+    stmt = select(SimulationRun).order_by(SimulationRun.created_at.desc(), SimulationRun.id).limit(limit).offset(offset)
+    return stmt.where(SimulationRun.kind == kind) if kind else stmt
+
+
 @router.get("/runs", response_model=list[RunSummary])
-def list_runs(db: Db, kind: str | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 100) -> list[SimulationRun]:
-    stmt = select(SimulationRun).order_by(SimulationRun.created_at.desc(), SimulationRun.id).limit(limit)
-    if kind:
-        stmt = stmt.where(SimulationRun.kind == kind)
-    return list(db.scalars(stmt))
+def list_runs(
+    db: Db, kind: str | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 100, offset: Offset = 0
+) -> list[SimulationRun]:
+    return list(db.scalars(_page(kind, limit, offset)))
 
 
 @router.get("/runs/full", response_model=list[RunOut])
 def list_runs_full(
-    db: Db, kind: str | None = None, limit: Annotated[int, Query(ge=1, le=200)] = 50
+    db: Db, kind: str | None = None, limit: Annotated[int, Query(ge=1, le=200)] = 50, offset: Offset = 0
 ) -> list[SimulationRun]:
     """Runs with inputs and outputs, for analytics and comparison."""
-    stmt = select(SimulationRun).order_by(SimulationRun.created_at.desc(), SimulationRun.id).limit(limit)
-    if kind:
-        stmt = stmt.where(SimulationRun.kind == kind)
-    return list(db.scalars(stmt))
+    return list(db.scalars(_page(kind, limit, offset)))
 
 
 @router.get("/runs/{run_id}", response_model=RunOut)

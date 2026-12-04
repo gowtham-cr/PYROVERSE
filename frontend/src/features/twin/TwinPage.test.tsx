@@ -121,6 +121,13 @@ describe("twin display mappings", () => {
 describe("digital twin page", { timeout: 30000 }, () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("opens the run named in the link (?run=)", async () => {
+    const fetchMock = mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS, [`GET /api/v1/twin/${RUN}`]: TWIN });
+    renderAt(`/twin?run=${RUN}`);
+    await screen.findByTestId("plant-scene", {}, { timeout: 15000 });
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith(`/api/v1/twin/${RUN}`))).toBe(true);
+  });
+
   it("shows the conceptual gasifier until a run is selected", async () => {
     mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS });
     renderAt();

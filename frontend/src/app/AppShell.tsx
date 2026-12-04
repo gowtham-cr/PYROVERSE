@@ -11,8 +11,8 @@ import { GROUPS, MODULES, moduleFor } from "./modules";
 function Logo() {
   return (
     <div className="flex items-center gap-2.5 px-4">
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
-        <rect x="1" y="1" width="30" height="30" rx="2" fill="none" stroke="var(--color-border-strong)" strokeOpacity=".5" />
+      <svg viewBox="0 0 32 32" className="size-7 drop-shadow-[0_0_8px_var(--color-accent)]" aria-hidden>
+        <rect x="1" y="1" width="30" height="30" rx="5" fill="var(--color-accent)" fillOpacity=".08" stroke="var(--color-accent)" strokeOpacity=".55" />
         <path d="M16 6c3 5 7 7 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2.5 1.6 3.8 3 4.5C14.5 13 15 9.5 16 6z" fill="var(--color-accent)" />
         <path d="M16 16c1.6 2.4 3 3.6 3 6a3 3 0 0 1-6 0c0-1.6.8-2.6 1.6-3.4.2 1 .7 1.6 1.4 1.9z" fill="var(--color-accent-2)" />
       </svg>
@@ -28,11 +28,15 @@ function Logo() {
 
 function Sidebar() {
   return (
-    <nav aria-label="Modules" className="no-print flex w-[232px] shrink-0 flex-col border-r border-border bg-panel/80 backdrop-blur">
-      <div className="flex h-14 items-center border-b border-border">
+    <nav
+      aria-label="Modules"
+      className="no-print relative flex w-[232px] shrink-0 flex-col border-r border-accent/15 bg-linear-to-b from-panel via-panel/95 to-base shadow-[inset_-1px_0_0_rgb(186_220_255/0.04)]"
+    >
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(260px_160px_at_20%_0%,color-mix(in_srgb,var(--color-accent)_14%,transparent),transparent)]" />
+      <div className="relative flex h-14 items-center border-b border-accent/15">
         <Logo />
       </div>
-      <div className="flex-1 overflow-y-auto py-3">
+      <div className="relative flex-1 overflow-y-auto py-3">
         {GROUPS.map((g) => (
           <div key={g} className="mb-3">
             <div className="label px-4 pb-1.5 !text-[11px] !text-text-secondary/80">{g}</div>
@@ -43,15 +47,17 @@ function Sidebar() {
                     to={path}
                     end={path === "/"}
                     className={({ isActive }) =>
-                      `group relative flex h-8 items-center gap-2.5 px-4 text-[13px] transition-colors duration-(--duration-fast) ${
-                        isActive ? "bg-raised text-text-primary" : "text-text-secondary hover:bg-raised/50 hover:text-text-primary"
+                      `group relative mx-2 flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors duration-(--duration-fast) ${
+                        isActive
+                          ? "bg-linear-to-r from-accent/20 via-accent/8 to-transparent text-text-primary shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_22%,transparent)]"
+                          : "text-text-secondary hover:bg-raised/60 hover:text-text-primary"
                       }`
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && <span className="absolute inset-y-1 left-0 w-0.5 bg-accent" />}
-                        <Icon aria-hidden className={`size-[15px] ${isActive ? "text-accent" : ""}`} strokeWidth={1.75} />
+                        {isActive && <span aria-hidden className="absolute inset-y-1.5 -left-2 w-0.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />}
+                        <Icon aria-hidden className={`size-[15px] ${isActive ? "text-accent drop-shadow-[0_0_6px_var(--color-accent)]" : ""}`} strokeWidth={1.75} />
                         <span className="flex-1 truncate">{label}</span>
                         <span
                           title={status === "live" ? "Live" : status === "partial" ? "Model pending" : "Planned"}
@@ -69,7 +75,7 @@ function Sidebar() {
           </div>
         ))}
       </div>
-      <div className="border-t border-border px-4 py-3 text-[11px] leading-relaxed text-text-secondary">
+      <div className="relative border-t border-accent/15 px-4 py-3 text-[11px] leading-relaxed text-text-secondary">
         <div className="label !text-[11px]">Legend</div>
         <div className="mt-1 flex flex-wrap gap-x-3">
           <span><span className="text-accent">●</span> Live</span>
@@ -86,10 +92,10 @@ function TopBar() {
   const loc = useLocation();
   const mod = moduleFor(loc.pathname);
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 15_000, retry: false });
-  const apiTone = health.isPending ? "loading" : health.isError ? "error" : health.data.status === "ok" ? "accent" : "warn";
+  const apiTone = health.isPending ? "loading" : health.isError ? "error" : health.data.status === "ok" ? "ok" : "warn";
 
   return (
-    <header className="no-print flex h-14 shrink-0 items-center gap-4 border-b border-border bg-panel/60 px-5 backdrop-blur">
+    <header className="no-print relative flex h-14 shrink-0 items-center gap-4 border-b border-accent/15 bg-panel/70 px-5 backdrop-blur">
       <div className="flex min-w-0 items-center gap-2 text-[12px]">
         <span className="label">Workspace</span>
         <ChevronRight aria-hidden className="size-3 text-text-secondary" />
@@ -108,7 +114,7 @@ function TopBar() {
           <span id="mode-label" className="label">
             Detail
           </span>
-          <div role="radiogroup" aria-labelledby="mode-label" className="flex rounded-sm border border-border-strong/50 bg-inset p-0.5">
+          <div role="radiogroup" aria-labelledby="mode-label" className="flex rounded-md border border-border-strong/50 bg-inset/80 p-0.5">
             {USER_MODES.map((m) => (
               <button
                 key={m}
@@ -120,7 +126,7 @@ function TopBar() {
                 onClick={() => setMode(m)}
                 onKeyDown={(e) => rovingKeyDown(e, USER_MODES.map((value) => ({ value })), mode, setMode, "radio")}
                 className={`h-6 rounded-xs px-2.5 text-[11.5px] font-medium transition-colors duration-(--duration-fast) active:translate-y-px ${
-                  mode === m ? "bg-accent text-text-on-accent" : "text-text-secondary hover:text-text-primary"
+                  mode === m ? "bg-accent text-text-on-accent shadow-[0_0_12px_-3px_var(--color-accent)]" : "text-text-secondary hover:text-text-primary"
                 }`}
               >
                 {MODE_INFO[m].label}
@@ -128,7 +134,7 @@ function TopBar() {
             ))}
           </div>
         </div>
-        <div className="flex h-7 items-center gap-2 rounded-sm border border-border px-2.5" title="Backend API">
+        <div className="flex h-7 items-center gap-2 rounded-md border border-border-strong/40 bg-inset/60 px-2.5" title="Backend API">
           <Dot tone={apiTone} />
           <span className="label !text-[11px]">
             API {health.isPending ? "…" : health.isError ? "offline" : health.data.status}
@@ -145,12 +151,12 @@ function StatusBar() {
   const h = health.data;
   const item = (label: string, ok: boolean | undefined) => (
     <span className="flex items-center gap-1.5">
-      <Dot tone={ok === undefined ? "loading" : ok ? "accent" : "error"} />
+      <Dot tone={ok === undefined ? "loading" : ok ? "ok" : "error"} />
       {label}
     </span>
   );
   return (
-    <footer className="no-print num flex h-7 shrink-0 items-center gap-5 border-t border-border bg-panel/80 px-5 text-[10.5px] text-text-secondary">
+    <footer className="no-print num flex h-7 shrink-0 items-center gap-5 border-t border-accent/15 bg-panel/85 px-5 text-[10.5px] text-text-secondary">
       {health.isError ? (
         <span className="flex items-center gap-1.5 text-error">
           <Dot tone="error" /> Backend unreachable — start it with docker compose up

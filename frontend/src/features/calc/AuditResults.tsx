@@ -7,7 +7,7 @@ import { ELEMENT_LABEL, KIND_LABEL, NOTE_LABEL, sci } from "./calcModel";
 const ELEMENTS = ["C", "H", "O", "N", "S", "ash"];
 
 function PassBadge({ ok, yes = "Pass", no = "Fail" }: { ok: boolean; yes?: string; no?: string }) {
-  return <Badge tone={ok ? "accent" : "error"}>{ok ? yes : no}</Badge>;
+  return <Badge tone={ok ? "ok" : "error"}>{ok ? yes : no}</Badge>;
 }
 
 function NA({ title }: { title?: string | null }) {

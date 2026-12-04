@@ -9,7 +9,8 @@ import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
 import { buildCharts, CHARTS } from "./registry";
 
 export function AnalyticsPage() {
-  const runs = useQuery({ queryKey: ["runsFull", "all"], queryFn: () => api.runsFull(), retry: false });
+  // Every chart is built from biomass characterizations; read all of them, not only the newest page.
+  const runs = useQuery({ queryKey: ["runsFull", "biomass_characterization", "all"], queryFn: () => api.allRunsFull("biomass_characterization"), retry: false });
   const charts = useMemo(() => buildCharts(runs.data ?? []), [runs.data]);
   const skipped = CHARTS.filter((c) => !charts.some((x) => x.spec.id === c.id));
 
@@ -23,14 +24,14 @@ export function AnalyticsPage() {
         actions={
           runs.data && (
             <span className="label">
-              {charts.length} chart{charts.length === 1 ? "" : "s"} from {runs.data.length} run{runs.data.length === 1 ? "" : "s"}
+              {charts.length} chart{charts.length === 1 ? "" : "s"} from {runs.data.length} biomass run{runs.data.length === 1 ? "" : "s"}
             </span>
           )
         }
       />
       {runs.isError && <EmptyState title="Runs unavailable">The database could not be reached.</EmptyState>}
       {runs.data && runs.data.length === 0 && (
-        <EmptyState title="No recorded runs">
+        <EmptyState title="No biomass runs recorded">
           <Link to="/biomass" className="text-accent-2 hover:underline">
             Save a biomass characterization
           </Link>{" "}

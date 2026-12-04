@@ -137,6 +137,16 @@ describe("operation request", () => {
 describe("engineering calculations page", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("audits the run named in the link (?run=) straight away", async () => {
+    const fetchMock = mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS, "POST /api/v1/calc/audit": AUDIT });
+    renderAt(`/calculations?run=${RUN_A}`);
+    await screen.findByTestId("audit-results");
+    const audits = fetchMock.mock.calls.filter(([u]) => String(u).includes("calc/audit"));
+    expect(audits.map(([, i]) => JSON.parse(String(i!.body)))).toEqual([{ run_id: RUN_A }]);
+    await screen.findByRole("option", { name: /Route A run/ });
+    expect(screen.getByRole("combobox", { name: /Saved run/ })).toHaveValue(RUN_A);
+  });
+
   it("audits a saved run and shows element balances, flows by difference and property warnings", async () => {
     const fetchMock = mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS, "POST /api/v1/calc/audit": AUDIT });
     renderAt();

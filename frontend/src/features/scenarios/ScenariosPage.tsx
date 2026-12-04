@@ -53,7 +53,7 @@ function show(v: unknown) {
 }
 
 export function ScenariosPage() {
-  const runs = useQuery({ queryKey: ["runsFull", "biomass_characterization"], queryFn: () => api.runsFull("biomass_characterization"), retry: false });
+  const runs = useQuery({ queryKey: ["runsFull", "biomass_characterization", "all"], queryFn: () => api.allRunsFull("biomass_characterization"), retry: false });
   const [params, setParams] = useSearchParams();
   const ids = (params.get("runs") ?? "").split(",").filter(Boolean);
   const byId = useMemo(() => new Map((runs.data ?? []).map((r) => [r.id, r])), [runs.data]);

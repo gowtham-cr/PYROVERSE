@@ -1,6 +1,7 @@
 import type { EChartsCoreOption } from "echarts/core";
 import type { FlowsheetOut } from "../../api/client";
 import { Chart } from "../../charts/Chart";
+import { CHART_CHROME } from "../../charts/chrome";
 import { Badge } from "../../components/ui/Badge";
 import { EmptyState, Panel } from "../../components/ui/Panel";
 import { fmt, Readout } from "../../components/ui/Readout";
@@ -20,7 +21,7 @@ function sankeyOption(s: Sankey, unit: string): EChartsCoreOption {
         nodeGap: 14,
         emphasis: { focus: "adjacency" },
         lineStyle: { color: "gradient", opacity: 0.45 },
-        label: { color: "#cbd5e1", fontSize: 11, width: 110, overflow: "break" },
+        label: { color: CHART_CHROME.strong, fontSize: 11, width: 110, overflow: "break" },
         data: s.nodes.map((name) => ({ name })),
         links: s.links.map((l) => ({ source: l.source, target: l.target, value: l.value })),
       },
@@ -43,7 +44,7 @@ export function FlowsheetResults({ r }: { r: FlowsheetOut }) {
         <Readout label="Net heat to units" value={r.heat_total_kw === null ? "—" : fmt(r.heat_total_kw, 2)} unit="kW" tone="cyan" />
         <Readout
           label="Closure checks"
-          value={<Badge tone={r.checks_passed ? "accent" : "error"}>{r.checks_passed ? "Pass" : "Fail"}</Badge>}
+          value={<Badge tone={r.checks_passed ? "ok" : "error"}>{r.checks_passed ? "Pass" : "Fail"}</Badge>}
           sub={`mass ≤ ${r.tolerances.mass_relative}, energy ≤ ${r.tolerances.energy_relative_to_feed}`}
         />
       </div>

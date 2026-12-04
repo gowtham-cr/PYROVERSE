@@ -10,8 +10,11 @@ requires-python = ">=3.12,<3.15"
 dependencies = ["pyroverse-sim"]
 
 [project.optional-dependencies]
-optim = ["pymoo>=0.6.2"]
+optim = ["pymoo==0.6.2"]
 test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

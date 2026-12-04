@@ -30,6 +30,8 @@ A saved run is re-solved from its stored inputs with the current code. The engin
 | M2 pyrolysis | Flowsheet route B with the run's inputs | Route B = direct M2 (rel. 10⁻¹²) |
 | M1 characterization | Supplies the feed properties of all of the above | — |
 
+**Whole-database check (added 2026-12-04).** `backend/scripts/audit_runs.py` applies the same check to every stored run, read-only (a read-only transaction on PostgreSQL, rolled back at the end): pyrolysis, gasification and flowsheet runs through this audit; biomass characterizations by re-characterizing the stored inputs and comparing every stored numeric value (relative 10⁻⁹). It prints one line per run (reproduced, differs, error) and exits with status 1 if any run differs or cannot be re-solved. A run that no longer reproduces is reported, never changed. Run it after any model change and before and after a deployment. Tests: `backend/tests/test_run_audit.py`.
+
 The engine takes each stream's **component flows and temperature** from the solved result. It takes the **component properties** from the run's own data: the M1 analysis and HHV, the M2 product data, M4 species and route C char data. It then recomputes elements and energy. Agreement with the energies reported by M3 is a cross-check between two independent implementations (§10).
 
 ## 3. Components

@@ -14,9 +14,15 @@ export function Readout({
   sub?: ReactNode;
   tone?: "default" | "accent" | "cyan";
 }) {
-  const color = tone === "accent" ? "text-accent" : tone === "cyan" ? "text-accent-2" : "text-text-primary";
+  const color =
+    tone === "accent"
+      ? "text-accent [text-shadow:0_0_18px_color-mix(in_srgb,var(--color-accent)_55%,transparent)]"
+      : tone === "cyan"
+        ? "text-accent-2 [text-shadow:0_0_18px_color-mix(in_srgb,var(--color-accent-2)_45%,transparent)]"
+        : "text-text-primary";
   return (
-    <div className="flex min-w-0 flex-col gap-1 border-l border-border pl-3">
+    <div className="relative flex min-w-0 flex-col gap-1 pl-3">
+      <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-linear-to-b from-accent/70 via-accent-2/30 to-transparent" />
       <span className="label truncate">{label}</span>
       <span className={`num text-[22px] leading-none font-medium ${color}`}>
         {value}

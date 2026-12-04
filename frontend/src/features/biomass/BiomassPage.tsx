@@ -16,6 +16,7 @@ import { TabPanel, Tabs } from "../../components/ui/Tabs";
 import { useDebounced } from "../../hooks/useDebounced";
 import { shortId } from "../history/RunTable";
 import { proximateByBasisOption, ultimateOption, vanKrevelenOption, vkPointFrom } from "./charts";
+import { BiomassImport } from "./BiomassImport";
 import { HeatingValuePanel } from "./HeatingValuePanel";
 import { LibraryPicker } from "./LibraryPicker";
 import {
@@ -281,7 +282,7 @@ function Results({ r, savedPoints }: { r: CharacterizationOut; savedPoints: Retu
                   <span className="num">
                     {fmt(c.total, 3)} <span className="text-text-secondary">/ 100 ± {c.tolerance}</span>
                   </span>
-                  <Badge tone={c.passed ? "accent" : "error"}>{c.passed ? "Pass" : "Fail"}</Badge>
+                  <Badge tone={c.passed ? "ok" : "error"}>{c.passed ? "Pass" : "Fail"}</Badge>
                 </span>
               </li>
             ))}
@@ -339,7 +340,7 @@ export function BiomassPage() {
     retry: false,
   });
 
-  const saved = useQuery({ queryKey: ["runsFull", "biomass_characterization"], queryFn: () => api.runsFull("biomass_characterization"), retry: false });
+  const saved = useQuery({ queryKey: ["runsFull", "biomass_characterization", "all"], queryFn: () => api.allRunsFull("biomass_characterization"), retry: false });
   const savedPoints = useMemo(
     () => (saved.data ?? []).map((run) => vkPointFrom(run.name, asCharacterization(run))),
     [saved.data],
@@ -416,8 +417,8 @@ export function BiomassPage() {
         </p>
       )}
       {save.isSuccess && (
-        <div role="status" className="mb-4 flex items-center gap-3 border border-accent/40 bg-accent/10 px-4 py-2 text-[12.5px]">
-          <Badge tone="accent">Saved</Badge>
+        <div role="status" className="mb-4 flex items-center gap-3 rounded-md border border-ok/35 bg-ok/[0.07] px-4 py-2 text-[12.5px]">
+          <Badge tone="ok">Saved</Badge>
           Run <span className="num text-accent-2">{shortId(save.data.id)}</span> recorded with model {save.data.model_version}, code{" "}
           {save.data.code_version}.
           <Link to={`/reports?run=${save.data.id}`} className="label ml-auto hover:!text-accent-2">
@@ -481,6 +482,8 @@ export function BiomassPage() {
           )}
         </div>
       </div>
+
+      <BiomassImport />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { routes } from "../../app/App";
@@ -118,6 +118,36 @@ describe("process configuration", () => {
     expect(screen.getByRole("button", { name: /E-203 Condenser, not modelled/ })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("combobox", { name: /Route/ }), { target: { value: "C" } });
     expect(await screen.findByText(/Measured char composition/)).toBeInTheDocument();
+  });
+
+  it("inspects the selected unit with its computed balance and streams from the last solve", async () => {
+    mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS, "POST /api/v1/flowsheets/solve": OUT });
+    renderAt();
+    await selectFeed();
+    const inspector = screen.getByRole("complementary", { name: "Equipment inspector" });
+    expect(inspector).toHaveTextContent("R-301");
+    expect(inspector).toHaveTextContent("Solve the flowsheet to see this unit's computed streams and balances.");
+    fireEvent.click(screen.getByRole("button", { name: /Solve flowsheet/ }));
+    await screen.findByTestId("flowsheet-results");
+    const computed = within(inspector).getByRole("region", { name: "Computed in the last solve" });
+    expect(computed).toHaveTextContent("12.300 kW");
+    expect(computed).toHaveTextContent("S1");
+    expect(computed).toHaveTextContent("S2-syngas");
+    expect(screen.getByText("Values from the last solve")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^R-201 Pyrolyzer/ }));
+    expect(inspector).toHaveTextContent("Not part of route A: nothing is computed for this unit.");
+  });
+
+  it("falls back to the 2D schematic without WebGL, with zoom and reset", async () => {
+    mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS });
+    renderAt();
+    const view = (await screen.findByTestId("pfd-2d")).querySelector("g[transform]")!;
+    expect(screen.getByRole("radio", { name: /3D/ })).toBeDisabled();
+    expect(view.getAttribute("transform")).toContain("scale(1)");
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(view.getAttribute("transform")).toContain("scale(1.35)");
+    fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
+    expect(view.getAttribute("transform")).toBe("translate(0 0) scale(1)");
   });
 
   it("reports an incomplete energy balance instead of estimating it", async () => {

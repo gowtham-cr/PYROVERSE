@@ -285,7 +285,7 @@ function BiomassReport({ run }: { run: RunOut }) {
               <li key={c.name} className="flex justify-between border-b border-border py-1.5 last:border-0">
                 <span className="text-text-secondary">{c.name}</span>
                 <span className="num">
-                  {fmt(c.total, 3)} / 100 ± {c.tolerance} <Badge tone={c.passed ? "accent" : "error"}>{c.passed ? "pass" : "fail"}</Badge>
+                  {fmt(c.total, 3)} / 100 ± {c.tolerance} <Badge tone={c.passed ? "ok" : "error"}>{c.passed ? "pass" : "fail"}</Badge>
                 </span>
               </li>
             ))}
@@ -341,7 +341,7 @@ function BiomassReport({ run }: { run: RunOut }) {
 export function ReportsPage() {
   const [params, setParams] = useSearchParams();
   const runId = params.get("run");
-  const runs = useQuery({ queryKey: ["runs"], queryFn: () => api.runs(), retry: false });
+  const runs = useQuery({ queryKey: ["runs", "all"], queryFn: () => api.allRuns(), retry: false });
   const run = useQuery({ queryKey: ["run", runId], queryFn: () => api.run(runId!), enabled: !!runId, retry: false });
 
   return (

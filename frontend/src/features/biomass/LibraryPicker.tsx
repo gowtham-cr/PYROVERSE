@@ -55,7 +55,7 @@ export function LibraryPicker({
         }
       />
       {selected && (
-        <div className="border border-border bg-inset px-3 py-2 text-[11.5px] leading-snug" data-testid="library-provenance">
+        <div className="rounded-md border border-border bg-inset/80 px-3 py-2 text-[11.5px] leading-snug" data-testid="library-provenance">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <Badge tone="cyan">Literature data</Badge>
             {selected.check.passes ? (

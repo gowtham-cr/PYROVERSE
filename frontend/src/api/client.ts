@@ -86,6 +86,37 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** Largest pages the run endpoints serve (backend app/api/v1/runs.py). */
+export const RUN_PAGE = 500;
+export const RUN_FULL_PAGE = 200;
+
+function runsQuery(kind: string | undefined, limit: number, offset: number): string {
+  const q = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (kind) q.set("kind", kind);
+  return q.toString();
+}
+
+/**
+ * Every stored run, read page by page (newest first). The list endpoints cap a single response, so reading one
+ * page would silently drop the oldest runs once there are more. A page that adds no new run ends the loop, which
+ * also covers a backend that ignores `offset`.
+ */
+export async function readAllPages<T extends { id: string }>(page: (offset: number) => Promise<T[]>, size: number): Promise<T[]> {
+  const out: T[] = [];
+  const seen = new Set<string>();
+  for (let offset = 0; ; offset += size) {
+    const rows = await page(offset);
+    let added = 0;
+    for (const r of rows) {
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      out.push(r);
+      added++;
+    }
+    if (rows.length < size || added === 0) return out;
+  }
+}
+
 export const api = {
   health: () => request<HealthOut>("/api/v1/health"),
   overview: () => request<OverviewOut>("/api/v1/overview"),
@@ -117,6 +148,12 @@ export const api = {
   runs: (kind?: string) => request<RunSummary[]>(`/api/v1/runs${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
   runsFull: (kind?: string) =>
     request<RunOut[]>(`/api/v1/runs/full${kind ? `?kind=${encodeURIComponent(kind)}` : ""}`),
+  /** All stored runs (summaries), across as many pages as needed. */
+  allRuns: (kind?: string) =>
+    readAllPages((o) => request<RunSummary[]>(`/api/v1/runs?${runsQuery(kind, RUN_PAGE, o)}`), RUN_PAGE),
+  /** All stored runs with inputs and outputs, across as many pages as needed. */
+  allRunsFull: (kind?: string) =>
+    readAllPages((o) => request<RunOut[]>(`/api/v1/runs/full?${runsQuery(kind, RUN_FULL_PAGE, o)}`), RUN_FULL_PAGE),
   run: (id: string) => request<RunOut>(`/api/v1/runs/${encodeURIComponent(id)}`),
   jobs: (status?: "active" | "queued" | "running" | "succeeded" | "failed") =>
     request<JobOut[]>(`/api/v1/jobs${status ? `?status=${status}` : ""}`),

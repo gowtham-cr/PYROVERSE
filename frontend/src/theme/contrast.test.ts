@@ -19,7 +19,7 @@ describe("contrast math", () => {
 
 describe("theme tokens", () => {
   it("defines every token the checks use", () => {
-    for (const k of [...SURFACES, "text-primary", "text-secondary", "accent", "accent-2", "warn", "error", "text-on-accent", "border-strong"]) {
+    for (const k of [...SURFACES, "text-primary", "text-secondary", "accent", "accent-2", "ok", "warn", "error", "text-on-accent", "border-strong"]) {
       expect(t[k], `--color-${k}`).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
@@ -30,7 +30,7 @@ describe("theme tokens", () => {
     }
   });
 
-  for (const fg of ["text-primary", "text-secondary", "accent", "accent-2", "warn", "error"] as const) {
+  for (const fg of ["text-primary", "text-secondary", "accent", "accent-2", "ok", "warn", "error"] as const) {
     for (const bg of SURFACES) {
       it(`${fg} on ${bg} meets AA for text (>= ${AA_TEXT}:1)`, () => {
         expect(contrastRatio(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(AA_TEXT);

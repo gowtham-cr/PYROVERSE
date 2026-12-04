@@ -23,7 +23,7 @@ export function OperationResults({ r }: { r: OperationOut }) {
         <Readout label="Water dew point" value={g.dew_point_c === null ? "—" : fmt(g.dew_point_c, 2)} unit={g.dew_point_c === null ? undefined : "°C"} sub={g.dew_point_note ?? "IAPWS SR1-86 vapour pressure"} />
         <Readout
           label="Closure checks"
-          value={<Badge tone={r.checks_passed ? "accent" : "error"}>{r.checks_passed ? "Pass" : "Fail"}</Badge>}
+          value={<Badge tone={r.checks_passed ? "ok" : "error"}>{r.checks_passed ? "Pass" : "Fail"}</Badge>}
           sub={`mass ${sci(b.mass_residual)}, energy ${sci(b.energy_residual)}`}
         />
       </div>

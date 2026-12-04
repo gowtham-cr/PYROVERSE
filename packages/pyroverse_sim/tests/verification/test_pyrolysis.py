@@ -267,6 +267,15 @@ def test_extrapolation_and_large_particles_are_warned():
     assert "outside the fitted range" in text and "exceeds 2 mm" in text and "atmospheric pressure" in text
 
 
+def test_every_run_states_the_material_the_kinetics_were_measured_on():
+    # MSD §7: one kinetic set from one oak-sawdust study; for other feedstocks the rates are extrapolated.
+    r = run()
+    stated = [a for a in r.assumptions if "Kinetic set" in a]
+    assert len(stated) == 1
+    assert "Missouri oak sawdust" in stated[0] and "extrapolated" in stated[0]
+    assert r.model_version == "1.0.1"
+
+
 def test_as_received_feed_rate_needs_moisture():
     c = feed(moisture_ar=None)
     with pytest.raises(PyrolysisError) as e:

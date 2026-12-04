@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api, toApiError } from "./client";
+import { ApiError, api, readAllPages, toApiError } from "./client";
 
 describe("API error handling", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -33,5 +33,34 @@ describe("API error handling", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     await expect(api.health()).rejects.toMatchObject({ status: 0 });
     await expect(api.health()).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("reading every stored run", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const rows = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ id: `r${from + i}` }));
+
+  it("reads page after page until a short page, in order", async () => {
+    const all = rows(0, 5);
+    const page = vi.fn(async (offset: number) => all.slice(offset, offset + 2));
+    expect((await readAllPages(page, 2)).map((r) => r.id)).toEqual(["r0", "r1", "r2", "r3", "r4"]);
+    expect(page.mock.calls.map(([o]) => o)).toEqual([0, 2, 4]);
+  });
+
+  it("stops when a page adds nothing new (a backend that ignores the offset)", async () => {
+    const page = vi.fn(async () => rows(0, 2));
+    expect((await readAllPages(page, 2)).map((r) => r.id)).toEqual(["r0", "r1"]);
+    expect(page).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks the runs endpoint for the largest page with an offset", async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify([]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await api.allRuns("pyrolysis");
+    await api.allRunsFull();
+    expect(fetchMock.mock.calls.map(([u]) => u)).toEqual([
+      "/api/v1/runs?limit=500&offset=0&kind=pyrolysis",
+      "/api/v1/runs/full?limit=200&offset=0",
+    ]);
   });
 });

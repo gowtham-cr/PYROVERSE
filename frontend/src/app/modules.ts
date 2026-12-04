@@ -54,7 +54,7 @@ export const MODULES: ModuleDef[] = [
     milestone: "M1",
     status: "live",
     summary: "Proximate and ultimate analysis on as-received, dry and dry ash-free bases.",
-    available: "Basis conversion (ASTM D3180), O by difference, atomic ratios, closure checks, saved runs. Cited catalogue and HHV correlations follow the M1 specification.",
+    available: "Basis conversion (ASTM D3180), O by difference, atomic ratios, closure checks, saved runs, batch import from CSV. Cited catalogue and HHV correlations follow the M1 specification.",
   },
   {
     path: "/process",

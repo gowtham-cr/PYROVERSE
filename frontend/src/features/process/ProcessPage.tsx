@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Play, Save } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
 import { ApiError, api, type FieldErrors } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
@@ -10,84 +9,20 @@ import { NumberField, Segmented, SelectField, TextField } from "../../components
 import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
 import type { Agent, TMode } from "../gasification/model";
 import { shortId } from "../history/RunTable";
+import { RunLinks } from "../history/RunLinks";
 import { FeedstockSelect } from "./FeedstockSelect";
+import { FlowsheetDiagram } from "./FlowsheetDiagram";
 import { FlowsheetResults } from "./FlowsheetResults";
-import { buildRequest, EMPTY_FORM, type FlowsheetForm, GAS_SPECIES, type Route, ROUTE_LABEL, ROUTE_UNITS, usesGasifier, usesPyrolysis } from "./flowsheetModel";
-
-type StreamType = "solid" | "vapour" | "gas" | "liquid" | "heat";
-
-const STREAM_COLOR: Record<StreamType, string> = {
-  solid: "#E69F00",
-  vapour: "#CC79A7",
-  gas: "#22d3ee",
-  liquid: "#56B4E9",
-  heat: "#f59e0b",
-};
-
-interface Unit {
-  id: string;
-  name: string;
-  x: number;
-  y: number;
-  w: number;
-  module?: string;
-  modelled: boolean;
-  inlets: { name: string; type: StreamType; from: string }[];
-  outlets: { name: string; type: StreamType; to: string }[];
-}
-
-const UNITS: Unit[] = [
-  { id: "F-101", name: "Biomass feeder", x: 20, y: 150, w: 110, modelled: true, inlets: [{ name: "Biomass", type: "solid", from: "Feedstock (characterization run)" }], outlets: [{ name: "Biomass", type: "solid", to: "R-201 / R-301" }] },
-  {
-    id: "R-201", name: "Pyrolyzer", x: 180, y: 150, w: 110, module: "M2", modelled: true,
-    inlets: [{ name: "Biomass", type: "solid", from: "F-101" }, { name: "Process heat", type: "heat", from: "External (heat duty)" }],
-    outlets: [{ name: "Char + vapours + gas", type: "vapour", to: "S-202" }],
-  },
-  {
-    id: "S-202", name: "Char/vapour separator", x: 340, y: 150, w: 130, modelled: true,
-    inlets: [{ name: "Char + vapours + gas", type: "vapour", from: "R-201" }],
-    outlets: [{ name: "Char", type: "solid", to: "R-301 (route C) or char collection" }, { name: "Vapours + gas", type: "vapour", to: "Vapour and gas collection" }],
-  },
-  {
-    id: "E-203", name: "Condenser", x: 520, y: 60, w: 110, modelled: false,
-    inlets: [{ name: "Vapours + gas", type: "vapour", from: "S-202" }],
-    outlets: [{ name: "Bio-oil", type: "liquid", to: "T-204" }, { name: "Non-condensable gas", type: "gas", to: "B-401" }],
-  },
-  { id: "T-204", name: "Bio-oil collector", x: 690, y: 20, w: 120, modelled: false, inlets: [{ name: "Bio-oil", type: "liquid", from: "E-203" }], outlets: [] },
-  {
-    id: "B-401", name: "Combustor / heat recovery", x: 680, y: 110, w: 150, modelled: false,
-    inlets: [{ name: "Non-condensable gas", type: "gas", from: "E-203" }, { name: "Combustion air", type: "gas", from: "Ambient" }],
-    outlets: [{ name: "Process heat", type: "heat", to: "R-201" }, { name: "Flue gas", type: "gas", to: "Stack" }],
-  },
-  {
-    id: "R-301", name: "Downdraft gasifier", x: 520, y: 250, w: 130, module: "M4", modelled: true,
-    inlets: [{ name: "Biomass (A, D) or char (C)", type: "solid", from: "F-101 / S-202" }, { name: "Gasifying agent", type: "gas", from: "Air / O₂ / steam supply" }],
-    outlets: [{ name: "Syngas", type: "gas", to: "Product gas" }, { name: "Ash + residual char", type: "solid", to: "Solid residue" }],
-  },
-];
-
-const EDGES: { d: string; type: StreamType; label?: string; lx?: number; ly?: number }[] = [
-  { d: "M130 172 H180", type: "solid" },
-  { d: "M290 172 H340", type: "vapour" },
-  { d: "M405 150 V82 H520", type: "vapour", label: "vapours + gas", lx: 412, ly: 76 },
-  { d: "M405 194 V272 H520", type: "solid", label: "char", lx: 412, ly: 266 },
-  { d: "M630 70 H660 V42 H690", type: "liquid", label: "bio-oil", lx: 636, ly: 36 },
-  { d: "M630 94 H660 V132 H680", type: "gas", label: "NCG", lx: 636, ly: 126 },
-  { d: "M755 154 V210 H235 V194", type: "heat", label: "process heat (heat integration not modelled yet)", lx: 300, ly: 222 },
-  { d: "M650 272 H770", type: "gas", label: "syngas", lx: 690, ly: 266 },
-  { d: "M585 294 V330", type: "solid", label: "ash", lx: 592, ly: 326 },
-  { d: "M480 300 H520", type: "gas", label: "agent", lx: 470, ly: 318 },
-];
+import { buildRequest, EMPTY_FORM, type FlowsheetForm, GAS_SPECIES, type Route, ROUTE_LABEL, usesGasifier, usesPyrolysis } from "./flowsheetModel";
+import type { PfdTarget } from "./pfd";
 
 type TextKey = Exclude<keyof FlowsheetForm, "route" | "feed_rate_basis" | "gas" | "agent" | "temperature_mode">;
 
 export function ProcessPage() {
   const [form, setForm] = useState<FlowsheetForm>(EMPTY_FORM);
-  const [sel, setSel] = useState<string>("R-301");
+  const [sel, setSel] = useState<PfdTarget>({ kind: "unit", id: "R-301" });
   const qc = useQueryClient();
   const set = (k: TextKey) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const unit = UNITS.find((u) => u.id === sel)!;
-  const active = new Set(ROUTE_UNITS[form.route]);
 
   const built = useMemo(() => buildRequest(form), [form]);
   const solve = useMutation({ mutationFn: api.solveFlowsheet });
@@ -113,67 +48,9 @@ export function ProcessPage() {
         description="Template routes over the verified unit models: feed (M1), pyrolyzer (M2), ideal separator and equilibrium gasifier (M4). Streams pass from unit to unit; every unit and the whole flowsheet are checked for mass, element and energy closure."
         status={<ModuleStatusBadge status="live" milestone="M3" />}
       />
-      <div className="grid items-start gap-5 xl:grid-cols-[1fr_380px]">
+      <FlowsheetDiagram route={r} result={result} stale={stale} selected={sel} onSelect={setSel} />
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-5">
-          <Panel code="PFD-01" title="Process flow diagram" actions={<Badge>{ROUTE_LABEL[r]}</Badge>}>
-            <svg viewBox="0 0 840 350" className="w-full" role="group" aria-label="Process flow diagram">
-              <defs>
-                {Object.entries(STREAM_COLOR).map(([t, c]) => (
-                  <marker key={t} id={`a-${t}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 z" fill={c} />
-                  </marker>
-                ))}
-              </defs>
-              {EDGES.map((ed, i) => (
-                <g key={i} opacity={0.75}>
-                  <path d={ed.d} fill="none" stroke={STREAM_COLOR[ed.type]} strokeWidth="1.4" strokeDasharray={ed.type === "heat" ? "5 4" : undefined} markerEnd={`url(#a-${ed.type})`} />
-                  {ed.label && (
-                    <text x={ed.lx} y={ed.ly} fontSize="9.5" fill={STREAM_COLOR[ed.type]} className="num">
-                      {ed.label}
-                    </text>
-                  )}
-                </g>
-              ))}
-              {UNITS.map((u) => {
-                const isSel = u.id === sel;
-                const inRoute = active.has(u.id);
-                return (
-                  <g
-                    key={u.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isSel}
-                    aria-label={`${u.id} ${u.name}${inRoute ? ", in the selected route" : ""}${u.modelled ? "" : ", not modelled"}`}
-                    onClick={() => setSel(u.id)}
-                    onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && setSel(u.id)}
-                    className="cursor-pointer outline-none"
-                    opacity={inRoute ? 1 : 0.4}
-                  >
-                    <rect x={u.x} y={u.y} width={u.w} height="44" rx="2" fill={isSel ? "#111a29" : "#0a101b"} stroke={isSel ? "var(--color-accent)" : inRoute ? "#94a3b8" : "#64748b"} strokeOpacity={isSel ? 1 : 0.7} strokeDasharray={u.modelled ? undefined : "4 3"} />
-                    <text x={u.x + 8} y={u.y + 16} fontSize="10" className="num" fill="var(--color-accent)">
-                      {u.id}
-                    </text>
-                    <text x={u.x + 8} y={u.y + 32} fontSize="11" fill="#e8eef6">
-                      {u.name}
-                    </text>
-                    <text x={u.x + u.w - 6} y={u.y + 16} fontSize="9" textAnchor="end" className="num" fill="#94a3b8">
-                      {u.modelled ? u.module ?? "" : "not modelled"}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-            <div className="mt-3 flex flex-wrap gap-4 border-t border-border pt-3 text-[11px] text-text-secondary">
-              {Object.entries(STREAM_COLOR).map(([t, c]) => (
-                <span key={t} className="flex items-center gap-1.5">
-                  <span className="inline-block h-0.5 w-5" style={{ background: c }} />
-                  {t}
-                </span>
-              ))}
-              <span>Dimmed: not in the selected route · dashed outline: no verified model yet</span>
-            </div>
-          </Panel>
-
           <Panel code="PRC-IN" title="Route and feed">
             <div className="grid gap-4 md:grid-cols-2">
               <SelectField label="Route" value={r} onChange={(v) => setForm((f) => ({ ...f, route: v as Route }))} options={(Object.keys(ROUTE_LABEL) as Route[]).map((k) => ({ value: k, label: ROUTE_LABEL[k] }))} />
@@ -260,40 +137,14 @@ export function ProcessPage() {
                 )}
               </p>
               {save.isSuccess && (
-                <div role="status" className="flex flex-wrap items-center gap-2 border border-accent/40 bg-accent/10 px-3 py-2 text-[12px]">
-                  <Badge tone="accent">Saved</Badge>
+                <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border border-ok/35 bg-ok/[0.07] px-3 py-2 text-[12px]">
+                  <Badge tone="ok">Saved</Badge>
                   Run <span className="num text-accent-2">{shortId(save.data.id)}</span>, code {save.data.code_version}.
-                  <Link to={`/reports?run=${save.data.id}`} className="label ml-auto hover:!text-accent-2">
-                    Open report →
-                  </Link>
+                  <RunLinks id={save.data.id} kind="flowsheet" arrow className="ml-auto" />
                 </div>
               )}
               {save.isError && <p className="text-[12px] text-error">Save failed: {save.error.message}</p>}
             </div>
-          </Panel>
-          <Panel code={unit.id} title={unit.name}>
-            {!unit.modelled && <p className="mb-3 text-[12px] text-warn">No verified model yet: not part of any v1 route.</p>}
-            <h3 className="label mb-2">Inlets</h3>
-            <ul className="mb-4 flex flex-col gap-1.5 text-[12.5px]">
-              {unit.inlets.map((s) => (
-                <li key={s.name} className="flex items-center gap-2">
-                  <span className="inline-block h-0.5 w-4" style={{ background: STREAM_COLOR[s.type] }} />
-                  <span className="flex-1">{s.name}</span>
-                  <span className="num text-[11px] text-text-secondary">from {s.from}</span>
-                </li>
-              ))}
-            </ul>
-            <h3 className="label mb-2">Outlets</h3>
-            <ul className="flex flex-col gap-1.5 text-[12.5px]">
-              {unit.outlets.length === 0 && <li className="text-text-secondary">Product collection (terminal unit)</li>}
-              {unit.outlets.map((s) => (
-                <li key={s.name} className="flex items-center gap-2">
-                  <span className="inline-block h-0.5 w-4" style={{ background: STREAM_COLOR[s.type] }} />
-                  <span className="flex-1">{s.name}</span>
-                  <span className="num text-[11px] text-text-secondary">to {s.to}</span>
-                </li>
-              ))}
-            </ul>
           </Panel>
         </div>
       </div>

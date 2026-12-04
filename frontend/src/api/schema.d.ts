@@ -3283,6 +3283,8 @@ export interface operations {
             query?: {
                 kind?: string | null;
                 limit?: number;
+                /** @description Runs to skip, newest first; page with limit and offset */
+                offset?: number;
             };
             header?: never;
             path?: never;
@@ -3414,6 +3416,8 @@ export interface operations {
             query?: {
                 kind?: string | null;
                 limit?: number;
+                /** @description Runs to skip, newest first; page with limit and offset */
+                offset?: number;
             };
             header?: never;
             path?: never;

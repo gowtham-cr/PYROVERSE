@@ -38,6 +38,7 @@ With M = as-received moisture (wt%), A_db = dry-basis ash (wt%), all composition
 
 ## 5. Inputs and outputs
 Inputs: proximate basis (ar/db), moisture (ar), VM, FC (optional), ash; ultimate basis (db/daf), C, H, N, S, O (N, S, O optional).
+Batch import (added 2026-12-04): a CSV file with one measured analysis per row, whose columns are the API field names of `BiomassSampleIn` (header-only template in the interface). Empty cells stay "not reported"; nothing is filled in. Every row is first checked by `POST /api/v1/biomass/characterize` (nothing saved); only rows the backend accepts are saved, through the existing `biomass_batch` job. A heating value counts as measured only when `hhv_measured_mj_kg` is given; `hhv_estimate_method` opts in to the labelled correlation estimate. Excel workbooks are saved as CSV first (no spreadsheet library is added). Code: `frontend/src/features/biomass/csvImport.ts`, `BiomassImport.tsx`.
 Outputs: proximate on ar (if M given), db, daf; ultimate on db and daf; H/C, O/C, N/C, S/C (mol/mol); empirical formula per C atom; closure checks; warnings; assumptions. Entered values keep provenance `user_input`; derived values are `engineering_calculation`.
 
 ## 6. Assumptions

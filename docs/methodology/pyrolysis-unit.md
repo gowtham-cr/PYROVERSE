@@ -113,4 +113,6 @@ Outputs: mass fractions of unconverted feed, gas, tar and char versus time (201 
 
 Implemented in v1.0.0: kinetics along a heating ramp and hold (BDF solver, verified against the exact isothermal solution and against independent quadrature for a linear ramp); mass balance; energy balance PY-4 … PY-7; API `POST /api/v1/pyrolysis/simulate` and saved runs `POST /api/v1/runs/pyrolysis`; Pyrolysis workspace (inputs, yield–time chart, balances, validity, kinetic source) and run report.
 
+v1.0.1 (2026-12-04): every run's assumptions state the material the kinetic set was measured on (Missouri oak sawdust) and that rates for other feedstocks are extrapolated (§7). No numerical change: stored v1.0.0 runs reproduce unchanged.
+
 Still open: literature reproduction of the source's composition–time curves (report Figures 15–16, needs digitising); the independent validation dataset (D-PY-5); secondary tar cracking and heat-capacity correlations once verified sources are chosen (D-PY-3, D-PY-4); element balances once product compositions are entered.

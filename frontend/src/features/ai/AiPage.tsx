@@ -4,6 +4,7 @@ import { BrainCircuit } from "lucide-react";
 import { useState } from "react";
 import { ApiError, api, type FieldErrors, type HhvPredictIn, type MlModelsOut } from "../../api/client";
 import { Chart } from "../../charts/Chart";
+import { CHART_CHROME } from "../../charts/chrome";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -30,7 +31,7 @@ function parityOption(m: MlModelsOut): EChartsCoreOption {
   const lo = Math.floor(Math.min(...all));
   const hi = Math.ceil(Math.max(...all));
   const q = m.card!.interval.half_width_mj_kg;
-  const line = (d: number) => ({ type: "line", data: [[lo, lo + d], [hi, hi + d]], showSymbol: false, silent: true, lineStyle: { type: d === 0 ? "solid" : "dashed", width: 1, color: d === 0 ? "#94a3b8" : "#475569" }, tooltip: { show: false } });
+  const line = (d: number) => ({ type: "line", data: [[lo, lo + d], [hi, hi + d]], showSymbol: false, silent: true, lineStyle: { type: d === 0 ? "solid" : "dashed", width: 1, color: d === 0 ? CHART_CHROME.text : CHART_CHROME.muted }, tooltip: { show: false } });
   return {
     tooltip: { trigger: "item", formatter: (p: { data: [number, number, string, string] }) => `${p.data[2]} (${SOURCE_LABEL[p.data[3]] ?? p.data[3]})<br/>measured ${p.data[0].toFixed(2)} · predicted ${p.data[1].toFixed(2)} MJ/kg` },
     grid: { left: 66, right: 16, top: 16, bottom: 44 },

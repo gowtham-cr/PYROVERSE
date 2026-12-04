@@ -13,6 +13,7 @@ import {
 } from "echarts/components";
 import * as echarts from "echarts/core";
 import { SVGRenderer } from "echarts/renderers";
+import { CHART_CHROME } from "./chrome";
 
 echarts.use([
   BarChart,
@@ -45,21 +46,21 @@ export const COMPONENT_COLORS: Record<string, string> = {
   sulfur: "#F0E442",
 };
 
-const AXIS = "#3a4659";
-const TEXT = "#94a3b8";
+const { axis: AXIS, text: TEXT, grid: GRID } = CHART_CHROME;
 const MONO = "JetBrains Mono Variable, ui-monospace, monospace";
 
 echarts.registerTheme("pyroverse", {
   color: SERIES_COLORS,
   backgroundColor: "transparent",
   textStyle: { color: TEXT, fontFamily: MONO, fontSize: 11 },
-  title: { textStyle: { color: "#e8eef6", fontSize: 12 } },
-  legend: { textStyle: { color: TEXT, fontSize: 11 }, itemWidth: 12, itemHeight: 8, icon: "rect" },
+  title: { textStyle: { color: "#e6f0ff", fontSize: 12 } },
+  legend: { textStyle: { color: TEXT, fontSize: 11 }, itemWidth: 12, itemHeight: 8, icon: "roundRect" },
   tooltip: {
-    backgroundColor: "#111a29",
-    borderColor: "#64748b",
+    backgroundColor: "rgba(13, 24, 43, 0.92)",
+    borderColor: "#2f5d9a",
     borderWidth: 1,
-    textStyle: { color: "#e8eef6", fontFamily: MONO, fontSize: 11 },
+    extraCssText: "border-radius: 6px; box-shadow: 0 10px 28px -12px rgba(0,0,0,0.9), 0 0 16px -8px #3d9dff; backdrop-filter: blur(8px);",
+    textStyle: { color: "#e6f0ff", fontFamily: MONO, fontSize: 11 },
   },
   categoryAxis: {
     axisLine: { lineStyle: { color: AXIS } },
@@ -72,7 +73,7 @@ echarts.registerTheme("pyroverse", {
     axisLine: { show: true, lineStyle: { color: AXIS } },
     axisTick: { show: true, lineStyle: { color: AXIS } },
     axisLabel: { color: TEXT },
-    splitLine: { lineStyle: { color: "#1a2535", type: "dashed" } },
+    splitLine: { lineStyle: { color: GRID, type: "dashed" } },
     nameTextStyle: { color: TEXT },
   },
 });

@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Play, Save } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
 import { ApiError, api, type FieldErrors } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
@@ -10,6 +9,7 @@ import { NumberField, RangeField, Segmented, TextField } from "../../components/
 import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
 import { fmt, Readout } from "../../components/ui/Readout";
 import { shortId } from "../history/RunTable";
+import { RunLinks } from "../history/RunLinks";
 import { FeedstockSelect } from "../process/FeedstockSelect";
 import { toKelvin } from "../process/validate";
 import { buildRequest, EMPTY_FORM, GAS_SPECIES, type GasSpecies, type PyrolysisForm } from "./model";
@@ -143,12 +143,10 @@ export function PyrolysisPage() {
                 )}
               </p>
               {save.isSuccess && (
-                <div role="status" className="flex flex-wrap items-center gap-2 border border-accent/40 bg-accent/10 px-3 py-2 text-[12px]">
-                  <Badge tone="accent">Saved</Badge>
+                <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border border-ok/35 bg-ok/[0.07] px-3 py-2 text-[12px]">
+                  <Badge tone="ok">Saved</Badge>
                   Run <span className="num text-accent-2">{shortId(save.data.id)}</span>, code {save.data.code_version}.
-                  <Link to={`/reports?run=${save.data.id}`} className="label ml-auto hover:!text-accent-2">
-                    Open report →
-                  </Link>
+                  <RunLinks id={save.data.id} kind="pyrolysis" arrow className="ml-auto" />
                 </div>
               )}
               {save.isError && <p className="text-[12px] text-error">Save failed: {save.error.message}</p>}

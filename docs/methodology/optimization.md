@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Final draft for team approval, revision 7, 2026-12-01. Nothing is implemented.** Revision 7 records the resolution of D-OP-30: a one-line change to the expected kind list in `backend/tests/test_jobs.py:14` (§14.2, §18, §22.8). It was proposed in revision 7 and **approved by the team on 2026-12-01**. Revision 6 records the team's decision on D-OP-27: exactly one new entry in `backend/app/jobs/registry.py` registers the optimization job kind (§0, §14.2). It adds D-OP-30 for an existing test that the registration would break. It also records the team's reconfirmation of D-OP-26 after the review of §22.7, and a proposed rule for C-G2 with Q_max < 0 (§5). Revision 5 records the team's approval of the default objective pair: maximize cold gas efficiency and minimize the external heat demand Q⁺ (D-OP-26, §4.4). The approval rests on the objective-pair study of §22.5. Revision 5 also records the team's answer to Q11: supplying external heat to the gasifier is a design option. No optimization code, no dependency (pymoo is not installed), no migration and no interface change exist. Revision 4 records the eight project decisions of 2026-11-30 (§0) and narrows v1 to the G1 study. It resolves or classifies conflicts X-1 to X-10 and gaps G-1 to G-7 of the decision review of revision 3 (§22.3), and adds a two-objective formulation for engine gas, checked against M4 (§4.4, §22.4). **The project decisions do not approve any engineering parameter, constraint, threshold or algorithm setting.** These stay open in §18 until the team approves them. Implementation starts only after the blocking decisions of §18 are approved and the robustness scan of §3.4 passes. No optimization result exists or is claimed. |
+| Status | **Revision 8, 2026-12-04. Steps 0–2 of §20 are cleared; steps 4–7 still wait for team decisions (§24).** Revision 8 records the team's decisions of 2026-12-04 (§0): pymoo 0.6.2 may be checked and installed (G-7); v1 offers air and oxygen at 101.325 kPa with the agent at 25 °C, and the robustness scan runs on the five cited library feeds on a grid of T in 5 °C steps × ER in 0.01 steps (D-OP-28, D-OP-4, D-OP-5, D-OP-7a); the IGD acceptance rule of §16 items 5 and 6 (Q7b); and the step-3 proposals: no other objective pair, refusal of C-G2 with Q_max < 0 while Q⁺ is an objective, the constraint scales and the abort thresholds (D-OP-9 scales, D-OP-14). Revision 7 records the resolution of D-OP-30: a one-line change to the expected kind list in `backend/tests/test_jobs.py:14` (§14.2, §18, §22.8). It was proposed in revision 7 and **approved by the team on 2026-12-01**. Revision 6 records the team's decision on D-OP-27: exactly one new entry in `backend/app/jobs/registry.py` registers the optimization job kind (§0, §14.2). It adds D-OP-30 for an existing test that the registration would break. It also records the team's reconfirmation of D-OP-26 after the review of §22.7, and a proposed rule for C-G2 with Q_max < 0 (§5). Revision 5 records the team's approval of the default objective pair: maximize cold gas efficiency and minimize the external heat demand Q⁺ (D-OP-26, §4.4). The approval rests on the objective-pair study of §22.5. Revision 5 also records the team's answer to Q11: supplying external heat to the gasifier is a design option. No optimization code, no dependency (pymoo is not installed), no migration and no interface change exist. Revision 4 records the eight project decisions of 2026-11-30 (§0) and narrows v1 to the G1 study. It resolves or classifies conflicts X-1 to X-10 and gaps G-1 to G-7 of the decision review of revision 3 (§22.3), and adds a two-objective formulation for engine gas, checked against M4 (§4.4, §22.4). **The project decisions do not approve any engineering parameter, constraint, threshold or algorithm setting.** These stay open in §18 until the team approves them. Implementation starts only after the blocking decisions of §18 are approved and the robustness scan of §3.4 passes. No optimization result exists or is claimed. |
 | Milestone | M8 (architecture §11). Architecture §4: "NSGA-II (pymoo) on the physics model; ML surrogates only inside their applicability domain, with final candidates re-verified by physics." |
 | Planned code | `packages/pyroverse_opt/` (problems, evaluation, search, Pareto analysis, verification); `backend/app/api/v1/optimize.py`, `backend/app/services/optimize.py`, `backend/app/schemas/optimize.py`; the job kind `optimization_study`, registered by exactly one new entry in `backend/app/jobs/registry.py` (D-OP-27, decided 2026-12-01); migration `0004` (new tables only); an Optimization section on the Scenario comparison page |
 | Depends on | M1 (feed), M4 (equilibrium gasifier), M3 (flowsheet route A), M5 (balance audit), all **unchanged**. M2 and route B only for the deferred P1 (§23). |
@@ -42,6 +42,19 @@ Route D is deferred as well (D-OP-3), as instructed with the request for revisio
 
 **Team decision on D-OP-30 (2026-12-01).** The team approved one test-only change: line 14 of `backend/tests/test_jobs.py` expects `["biomass_batch", "optimization_study"]` instead of `["biomass_batch"]`. No other test changes, and the registry entry is placed after `biomass_batch` (§14.2). It is applied at §20 step 7, not before.
 
+**Team decisions of 2026-12-04.** Given in answer to the four questions put to the team that day; recorded as given.
+- **G-7: approved.** Check pymoo 0.6.2 against the installed numpy 2.5.5 and Python 3.12, then install it into the project environment only, pinned in the `optim` extra of `pyroverse_opt`. If the check fails, stop and report. The backend image is updated at §20 step 9. (PyPI metadata read before the question: 0.6.2 has Python 3.12 wheels for Windows and Linux, requires numpy ≥ 1.19.3 with no upper limit, and pulls in matplotlib, moocore, autograd, cma, alive-progress and Deprecated.)
+- **D-OP-28, D-OP-4, D-OP-5 and D-OP-7(a): decided.**
+  - G1 agents in v1: **air and oxygen.** Steam and air + steam are not offered in v1. Every v1 study therefore has two decision variables (T, ER) and gets the grid check of §11.4.
+  - Fixed inputs offered: **pressure 101.325 kPa** only, and the **agent at 25 °C**.
+  - Scan feeds: the **five cited library records** (`data/seeds/feedstocks.json`). A study on another feed records that its feed was not among the scanned ones (§3.4).
+  - Outer scan box: T 600–1200 °C × ER 0.01–0.99.
+  - Scan resolution: **T in 5 °C steps × ER in 0.01 steps** (121 × 99 points per agent and feed).
+  - Oxygen studies state that **the energy to produce the oxygen is not counted** (§15).
+- **Q7(b): decided — the reference-resolution rule.** See §16 items 5 and 6.
+- **Step-3 proposals: approved as written.** No objective pair other than (CGE, Q⁺) in v1; C-G2 with Q_max < 0 is refused at study creation while Q⁺ is an objective (§5); the fixed constraint scales of §5 (D-OP-9); the abort thresholds of §8.4, 25 % per batch and 5 % overall (D-OP-14). The scales and thresholds remain **provisional and without a source**; the abort thresholds are revisited against the scan's failure rate.
+- **Not decided on 2026-12-04, and still blocking:** the step-4 search settings (D-OP-2, D-OP-10, D-OP-11, D-OP-12, D-OP-16, D-OP-7b); the step-5 to step-7 proposals (D-OP-15, D-OP-17, D-OP-18, D-OP-21, the D-OP-27 import detail); and acceptance of the PD-6 and PD-7 consequences (§24).
+
 ## 1. Purpose and scope
 
 **Purpose.** For a given feed, find the trade-offs that the verified M4 equilibrium model predicts between competing measures of **engine gas for energy generation** (PD-1).
@@ -52,7 +65,7 @@ The result is a Pareto set: the candidates that no other candidate beats on both
 
 | Study type | Model path (§11) | Agents | Decision variables | Status in v1 |
 |---|---|---|---|---|
-| **G1 — Gasifier, specified temperature** | M4 directly; M3 route A + M5 audit as integrity check | Air, oxygen, steam, air + steam, subject to D-OP-28 | T and ER (air, oxygen); T and S/B (steam); T, ER and S/B (air + steam) | **Enabled: the primary and only v1 study (PD-2)** |
+| **G1 — Gasifier, specified temperature** | M4 directly; M3 route A + M5 audit as integrity check | **Air and oxygen** (D-OP-28, decided 2026-12-04). Steam and air + steam are designed but not offered in v1 | T and ER (air, oxygen); designed, not offered in v1: T and S/B (steam); T, ER and S/B (air + steam) | **Enabled: the primary and only v1 study (PD-2)** |
 | **G2 — Gasifier, autothermal** (adiabatic mode, Q = 0) | As G1 | Air, oxygen, air + steam; steam alone (D-OP-25) | ER; ER and S/B; S/B (steam alone) | **Conditional, disabled (PD-3).** Enabling conditions: §3.2 |
 | **P1 — Pyrolysis programme** | M2 directly; M3 route B + M5 audit | — | Final temperature, heating rate, hold time | **Deferred from v1 (PD-4).** Roadmap: §23 |
 
@@ -120,9 +133,9 @@ This specification keeps three kinds of bound apart:
 | Steam-to-biomass ratio | S/B | kg/kg dry fuel | Model-accepted (D-GA-5) | 0 < S/B ≤ 5 | 0.01–5, narrowed by §3.4 (D-OP-5) |
 
 **Fixed per study:**
-- the agent (categorical; offered agents per D-OP-28);
-- the pressure (default 101.325 kPa). It is fixed (D-OP-4); which values may be chosen depends on the scan coverage (D-OP-28);
-- the agent temperature and the steam temperature (offered values per D-OP-28);
+- the agent (categorical): air or oxygen in v1 (D-OP-28, decided 2026-12-04);
+- the pressure: 101.325 kPa, the only value offered in v1 (D-OP-4, D-OP-28, decided 2026-12-04);
+- the agent temperature: 25 °C, the only value offered in v1 (D-OP-28). The steam temperature does not apply, since no steam agent is offered in v1;
 - an optional ash heat capacity;
 - **the feed basis (R-6).** G studies have **no feed-rate input**. Every quantity is per kg of dry fuel, with M4's own semantics:
   - the feed moisture is included when the M1 run reports it;
@@ -169,7 +182,7 @@ Before the optimizer is built, a documented grid scan runs over the full propose
 - **steam:** T × S/B;
 - **air + steam:** T × ER × S/B. Revision 3 listed only the two-variable planes, which do not cover this three-variable study.
 
-**Scan conditions (G-6, D-OP-28).** The scan runs at the feeds, pressures, agent temperatures and steam temperatures that v1 offers, and the study record says whether its feed and fixed inputs were among them. Every candidate is still checked individually (post-check, two-call agreement, M5 audit; §11.1). The G2 scan is an enabling condition of G2 (§3.2), not part of v1.
+**Scan conditions (G-6, D-OP-28).** The scan runs at the feeds, pressures, agent temperatures and steam temperatures that v1 offers, and the study record says whether its feed and fixed inputs were among them. **Decided on 2026-12-04:** air and oxygen; 101.325 kPa; agent at 25 °C; the five cited library feeds, each characterized by M1 with the Channiwala & Parikh HHV estimate (none of the records carries a measured HHV, so every scan value that depends on the HHV is labelled estimated, Rule 2); T 600–1200 °C in 5 °C steps × ER 0.01–0.99 in 0.01 steps (D-OP-7a). Only the air and oxygen planes are scanned; the steam and air + steam boxes listed above are not offered in v1. Every candidate is still checked individually (post-check, two-call agreement, M5 audit; §11.1). The G2 scan is an enabling condition of G2 (§3.2), not part of v1.
 
 **Recorded per point:**
 - the outcome (ok, refused, failed);
@@ -318,12 +331,11 @@ Constraints are written as g(x) ≤ 0, with the threshold set per study. A candi
 
 Every entered threshold is stored with the study.
 
-**Heat limit together with O-G4 (proposed, §22.7).**
+**Heat limit together with O-G4 (§22.7; the refusal approved by the team on 2026-12-04).**
 - When Q⁺ is an objective, C-G2 with Q_max ≥ 0 only cuts the front at Q⁺ ≤ Q_max. §22.7 found the constrained front identical to the unconstrained front cut there.
 - With Q_max < 0, every feasible candidate has Q⁺ = 0. The second objective is then constant, and the study reduces to one candidate.
-- **Proposed:** study creation refuses C-G2 with Q_max < 0 while O-G4 is an objective, with a field error that explains why.
+- **Approved (2026-12-04):** study creation refuses C-G2 with Q_max < 0 while O-G4 is an objective, with a field error that explains why.
 - The two-sided form (Q_min ≤ Q) stays available to limit heat rejection.
-- This rule needs team sign-off (§24).
 
 **Constraint violation.** The violation passed to the search is CV = Σ max(0, g_j)/s_j, using the **fixed physical scales s_j** above. The scales do not depend on the thresholds, so a threshold of zero (for example Q_max = 0) is well defined. Under Deb's rules (§6), CV only ranks infeasible candidates against each other, so the scales cannot change which feasible candidates form the Pareto set. They affect the search's guidance, and the weighting when several constraints are violated at once.
 
@@ -334,7 +346,7 @@ Every entered threshold is stored with the study.
 ## 6. Search algorithms and configuration
 
 **NSGA-II.** K. Deb, A. Pratap, S. Agarwal and T. Meyarivan, "A fast and elitist multiobjective genetic algorithm: NSGA-II", *IEEE Trans. Evol. Comput.* 6(2), 182–197 (2002), doi:10.1109/4235.996017 (bibliographic data checked through Crossref). It is used as implemented in **pymoo**, for every v1 study.
-- **Dependency.** The `pyroverse_opt` package declares the optional dependency `pymoo>=0.6.2`. It is not installed (G-7). The installed version will be recorded with every study.
+- **Dependency.** The `pyroverse_opt` package declares the optional dependency `pymoo==0.6.2` (extra `optim`), approved on 2026-12-04 (G-7). The installed version will be recorded with every study.
 - **Selection:** non-dominated sorting with crowding distance. Infeasible candidates are ranked by Deb's feasibility rules: feasible beats infeasible, and two infeasible candidates are compared by CV.
 - **Variation for continuous variables:** simulated binary crossover and polynomial mutation.
 - **Operator settings.** **No values are chosen in this draft.** They are taken from the installed pymoo version's NSGA-II defaults, verified from its documentation or source at implementation time, and recorded in the study's `algorithm` record (D-OP-10).
@@ -765,6 +777,7 @@ The page today (SCN-08) compares up to four saved **biomass** runs. M8 adds an *
 - "optimum of the equilibrium model";
 - "not experimentally validated";
 - **"estimated feed HHV"** at study level, and on every value Rule 2 marks: CGE, Q, Q⁺, Q⁻, C-G2, the axis title, the exports (PD-5);
+- for oxygen studies, **"the energy to produce the oxygen is not counted"** at study level and in the exports (D-OP-28, 2026-12-04; §4.4 item 6);
 - the meanings of the §11.3 flags.
 
 ## 16. Testing and scientific validation strategy (v1)
@@ -787,6 +800,13 @@ The page today (SCN-08) compares up to four saved **biomass** runs. M8 adds an *
 4. **Placeholders.** Changing the placeholder objective values of infeasible candidates does not change the selected population (§8.3).
 5. **Optimizer wiring.** NSGA-II runs through the wrapper on standard analytic benchmark problems with known Pareto fronts from pymoo's test-problem library (for example ZDT1 and ZDT2). The front must come within an approved inverted-generational-distance threshold (Q7b). This tests the wiring only, not the physics, and uses no data.
 6. **Physics cross-check against exhaustive search.** For each two-variable G1 agent, the NSGA-II front is compared with a fine grid of the same model, as in §11.4, against approved thresholds (Q7b).
+
+   **Acceptance rule for items 5 and 6 (Q7b, decided 2026-12-04): the reference-resolution rule.**
+   - Both objectives are scaled to [0, 1] by the minimum and maximum of each objective over the **reference front**.
+   - The reference front's resolution r is the mean Euclidean distance, in that scaled space, between neighbouring reference points ordered along the first objective.
+   - The test passes when IGD(NSGA-II front → reference front), in the same scaled space, is **at most r**: the NSGA-II front is as close to the reference as the reference can resolve.
+   - References: item 5, pymoo's analytic Pareto front of ZDT1 and ZDT2 (`problem.pareto_front()`, its default sampling, recorded with the result); item 6, the non-dominated set of the exhaustive grid at the scan resolution of D-OP-7(a) (T 5 °C × ER 0.01), per feed and agent.
+   - The rule has no factor or number chosen by hand. The algorithm settings used by the tests are those approved at step 4, recorded with each result.
 7. **Reproducibility.** The same seed and inputs give the identical archive and front, for generation-limited studies (§7.6).
 8. **Verification:**
    - re-evaluation reproduces the archived values;
@@ -851,7 +871,7 @@ The page today (SCN-08) compares up to four saved **biomass** runs. M8 adds an *
 | Solver failures in parts of the domain | Robustness scan (§3.4), integrity failures, failure-adjacency flags and abort rules (§8.4) |
 | Results may be read as plant recommendations | Labels (§15); this section |
 
-## 18. Decisions: status in revision 4
+## 18. Decisions: status in revision 8
 
 Status values:
 - **Settled** — by a project decision (§0) or a team instruction.
@@ -866,17 +886,17 @@ Status values:
 | D-OP-1 | v1 study types | **Settled** (PD-2, PD-3, PD-4) | G1 enabled; G2 conditional, disabled; P1 deferred | — |
 | D-OP-2 | Search method by problem size | Proposed | NSGA-II for all G1 studies; grid check for two-variable studies; grid enumeration only for one-variable G2 studies (conditional) | Step 4 |
 | D-OP-3 | Integrated route D | **Deferred** (team instruction, revision 4) | §23 | — |
-| D-OP-4 | Pressure | Proposed | Fixed per study. The values offered follow the scan coverage (D-OP-28) | Step 2 |
-| D-OP-5 | ER and S/B margins inside the open model limits | Proposed | ER 0.01–0.99 and S/B 0.01–5 as the outer scan box; defaults from the scan; narrowed further if Q2 provides a cited range | Step 2 |
+| D-OP-4 | Pressure | **Decided** (team, 2026-12-04) | Fixed per study at 101.325 kPa, the only value offered in v1 (D-OP-28) | — |
+| D-OP-5 | ER and S/B margins inside the open model limits | **Decided** (team, 2026-12-04) | ER 0.01–0.99 as the outer scan box (S/B does not apply: no steam agent in v1); defaults from the scan; narrowed further if Q2 provides a cited range | — |
 | D-OP-6 | P1 final temperature above 400 °C | **Deferred** (PD-4) | §23 | — |
-| D-OP-7 | Grid resolution, **split (X-1)** | (a) **Unresolved**; (b) Proposed | (a) Scan resolution: T in 5 °C steps has a precedent (M4's existing sweep). The ER and S/B steps are not chosen; evidence needed: the scan's run time from the measured call cost, and steps fine enough to resolve the carbon boundary. (b) Grid-check resolution: the largest uniform grid whose cost fits the grid-check share of the reserve (§7.3); the minimum acceptable resolution is unresolved | (a) Step 2; (b) Step 4 |
+| D-OP-7 | Grid resolution, **split (X-1)** | (a) **Decided** (team, 2026-12-04); (b) Proposed | (a) Scan resolution: **T in 5 °C steps × ER in 0.01 steps** (precedent: M4's 5 °C sweep; ER 0.01 is five times finer than the 0.05 step at which §22.4 already located the carbon boundary). (b) Grid-check resolution: the largest uniform grid whose cost fits the grid-check share of the reserve (§7.3); the minimum acceptable resolution is unresolved | (a) Step 2; (b) Step 4 |
 | D-OP-8 | Pyrolysis energy objectives | **Deferred** (PD-4) | §23 | — |
-| D-OP-9 | Fixed constraint scales and the fixed CV | Proposed (scales); **Unresolved** (fixed CV) | §5 scales, which have no source. Fixed CV set from the scan (G-4). s_Q deferred with G2 (G-3) | Step 3 |
+| D-OP-9 | Fixed constraint scales and the fixed CV | **Approved** (scales; team, 2026-12-04; provisional, no source); **Unresolved** (fixed CV) | §5 scales, which have no source. Fixed CV set from the scan (G-4). s_Q deferred with G2 (G-3) | Step 3 |
 | D-OP-10 | Operator parameters and initial sampling | Proposed | Installed pymoo defaults, verified and recorded; Latin hypercube. Values reviewed after step 1 | Step 4 |
 | D-OP-11 | Population, generations and evaluation ceiling | Proposed (40 / 50, provisional); **Unresolved** (N_max) | N_max proposed at the §13 planning figure of 10,000; evidence needed: the measured storage per candidate and the evaluation counts at which §16 item 6 passes | Step 4 |
 | D-OP-12 | Repeats and stopping | Proposed | 1 repeat (up to 5), budget per study shared by the repeats (X-9); stagnation off (ε and k deferred) | Step 4 |
 | D-OP-13 | Timeout, budget, margin and variance factor | **Settled in part** (PD-6: global timeout only; PD-7: T_study ≤ 1500 s). **Unresolved:** whether the 300 s margin suffices, and the factor f | Evidence: measurement on the deployment worker (§7.2, §16 item 14) | Step 9 (release); the code takes m and f as recorded parameters |
-| D-OP-14 | Abort thresholds | Proposed (provisional) | Per batch (X-2): 25 % per batch, 5 % cumulative. No source; revisit after the scan | Step 3 |
+| D-OP-14 | Abort thresholds | **Approved** (team, 2026-12-04; provisional, no source) | Per batch (X-2): 25 % per batch, 5 % cumulative. No source; revisit after the scan | Step 3 |
 | D-OP-15 | Hypervolume reference margin | Proposed | 10 % (no source), reported with the value; two-dimensional | Step 5 |
 | D-OP-16 | Re-evaluation scope | Proposed | The whole Pareto set, mandatory, first in the verification order (§7.3) | Steps 4–5 |
 | D-OP-17 | Flag tolerances | Proposed | δ = 1 % of each range; at-bound and at-constraint tolerance 0.1 % (G-5). No source | Step 5 |
@@ -888,23 +908,23 @@ Status values:
 | D-OP-23 | Heat in G1 | **Settled** with D-OP-26 | Q⁺ = max(Q, 0) is objective 2 (O-G4); Q⁻ reported; C-G2 optional | — |
 | D-OP-24 | Estimated feed HHV | **Settled** (PD-5) | Allowed and labelled throughout (Rule 2, §15) | — |
 | D-OP-25 | G2 with steam alone | **Deferred** into the G2 enabling conditions (PD-3) | §3.2 | — |
-| **D-OP-26** | **v1 default objective pair** | **Approved (team, 2026-12-01; reconfirmed after §22.7)** for the pair. Proposed: no other pairs in v1; refuse C-G2 with Q_max < 0 while Q⁺ is an objective (§5) | **Maximize CGE (O-G1) and minimize the external heat demand Q⁺ (O-G4).** Gas LHV reported, and available as C-G3 (§4.4, §22.5, §22.7) | — (other pairs: step 3) |
+| **D-OP-26** | **v1 default objective pair** | **Approved (team, 2026-12-01; reconfirmed after §22.7)** for the pair. **Approved 2026-12-04:** no other pairs in v1; refuse C-G2 with Q_max < 0 while Q⁺ is an objective (§5) | **Maximize CGE (O-G1) and minimize the external heat demand Q⁺ (O-G4).** Gas LHV reported, and available as C-G3 (§4.4, §22.5, §22.7) | — (other pairs: step 3) |
 | **D-OP-27** | **Registration of `optimization_study` under PD-6** | **Settled** (team, 2026-12-01) | Exactly one new entry in `jobs/registry.py`, under seven restrictions (§0, §14.2). Its import statement counts as part of the entry (to be confirmed, §24) | — |
-| **D-OP-28** | **G1 agents and fixed-input settings in v1** (scan conditions, G-6) | **Unresolved** | Evidence: which feeds, pressures, agent temperatures and steam temperatures the team intends for engine gas. Note: steam alone needed external heat at every tested point (§4.4) | Step 2 |
+| **D-OP-28** | **G1 agents and fixed-input settings in v1** (scan conditions, G-6) | **Decided** (team, 2026-12-04) | Air and oxygen; 101.325 kPa; agent at 25 °C; scan feeds: the five cited library records. Steam and air + steam not offered in v1. Oxygen studies state that oxygen-production energy is not counted (§0, §3.1, §3.4, §15) | — |
 | **D-OP-29** | **Constraint thresholds:** Q_max (C-G2), X_C,min and on/off (C-G1), LHV_min (C-G3) | **Unresolved.** All three are optional with the approved pair | Evidence: the plant's heat-supply design (Q_max); the engine's fuel specification, from manufacturer data or a cited source (LHV_min); the conversion requirement (X_C,min). Until then, no defaults: thresholds are user inputs (§5) | Not blocking, provided the thresholds are user inputs; any default needs this decision |
 | **D-OP-30** | **Existing test that expects a single job kind** | **Settled** (team, 2026-12-01; proposed in revision 7) | `backend/tests/test_jobs.py:14` asserts the kind list equals `["biomass_batch"]`; registering the new kind makes it fail. Options: update that one expectation to the new kind list (a test change only, with no change of behaviour), or another approach the team names. Change line 14 to expect `["biomass_batch", "optimization_study"]`, with no other test change; registry entry placed after `biomass_batch` (§14.2, §22.8) | — (applied at step 7) |
 
-## 19. Questions: status in revision 4
+## 19. Questions: status in revision 8
 
 1. **Q1. Which objectives matter for the intended use?** **Answered by PD-1:** engine gas for energy generation. The pair itself is D-OP-26, approved on 2026-12-01.
 2. **Q2. Is there a team-approved, cited range for ER and S/B** narrower than the model limits? **Open.** Not blocking: without one, the defaults rest on the scan alone and the interface says so; a later cited range can only narrow them.
 3. **Q3. Heating-rate and hold-time bounds for P1.** **Deferred with P1** (PD-4).
-4. **Q4. Which gasifying agents should v1 offer?** For G1: **open**, as D-OP-28 (blocks step 2). For G2 steam alone: an enabling condition of G2 (PD-3, §3.2).
+4. **Q4. Which gasifying agents should v1 offer?** For G1: **answered on 2026-12-04: air and oxygen** (D-OP-28). For G2 steam alone: an enabling condition of G2 (PD-3, §3.2).
 5. **Q5. The deployment host (D-3) and the acceptable run time.** Run time **answered by PD-7** (25 minutes). The host is **open**; it is needed for the step 9 measurement (D-OP-13).
 6. **Q6. Can the existing jobs code change?** **Answered by PD-6: no**, with one exception decided under D-OP-27 (2026-12-01): one new entry in `jobs/registry.py` registers the optimization job kind.
 7. **Q7. Threshold values:**
    - (a) C-P1 and C-P2: **deferred with P1**;
-   - (b) the inverted-generational-distance criteria of §16 items 5 and 6: **open; blocks step 4**. Evidence needed: thresholds fixed **before** the tests are run. One option is to tie them to the resolution of the comparison grid, the smallest difference the reference can resolve;
+   - (b) the inverted-generational-distance criteria of §16 items 5 and 6: **answered on 2026-12-04: the reference-resolution rule** (§16), fixed before any test runs;
    - (c) the stagnation parameters ε and k: **deferred** (stagnation off);
    - (d) the G1 constraint thresholds: now D-OP-29.
 8. **Q8. Three-objective studies in v1?** **Answered by PD-8: no**, two objectives.
@@ -914,7 +934,7 @@ Status values:
 
 ## 20. Implementation sequence for v1 (after approval)
 
-0. **Approvals.** Every decision marked "Blocks" for the step being started (§18). D-OP-26, D-OP-27 and D-OP-30 were decided on 2026-12-01. Before step 7, the reading that the D-OP-27 entry's import statement is part of the one entry still needs confirmation (§24).
+0. **Approvals.** Every decision marked "Blocks" for the step being started (§18). D-OP-26, D-OP-27 and D-OP-30 were decided on 2026-12-01; G-7, D-OP-28, D-OP-4, D-OP-5, D-OP-7(a), Q7(b) and the step-3 proposals on 2026-12-04, which clears steps 1 to 3 (step 3 also needs the fixed CV from the scan, G-4). Steps 4 to 7 still wait for the decisions listed in §24. Before step 7, the reading that the D-OP-27 entry's import statement is part of the one entry still needs confirmation (§24).
 1. **pymoo.** With approval (G-7): confirm compatibility with numpy 2.5 and Python 3.12, then install the approved version and record it.
 2. **G1 robustness scan (§3.4)** under D-OP-28 and D-OP-7(a). Record it in this MSD; fix the default bounds and the fixed CV from it. This is an acceptance gate: no search code is merged before it passes.
 3. **`pyroverse_opt` core:**
@@ -1038,8 +1058,8 @@ Each check ran the existing, unchanged models or read the source. Nothing was mo
 | G-3 | s_Q had no value | Needed only for G2 graded refusals; moved to the G2 enabling conditions | Deferred (G2) | — |
 | G-4 | Fixed CV for refused and failed candidates undefined | Set from the scan, above the largest violation found in the box (§5) | **Unresolved** until the scan | Step 3 |
 | G-5 | At-bound tolerance 0.1 % not tracked as a decision | Part of D-OP-17, together with the new at-constraint flag | Proposed (no source) | Step 5 |
-| G-6 | Scan conditions (feeds, pressure, agent and steam temperatures) unspecified | Scan runs at the conditions v1 offers; the study records its coverage (§3.4); D-OP-28 | **Unresolved** | Step 2 |
-| G-7 | Approval to install pymoo was not listed | Listed as step 1's precondition (§20) | **Unresolved:** needs approval | Step 1 |
+| G-6 | Scan conditions (feeds, pressure, agent and steam temperatures) unspecified | Scan runs at the conditions v1 offers; the study records its coverage (§3.4); D-OP-28 | **Resolved** (D-OP-28, 2026-12-04) | — |
+| G-7 | Approval to install pymoo was not listed | Listed as step 1's precondition (§20) | **Resolved:** approved by the team on 2026-12-04 (pymoo 0.6.2) | — |
 
 ### 22.4 Verification for revision 4 (2026-11-30)
 
@@ -1122,6 +1142,20 @@ These are model checks on grids. They are not optimization results and not exper
 | E | copy with line 14 adjusted | `biomass_batch`, stand-in, one unexpected kind | 1 failed (line 14): an unexpected kind is detected |
 | F | full backend suite, unchanged | `biomass_batch`, stand-in | 1 failed (line 14), 135 passed: no other test depends on the set of kinds |
 
+### 22.9 Step 1: pymoo compatibility and installation (2026-12-04)
+
+Approved by the team the same day (G-7). Installed into the project environment `.venv` only; the backend image is unchanged until §20 step 9.
+
+| Check | Method | Result |
+|---|---|---|
+| Release and wheels | PyPI metadata for pymoo 0.6.2 | Latest release, uploaded 2026-06-28; wheels for CPython 3.12 on Windows (amd64) and Linux (manylinux x86_64 and aarch64, musllinux) |
+| Declared requirements | PyPI `requires_dist` | numpy ≥ 1.19.3 (no upper limit), scipy ≥ 1.1, moocore ≥ 0.1.7, autograd ≥ 1.4, cma ≥ 3.4.0, matplotlib ≥ 3, alive_progress, Deprecated |
+| Effect on installed packages | `pip install --dry-run pymoo==0.6.2` | 19 new packages (pymoo, moocore, autograd, cma, matplotlib and their dependencies); **numpy 2.5.5 and scipy 1.18.1 unchanged** |
+| Import and compiled extensions | Python 3.12.10, numpy 2.5.5 | Imports without warnings; compiled extensions load (`is_compiled()` true) |
+| Smoke run (not §16 item 5) | NSGA-II, population 100, 200 generations, seed 1, on ZDT1 and ZDT2 | Ran without warnings; 100-point fronts. This only shows that the library runs here; the item-5 test uses the settings approved at step 4 and the Q7(b) rule |
+
+`packages/pyroverse_opt/pyproject.toml` pins `pymoo==0.6.2` in the `optim` extra. The evaluator and the problem definition (§11.1, §5, §8) do not import pymoo; only the search (step 4) and the §16 item 4 test do, and that test is skipped where pymoo is absent.
+
 ## 23. Future roadmap (out of v1)
 
 - **P1, the pyrolysis programme (PD-4).** The design is kept in §3.3, §4.5 and §22.2. Reviving it needs:
@@ -1146,7 +1180,7 @@ These are model checks on grids. They are not optimization results and not exper
 - **ML surrogates.** Each needs its own MSD, a domain check per candidate, and physics re-verification (§10).
 - **Scenario comparison for gasification runs** (Q10).
 
-## 24. Approval checklist for revision 4
+## 24. Approval checklist (revision 8)
 
 **Already settled by the project decisions** (no further approval needed):
 - PD-1 to PD-8 as recorded in §0;
@@ -1155,19 +1189,19 @@ These are model checks on grids. They are not optimization results and not exper
 
 **Needs team approval before the step shown:**
 - [x] **D-OP-26: the v1 objective pair**: maximize CGE (O-G1) and minimize Q⁺ (O-G4). Approved by the team on 2026-12-01.
-- [ ] Whether any other pair is offered in v1; proposed: none (step 3).
-- [ ] **C-G2 with Q_max < 0 while Q⁺ is an objective:** refuse at study creation, as proposed in §5 (step 3).
+- [x] Whether any other pair is offered in v1: none. Approved by the team on 2026-12-04.
+- [x] **C-G2 with Q_max < 0 while Q⁺ is an objective:** refused at study creation (§5). Approved by the team on 2026-12-04.
 - [x] **Q11:** external heat is a design option. Answered by the team on 2026-12-01.
 - [x] **D-OP-27:** exactly one new entry in `jobs/registry.py` registers `optimization_study`, under the seven restrictions of §0. Decided by the team on 2026-12-01.
 - [ ] **D-OP-27 detail:** confirm that the import statement the entry needs counts as part of the one entry (step 7).
 - [x] **D-OP-30 (approved by the team on 2026-12-01):** change the expected kind list in `backend/tests/test_jobs.py:14` to `["biomass_batch", "optimization_study"]`, with no other test change; place the registry entry after `biomass_batch` (§14.2, §22.8). Applied at step 7.
-- [ ] **D-OP-28:** G1 agents and fixed-input settings for v1, which set the scan conditions (step 2).
-- [ ] **D-OP-7(a):** scan resolution for ER and S/B (step 2).
-- [ ] **D-OP-4 and D-OP-5:** fixed pressure; the outer scan box (step 2).
-- [ ] **G-7:** approval to check compatibility and install pymoo (step 1).
-- [ ] **D-OP-9 and D-OP-14:** constraint scales and abort thresholds, accepted as provisional values without a source (step 3).
+- [x] **D-OP-28:** air and oxygen; 101.325 kPa; agent at 25 °C; the five cited library feeds. Decided by the team on 2026-12-04.
+- [x] **D-OP-7(a):** T 5 °C × ER 0.01. Decided by the team on 2026-12-04.
+- [x] **D-OP-4 and D-OP-5:** 101.325 kPa; outer box ER 0.01–0.99. Decided by the team on 2026-12-04.
+- [x] **G-7:** check compatibility and install pymoo 0.6.2. Approved by the team on 2026-12-04.
+- [x] **D-OP-9 and D-OP-14:** constraint scales and abort thresholds, accepted as provisional values without a source. Approved by the team on 2026-12-04.
 - [ ] **D-OP-2, D-OP-10, D-OP-11, D-OP-12, D-OP-16 and D-OP-7(b):** search method, operator principle, population, generations and N_max, repeats, re-evaluation scope, grid-check rule (step 4).
-- [ ] **Q7(b):** inverted-generational-distance acceptance thresholds, fixed before the tests run (step 4).
+- [x] **Q7(b):** the reference-resolution rule (§16). Decided by the team on 2026-12-04.
 - [ ] **D-OP-15 and D-OP-17:** hypervolume margin and flag tolerances (step 5).
 - [ ] **D-OP-18:** saving candidates as runs (step 6).
 - [ ] **D-OP-21:** lost-worker multiplier and floor (step 7).

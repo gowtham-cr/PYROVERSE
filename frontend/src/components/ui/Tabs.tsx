@@ -45,7 +45,7 @@ export function Tabs<T extends string>({
                 ●
               </span>
             )}
-            {selected && <span className="absolute inset-x-2 -bottom-px h-px bg-accent" />}
+            {selected && <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />}
           </button>
         );
       })}

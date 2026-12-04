@@ -1,5 +1,6 @@
 import type { EChartsCoreOption } from "echarts/core";
 import type { GasificationOut } from "../../api/client";
+import { CHART_CHROME } from "../../charts/chrome";
 import { SPECIES_LABEL } from "./model";
 
 export const SPECIES_COLORS: Record<string, string> = { H2: "#56B4E9", CO: "#E69F00", CO2: "#94A3B8", CH4: "#CC79A7" };
@@ -34,7 +35,7 @@ export function compositionVsTemperatureOption(r: GasificationOut): EChartsCoreO
               markLine: {
                 symbol: "none",
                 label: { formatter: "operating T" },
-                lineStyle: { type: "dashed", color: "#e2e8f0" },
+                lineStyle: { type: "dashed", color: CHART_CHROME.strong },
                 data: [{ xAxis: r.temperature_c.value }],
               },
             }

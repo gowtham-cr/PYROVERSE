@@ -4,6 +4,7 @@
  */
 import type { EChartsCoreOption } from "echarts/core";
 import type { CharacterizationOut } from "../../api/client";
+import { CHART_CHROME } from "../../charts/chrome";
 import { COMPONENT_COLORS } from "../../charts/echarts";
 import { BASIS_LABEL, COMPONENT_LABEL } from "./model";
 
@@ -48,7 +49,7 @@ export function ultimateOption(r: CharacterizationOut): EChartsCoreOption | null
           value: db[k]!.value,
           itemStyle: { color: COMPONENT_COLORS[k] },
         })),
-        label: { show: true, position: "top", color: "#94a3b8", fontSize: 10, formatter: (p: { value: number }) => p.value.toFixed(1) },
+        label: { show: true, position: "top", color: CHART_CHROME.text, fontSize: 10, formatter: (p: { value: number }) => p.value.toFixed(1) },
       },
     ],
   };
@@ -86,7 +87,7 @@ export function vanKrevelenOption(points: VkPoint[]): EChartsCoreOption | null {
         type: "scatter",
         symbol: "diamond",
         symbolSize: 13,
-        itemStyle: { color: "#10b981", borderColor: "#e8eef6", borderWidth: 1 },
+        itemStyle: { color: "#10b981", borderColor: CHART_CHROME.strong, borderWidth: 1 },
         data: current.map((p) => [p.oc, p.hc, p.name]),
       },
     ],

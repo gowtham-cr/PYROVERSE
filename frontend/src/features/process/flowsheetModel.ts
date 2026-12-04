@@ -13,12 +13,12 @@ export const ROUTE_LABEL: Record<Route, string> = {
   C: "C · Pyrolysis, then char gasification",
   D: "D · Split feed",
 };
-/** Units of the template diagram used by each route. */
+/** Units of the template diagram used by each route (M-102 and C-205 are the solver's splitter and char transfer). */
 export const ROUTE_UNITS: Record<Route, string[]> = {
   A: ["F-101", "R-301"],
   B: ["F-101", "R-201", "S-202"],
-  C: ["F-101", "R-201", "S-202", "R-301"],
-  D: ["F-101", "R-201", "S-202", "R-301"],
+  C: ["F-101", "R-201", "S-202", "C-205", "R-301"],
+  D: ["F-101", "M-102", "R-201", "S-202", "R-301"],
 };
 export const usesPyrolysis = (r: Route) => r !== "A";
 export const usesGasifier = (r: Route) => r !== "B";

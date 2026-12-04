@@ -32,7 +32,8 @@ from pyroverse_sim.pyrolysis.kinetics import (
 )
 
 MODEL_ID = "pyrolysis.unit.isothermal_particle"
-MODEL_VERSION = "1.0.0"
+#: 1.0.1 (2026-12-04): the run states the kinetic set's test material (MSD §7); no numerical change.
+MODEL_VERSION = "1.0.1"
 E = Provenance.ENGINEERING_CALCULATION
 U = Provenance.USER_INPUT
 
@@ -288,6 +289,8 @@ def simulate(
 
     assumptions = [
         "Every particle follows the stated temperature programme (thermally thin, kinetically controlled).",
+        f"Kinetic set {kset.id} was measured on {kset.material} ({kset.label}). No feedstock-specific kinetics are "
+        "available, so for any other feedstock the conversion rates are extrapolated from that wood (MSD §7).",
         "Kinetics act on the dry ash-free organic mass; ash leaves with the char; moisture evaporates completely.",
         "Primary reactions only: no secondary tar cracking (D-PY-3); kinetic 'tar' is the condensable fraction, "
         "not a measured bio-oil yield.",

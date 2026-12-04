@@ -6,7 +6,7 @@ import { shortId } from "../history/RunTable";
 
 /** Downstream modules take their feedstock from a saved characterization run. */
 export function FeedstockSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const runs = useQuery({ queryKey: ["runs", "biomass_characterization"], queryFn: () => api.runs("biomass_characterization"), retry: false });
+  const runs = useQuery({ queryKey: ["runs", "biomass_characterization"], queryFn: () => api.allRuns("biomass_characterization"), retry: false });
   if (runs.data && runs.data.length === 0) {
     return (
       <div className="flex flex-col gap-1">

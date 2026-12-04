@@ -75,6 +75,7 @@ The existing Digital Twin page keeps its layout: the 3D view on the left, View a
   - play, pause, speed and a scrubber for the pyrolyzer time series, with a chart of the fractions and temperature against time and a cursor;
   - an inspector for the selected unit or stream (computed metrics, closure from M5, inlets and outlets).
 - **Controls:** orbit, zoom and pan, camera reset, labels and auto-rotate.
+- **Links (added 2026-12-04):** the selected run is kept in the address (`/twin?run=<id>`). Run history and the saved-run banners of the pyrolysis, gasification and process pages open a run directly in the twin and in the M5 balance audit (`/calculations?run=<id>`, audited on arrival; the audit only reads the run).
 
 ## 7. Defaults (awaiting team confirmation)
 

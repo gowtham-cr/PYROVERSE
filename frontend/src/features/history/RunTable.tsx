@@ -1,6 +1,6 @@
-import { Link } from "react-router";
 import type { RunSummary } from "../../api/client";
 import { Badge } from "../../components/ui/Badge";
+import { RunLinks } from "./RunLinks";
 
 export const KIND_LABEL: Record<string, string> = {
   biomass_characterization: "Biomass characterization",
@@ -70,17 +70,10 @@ export function RunTable({
               {!compact && <td className="num px-4 py-2 text-[11px] text-text-secondary">{r.code_version}</td>}
               <td className="num px-4 py-2 text-[11px] whitespace-nowrap text-text-secondary">{formatTime(r.created_at)}</td>
               <td className="px-4 py-2">
-                <Badge tone={r.status === "completed" ? "accent" : "warn"}>{r.status}</Badge>
+                <Badge tone={r.status === "completed" ? "ok" : "warn"}>{r.status}</Badge>
               </td>
               <td className="px-4 py-2 text-right whitespace-nowrap">
-                <Link to={`/reports?run=${r.id}`} className="label hover:!text-accent-2">
-                  Report
-                </Link>
-                {r.kind === "biomass_characterization" && (
-                  <Link to={`/biomass?run=${r.id}`} className="label ml-3 hover:!text-accent-2">
-                    Load
-                  </Link>
-                )}
+                <RunLinks id={r.id} kind={r.kind} />
               </td>
             </tr>
           ))}

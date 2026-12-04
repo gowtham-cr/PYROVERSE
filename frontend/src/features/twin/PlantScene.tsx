@@ -3,11 +3,12 @@
  * Conceptual geometry, not to scale. Each 0-D unit is drawn uniformly at its computed outlet temperature; particle
  * density follows each stream's computed mass flow; particle speed carries no meaning (MSD §4–§5).
  */
-import { Html, OrbitControls } from "@react-three/drei";
+import { Grid, Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { type ComponentRef, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { TwinStream, TwinUnit } from "../../api/client";
+import { scenePalette } from "../../theme/tokens";
 import { profile, ZONES } from "./ReactorScene";
 import { layout, particleCounts, type PlantNode, STREAM_COLOR, temperatureColor } from "./twinModel";
 
@@ -173,6 +174,7 @@ export function PlantScene(p: PlantSceneProps) {
   const span = Math.max(...nodes.map((n) => Math.abs(n.x)), 4);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const [ready, setReady] = useState(false);
+  const pal = useMemo(scenePalette, []);
   const depthSpan = Math.max(...nodes.map((n) => Math.abs(n.z)), 2);
   // Raised, slightly oblique view so units sharing a flow column (separated in z) do not overlap on screen.
   const home: [number, number, number] = [span * 0.25, span * 1.15 + depthSpan + 4, span * 1.25 + depthSpan * 1.6 + 5];
@@ -186,10 +188,11 @@ export function PlantScene(p: PlantSceneProps) {
 
   return (
     <Canvas onCreated={() => setReady(true)} camera={{ position: home, fov: 40, near: 0.1, far: 200 }} dpr={[1, 2]} gl={{ antialias: true }} onPointerMissed={() => p.onSelect(null)}>
-      <color attach="background" args={["#05080f"]} />
-      <hemisphereLight args={["#cfe8ff", "#0a101b", 0.6]} />
+      <color attach="background" args={[pal.base]} />
+      <hemisphereLight args={["#cfe8ff", pal.panel, 0.6]} />
       <directionalLight position={[6, 10, 6]} intensity={1.4} />
-      <gridHelper args={[60, 60, "#1a2535", "#0f1826"]} />
+      <directionalLight position={[-8, 5, -6]} intensity={0.45} color={pal.accent2} />
+      <Grid args={[80, 80]} cellSize={0.5} cellThickness={0.6} cellColor={pal.border} sectionSize={4} sectionThickness={1} sectionColor={pal.section} fadeDistance={60} fadeStrength={1.5} infiniteGrid />
       {nodes.map((n) => {
         const u = n.unit;
         const t = u ? (p.playbackTemperature[u.id] ?? u.temperature_c) : null;
@@ -210,7 +213,7 @@ export function PlantScene(p: PlantSceneProps) {
             {sel && (
               <mesh position={[0, -0.95, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.85, 0.95, 48]} />
-                <meshBasicMaterial color="#22d3ee" />
+                <meshBasicMaterial color={pal.accent2} toneMapped={false} />
               </mesh>
             )}
             {p.showLabels && ready && (
@@ -223,8 +226,8 @@ export function PlantScene(p: PlantSceneProps) {
                     e.stopPropagation();
                     p.onSelect({ kind: u ? "unit" : "node", id: n.id });
                   }}
-                  className="num pointer-events-auto rounded-xs border px-1.5 py-0.5 text-[11px] whitespace-nowrap backdrop-blur"
-                  style={{ borderColor: u ? color : "#475569", color: "#e2e8f0", background: "rgb(5 8 15 / 0.78)" }}
+                  className="num pointer-events-auto rounded-md border bg-base/80 px-1.5 py-0.5 text-[11px] whitespace-nowrap text-text-primary"
+                  style={{ borderColor: u ? color : pal.muted }}
                 >
                   {u ? `${u.id} · ${t === null ? "—" : `${t.toFixed(0)} °C`}` : n.id}
                 </button>

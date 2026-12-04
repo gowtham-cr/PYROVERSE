@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Calculator, Plus, X } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { ApiError, api, type FieldErrors } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Button } from "../../components/ui/Button";
@@ -16,7 +17,7 @@ type Mode = "audit" | "operation";
 function useAuditableRuns() {
   return useQuery({
     queryKey: ["runs", "auditable"],
-    queryFn: async () => (await api.runs()).filter((r) => (AUDITABLE_KINDS as readonly string[]).includes(r.kind)),
+    queryFn: async () => (await api.allRuns()).filter((r) => (AUDITABLE_KINDS as readonly string[]).includes(r.kind)),
     retry: false,
   });
 }
@@ -28,9 +29,21 @@ function runOptions(runs: { id: string; name: string; kind: string }[] | undefin
   ];
 }
 
-function AuditControls({ onAudit, pending, error, done }: { onAudit: (id: string) => void; pending: boolean; error: Error | null; done: boolean }) {
+function AuditControls({
+  onAudit,
+  pending,
+  error,
+  done,
+  initialRunId = "",
+}: {
+  onAudit: (id: string) => void;
+  pending: boolean;
+  error: Error | null;
+  done: boolean;
+  initialRunId?: string;
+}) {
   const runs = useAuditableRuns();
-  const [runId, setRunId] = useState("");
+  const [runId, setRunId] = useState(initialRunId);
   return (
     <div className="flex flex-col gap-3">
       <SelectField label="Saved run (pyrolysis, gasification or flowsheet)" value={runId} onChange={setRunId} options={runOptions(runs.data, runs.isPending)} />
@@ -123,7 +136,7 @@ function OperationControls({
           <span className="text-[12px] text-text-secondary">None yet.</span>
         ) : (
           form.sources.map((s, i) => (
-            <div key={`${s.run_id}/${s.stream_id}`} className="flex items-center gap-2 border border-border bg-inset px-2 py-1 text-[12px]">
+            <div key={`${s.run_id}/${s.stream_id}`} className="flex items-center gap-2 rounded-md border border-border bg-inset/80 px-2 py-1 text-[12px]">
               <span className="min-w-0 flex-1 truncate" title={s.label}>
                 {s.label}
               </span>
@@ -164,6 +177,17 @@ function OperationControls({
 export function CalculationsPage() {
   const [mode, setMode] = useState<Mode>("audit");
   const audit = useMutation({ mutationFn: api.auditRun });
+  // Opened from a saved run (?run=<id>): audit it straight away. The audit only reads the run.
+  const [params] = useSearchParams();
+  const linked = params.get("run") ?? "";
+  const autoAudited = useRef("");
+  useEffect(() => {
+    if (linked && autoAudited.current !== linked) {
+      autoAudited.current = linked;
+      setMode("audit");
+      audit.mutate(linked);
+    }
+  }, [linked, audit]);
   const op = useMutation({ mutationFn: api.operate });
   const [form, setFormState] = useState<OperationForm>(EMPTY_OPERATION);
   const [tried, setTried] = useState(false);
@@ -210,7 +234,7 @@ export function CalculationsPage() {
               ]}
             />
             {mode === "audit" ? (
-              <AuditControls onAudit={(id) => audit.mutate(id)} pending={audit.isPending} error={audit.error} done={audit.isSuccess} />
+              <AuditControls key={linked} initialRunId={linked} onAudit={(id) => audit.mutate(id)} pending={audit.isPending} error={audit.error} done={audit.isSuccess} />
             ) : (
               <OperationControls form={form} setForm={setForm} errors={errors} onRun={runOp} pending={op.isPending} status={opStatus} />
             )}

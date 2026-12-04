@@ -71,7 +71,7 @@ function Hero() {
             </Link>
             <Link
               to="/history"
-              className="inline-flex h-8 items-center gap-2 rounded-sm border border-border-strong/70 bg-raised px-3.5 text-[12px] font-medium hover:border-accent-2 hover:text-accent-2 active:translate-y-px"
+              className="inline-flex h-8 items-center gap-2 rounded-md border border-border-strong/70 bg-raised/80 px-3.5 text-[12px] font-medium shadow-[inset_0_1px_0_rgb(186_220_255/0.06)] transition-[color,border-color,box-shadow] duration-(--duration-fast) hover:border-accent-2 hover:text-accent-2 hover:shadow-glow-soft active:translate-y-px"
             >
               Run history
             </Link>
@@ -106,7 +106,7 @@ function Services() {
           <td className="py-2 text-text-secondary">API</td>
           <td className="py-2 text-right">
             <span className="inline-flex items-center gap-2">
-              <Dot tone={q.data.status === "ok" ? "accent" : "warn"} />
+              <Dot tone={q.data.status === "ok" ? "ok" : "warn"} />
               {q.data.status === "ok" ? "Available" : "Degraded"}
             </span>
           </td>
@@ -116,7 +116,7 @@ function Services() {
             <td className="py-2 text-text-secondary">{COMPONENT_LABELS[k] ?? k}</td>
             <td className="py-2 text-right">
               <span className="inline-flex items-center gap-2">
-                <Dot tone={c.status === "ok" ? "accent" : "error"} />
+                <Dot tone={c.status === "ok" ? "ok" : "error"} />
                 {c.status === "ok" ? "Available" : `Unavailable${c.detail ? ` (${c.detail})` : ""}`}
               </span>
             </td>

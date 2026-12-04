@@ -4,7 +4,7 @@ import { rovingKeyDown } from "./roving";
 
 /** States: default, hover (enabled only), focus (cyan border + global ring), disabled, error (rose border + message). */
 const INPUT =
-  "num h-8 w-full rounded-sm border bg-inset px-2.5 text-[13px] text-text-primary outline-none transition-colors duration-(--duration-fast) placeholder:text-text-secondary/70 enabled:hover:border-border-strong focus:border-accent-2 disabled:cursor-not-allowed";
+  "num h-8 w-full rounded-md border bg-inset/80 px-2.5 text-[13px] text-text-primary shadow-[inset_0_1px_2px_rgb(0_0_0/0.45)] outline-none transition-[border-color,box-shadow] duration-(--duration-fast) placeholder:text-text-secondary/70 enabled:hover:border-border-strong focus:border-accent-2 focus:shadow-glow-soft disabled:cursor-not-allowed";
 
 function FieldShell({
   id,
@@ -210,7 +210,7 @@ export function Segmented<T extends string>({
       <span id={id} className="label">
         {label}
       </span>
-      <div role="radiogroup" aria-labelledby={id} className="flex rounded-sm border border-border-strong/50 bg-inset p-0.5">
+      <div role="radiogroup" aria-labelledby={id} className="flex rounded-md border border-border-strong/50 bg-inset/80 p-0.5">
         {options.map((o) => (
           <button
             key={o.value}
@@ -222,7 +222,9 @@ export function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => rovingKeyDown(e, options, value, onChange, "radio")}
             className={`h-7 flex-1 rounded-xs px-2 text-[12px] font-medium transition-colors duration-(--duration-fast) enabled:active:bg-inset disabled:cursor-not-allowed disabled:opacity-40 ${
-              value === o.value ? "bg-raised text-accent shadow-[inset_0_-1px_0_var(--color-accent)]" : "text-text-secondary enabled:hover:text-text-primary"
+              value === o.value
+                ? "bg-accent/15 text-accent-strong shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_45%,transparent),0_0_12px_-4px_var(--color-accent)]"
+                : "text-text-secondary enabled:hover:text-text-primary"
             }`}
           >
             {o.label}

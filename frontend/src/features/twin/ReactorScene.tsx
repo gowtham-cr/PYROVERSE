@@ -2,10 +2,11 @@
  * Conceptual downdraft gasifier geometry (not to scale, no simulation data).
  * Zone colours identify zones; they do not encode temperature.
  */
-import { Html, OrbitControls } from "@react-three/drei";
+import { Grid, Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { scenePalette } from "../../theme/tokens";
 
 type OrbitControlsImpl = ComponentRef<typeof OrbitControls>;
 
@@ -177,8 +178,8 @@ function Zones({
                     e.stopPropagation();
                     onSelect(z.key);
                   }}
-                  className="num pointer-events-auto rounded-xs border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap backdrop-blur"
-                  style={{ borderColor: z.color, color: z.color, background: "rgb(5 8 15 / 0.75)" }}
+                  className="num pointer-events-auto rounded-md border bg-base/80 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap"
+                  style={{ borderColor: z.color, color: z.color }}
                 >
                   {z.label}
                 </button>
@@ -206,6 +207,7 @@ export function ReactorScene(p: SceneProps) {
   // Mount HTML labels only after the WebGL context exists: mounting them in the
   // same pass as the canvas loses the first label under React StrictMode.
   const [ready, setReady] = useState(false);
+  const pal = useMemo(scenePalette, []);
   return (
     <Canvas
       onCreated={() => setReady(true)}
@@ -214,13 +216,13 @@ export function ReactorScene(p: SceneProps) {
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
       onPointerMissed={() => p.onSelect(null)}
     >
-      <color attach="background" args={["#05080f"]} />
-      <fog attach="fog" args={["#05080f", 12, 26]} />
-      <hemisphereLight args={["#cfe8ff", "#0a101b", 0.55]} />
+      <color attach="background" args={[pal.base]} />
+      <fog attach="fog" args={[pal.base, 12, 26]} />
+      <hemisphereLight args={["#cfe8ff", pal.panel, 0.55]} />
       <directionalLight position={[6, 9, 5]} intensity={1.6} />
       <directionalLight position={[-6, 4, -4]} intensity={0.5} color="#22d3ee" />
       <pointLight position={[0, 2.05, 0]} intensity={2.2} distance={4} color="#f59e0b" />
-      <gridHelper args={[20, 40, "#1a2535", "#0f1826"]} />
+      <Grid args={[24, 24]} cellSize={0.5} cellThickness={0.6} cellColor={pal.border} sectionSize={2} sectionThickness={1} sectionColor={pal.section} fadeDistance={22} fadeStrength={1.4} infiniteGrid />
       <Vessel cutaway={p.cutaway} />
       <Zones cutaway={p.cutaway} showLabels={p.showLabels && ready} selected={p.selected} onSelect={p.onSelect} />
       <OrbitControls ref={controls} makeDefault target={[0, 2.1, 0]} enableDamping autoRotate={p.autoRotate} autoRotateSpeed={0.8} minDistance={3} maxDistance={20} />
