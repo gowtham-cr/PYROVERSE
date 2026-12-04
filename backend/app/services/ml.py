@@ -173,7 +173,10 @@ def predict_hhv_proximate(db: Session, body: HhvProximatePredictIn) -> HhvProxim
     try:
         p = hhv_proximate.predict(comp["volatile_matter"], comp["fixed_carbon"], comp["ash"])
     except ValueError as e:
-        field = _PROX_FIELDS.get(str(e).split(" ", 1)[0], "fixed_carbon")
+        # A range error names its feature ("VM must be ..."); the closure error ("VM + FC + ash = ...") goes to fixed
+        # carbon, which is normally found by difference.
+        name, _, rest = str(e).partition(" ")
+        field = _PROX_FIELDS[name] if name in _PROX_FIELDS and rest.startswith("must") else "fixed_carbon"
         raise CharacterizationError(field, str(e)) from e
     warnings = [ML_WARNING]
     if not p.in_domain:

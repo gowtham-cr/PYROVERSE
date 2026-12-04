@@ -17,6 +17,7 @@ Nothing here selects, tunes or changes a model. The served model, its card and i
 
 from __future__ import annotations
 
+import math
 from functools import lru_cache
 
 import numpy as np
@@ -33,13 +34,17 @@ MAX_EXAMPLES = 10
 
 
 def _fast_metrics(y: np.ndarray, p: np.ndarray) -> tuple[float, float, float]:
+    """MAE, RMSE and R². R² is undefined (NaN) when every target is equal: it has no variance to explain."""
     e = y - p
     ss_tot = float(np.sum((y - y.mean()) ** 2))
-    return float(np.mean(np.abs(e))), float(np.sqrt(np.mean(e**2))), 1.0 - float(np.sum(e**2)) / ss_tot
+    r2 = 1.0 - float(np.sum(e**2)) / ss_tot if ss_tot > 0 else math.nan
+    return float(np.mean(np.abs(e))), float(np.sqrt(np.mean(e**2))), r2
 
 
 def _ci(values: np.ndarray) -> list[float]:
-    return [float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))]
+    """Percentile 95 % interval over the resamples where the metric is defined."""
+    v = values[np.isfinite(values)]
+    return [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
 
 
 def bootstrap(y: np.ndarray, preds: dict[str, np.ndarray], groups: np.ndarray, pairs: list[tuple[str, str]]) -> dict:
@@ -53,6 +58,7 @@ def bootstrap(y: np.ndarray, preds: dict[str, np.ndarray], groups: np.ndarray, p
         for k, p in preds.items():
             draws[k][b] = _fast_metrics(y[idx], p[idx])
     ci = {k: {m: _ci(d[:, j]) for j, m in enumerate(("mae", "rmse", "r2"))} for k, d in draws.items()}
+    undefined = int(max(np.isnan(d[:, 2]).sum() for d in draws.values()))
     paired = []
     for a, r in pairs:
         diff = draws[a][:, 0] - draws[r][:, 0]
@@ -67,9 +73,14 @@ def bootstrap(y: np.ndarray, preds: dict[str, np.ndarray], groups: np.ndarray, p
                 "conclusion": "a lower" if hi < 0 else "b lower" if lo > 0 else "not distinguishable",
             }
         )
+    method = (
+        f"grouped bootstrap over test feedstock groups, {BOOTSTRAP_N} resamples, seed {BOOTSTRAP_SEED}, "
+        "percentile intervals"
+    )
+    if undefined:
+        method += f"; R² undefined in {undefined} resamples (all targets equal), its interval uses the others"
     return {
-        "method": f"grouped bootstrap over test feedstock groups, {BOOTSTRAP_N} resamples, seed {BOOTSTRAP_SEED}, "
-        "percentile intervals",
+        "method": method,
         "n_groups": len(names),
         "ci95": ci,
         "paired_mae": paired,
