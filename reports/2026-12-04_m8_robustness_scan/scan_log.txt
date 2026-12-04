@@ -1,0 +1,8 @@
+1210 lines × 99 ER values = 119790 points on 7 processes
+  50/1210 lines, 83 s
+  100/1210 lines, 174 s
+  150/1210 lines, 264 s
+  200/1210 lines, 369 s
+  250/1210 lines, 481 s
+  300/1210 lines, 597 s
+  350/1210 lines, 716 s
