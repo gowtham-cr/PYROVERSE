@@ -72,3 +72,29 @@ register(
         handler=_biomass_batch,
     )
 )
+
+# ---- optimization_study (D-OP-27: one additive entry after biomass_batch) ---
+
+from app.services.optimize import OptimizationStudyParams, run_optimization_study_job  # noqa: E402
+
+register(
+    JobKind(
+        name="optimization_study",
+        description="Run a G1 multi-objective gasification optimization study (NSGA-II + Pareto verification).",
+        params_model=OptimizationStudyParams,
+        handler=run_optimization_study_job,
+    )
+)
+
+# ---- workflow_pipeline (end-to-end automated M0–M8 orchestrator) ------------
+
+from app.services.workflow import WorkflowPipelineParams, run_workflow_pipeline_job  # noqa: E402
+
+register(
+    JobKind(
+        name="workflow_pipeline",
+        description="Execute all applicable M0–M8 simulation, validation, ML, optimization and Digital Twin modules for an uploaded dataset.",
+        params_model=WorkflowPipelineParams,
+        handler=run_workflow_pipeline_job,
+    )
+)

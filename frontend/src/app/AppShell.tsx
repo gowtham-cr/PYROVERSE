@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { ChevronRight, UserCircle2 } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { api } from "../api/client";
 import { Dot } from "../components/ui/Badge";
 import { ModuleStatusBadge } from "../components/StatusBadge";
@@ -27,6 +27,8 @@ function Logo() {
 }
 
 function Sidebar() {
+  const mode = useUserMode((s) => s.mode);
+  const rolePaths = new Set(MODE_INFO[mode].primaryPaths);
   return (
     <nav
       aria-label="Modules"
@@ -59,6 +61,13 @@ function Sidebar() {
                         {isActive && <span aria-hidden className="absolute inset-y-1.5 -left-2 w-0.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />}
                         <Icon aria-hidden className={`size-[15px] ${isActive ? "text-accent drop-shadow-[0_0_6px_var(--color-accent)]" : ""}`} strokeWidth={1.75} />
                         <span className="flex-1 truncate">{label}</span>
+                        {rolePaths.has(path) && path !== "/" && (
+                          <span
+                            title={`Primary module for ${MODE_INFO[mode].label} role`}
+                            className="size-1.5 rounded-full bg-accent-2/70"
+                            aria-hidden
+                          />
+                        )}
                         <span
                           title={status === "live" ? "Live" : status === "partial" ? "Model pending" : "Planned"}
                           className={`num text-[9px] ${status === "live" ? "text-accent" : status === "partial" ? "text-warn" : "text-text-secondary/60"}`}
@@ -88,7 +97,7 @@ function Sidebar() {
 }
 
 function TopBar() {
-  const { mode, setMode } = useUserMode();
+  const { mode, profile, setMode } = useUserMode();
   const loc = useLocation();
   const mod = moduleFor(loc.pathname);
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 15_000, retry: false });
@@ -96,23 +105,27 @@ function TopBar() {
 
   return (
     <header className="no-print relative flex h-14 shrink-0 items-center gap-4 border-b border-accent/15 bg-panel/70 px-5 backdrop-blur">
-      <div className="flex min-w-0 items-center gap-2 text-[12px]">
-        <span className="label">Workspace</span>
-        <ChevronRight aria-hidden className="size-3 text-text-secondary" />
-        <span className="label !text-text-primary">Default project</span>
+      {/* The breadcrumb gives way to the controls on the right: it clips and truncates instead of running under
+          them, and the "Workspace › role" part (the role switcher already shows the role) appears from xl up. */}
+      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap text-[12px]">
+        <span className="label hidden xl:inline">Workspace</span>
+        <ChevronRight aria-hidden className="hidden size-3 shrink-0 text-text-secondary xl:block" />
+        <span className="label hidden !text-text-primary xl:inline">{MODE_INFO[mode].label}</span>
         {mod && (
           <>
-            <ChevronRight aria-hidden className="size-3 text-text-secondary" />
-            <span className="num text-[11px] text-accent">{mod.code}</span>
-            <span className="truncate text-text-primary">{mod.label}</span>
-            <ModuleStatusBadge status={mod.status} milestone={mod.milestone} />
+            <ChevronRight aria-hidden className="hidden size-3 shrink-0 text-text-secondary xl:block" />
+            <span className="num shrink-0 text-[11px] text-accent">{mod.code}</span>
+            <span className="min-w-0 truncate text-text-primary">{mod.label}</span>
+            <span className="hidden shrink-0 lg:inline-flex">
+              <ModuleStatusBadge status={mod.status} milestone={mod.milestone} />
+            </span>
           </>
         )}
       </div>
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex shrink-0 items-center gap-3">
         <div className="flex items-center gap-2">
-          <span id="mode-label" className="label">
-            Detail
+          <span id="mode-label" className="label sr-only xl:not-sr-only">
+            Role
           </span>
           <div role="radiogroup" aria-labelledby="mode-label" className="flex rounded-md border border-border-strong/50 bg-inset/80 p-0.5">
             {USER_MODES.map((m) => (
@@ -134,9 +147,18 @@ function TopBar() {
             ))}
           </div>
         </div>
+        <Link
+          to="/role"
+          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border-strong/50 bg-inset/70 px-2.5 text-[11.5px] text-text-secondary transition-colors hover:border-accent-2 hover:text-accent-2"
+          title="Sign in or switch workspace role"
+          aria-label={profile.signedIn ? `${profile.name}: sign in or switch role` : "Sign in / Role"}
+        >
+          <UserCircle2 className="size-3.5 text-accent" aria-hidden />
+          <span className="hidden max-w-[120px] truncate lg:block">{profile.signedIn ? profile.name : "Sign in / Role"}</span>
+        </Link>
         <div className="flex h-7 items-center gap-2 rounded-md border border-border-strong/40 bg-inset/60 px-2.5" title="Backend API">
           <Dot tone={apiTone} />
-          <span className="label !text-[11px]">
+          <span className="label sr-only !text-[11px] md:not-sr-only">
             API {health.isPending ? "…" : health.isError ? "offline" : health.data.status}
           </span>
         </div>

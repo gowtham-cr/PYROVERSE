@@ -17,6 +17,9 @@ from app.db.models import SimulationRun
 from app.schemas.biomass import BiomassSampleIn
 from app.schemas.calc import (
     AdjustmentOut,
+    AnomalyCheckOut,
+    AnomalyFindingOut,
+    AnomalyIn,
     AuditIn,
     AuditOut,
     ComponentOut,
@@ -334,4 +337,38 @@ def operate(db: Session, body: OperationIn) -> OperationOut:
         warnings=r.warnings,
         tolerances={"mass_relative": calc.MASS_TOL, "energy_relative": calc.ENERGY_TOL},
         assumptions=OP_ASSUMPTIONS,
+    )
+
+
+ANOMALY_NOTE = (
+    "Physics-based diagnostic checks only (decision A-2): conservation, thermodynamic and validity bounds, "
+    "not ML anomaly detection."
+)
+
+
+def check_run_anomalies(db: Session, body: AnomalyIn) -> AnomalyCheckOut:
+    """Run deterministic physics-based anomaly checks on any saved M1, M2, M3 or M4 run."""
+    row = db.get(SimulationRun, body.run_id)
+    if row is None:
+        raise CalcError("run_id", "no saved run with this id")
+    if row.kind == "biomass_characterization":
+        char, hv = physics_results(BiomassSampleIn(**row.inputs))
+        rep = calc.check_biomass_anomalies(char, hv)
+    else:
+        s = solve_run(db, body.run_id)
+        streams, units = calc.flowsheet_streams(s.char, s.hv, s.inp, s.result)
+        a = calc.audit(streams, units)
+        repro = reproduction(s, streams, units)
+        rep = calc.check_process_anomalies(a, s.result, reproduced=all(x.passed for x in repro))
+    return AnomalyCheckOut(
+        model_id=rep.model_id,
+        model_version=rep.model_version,
+        provenance="engineering_calculation",
+        run_id=row.id,
+        run_kind=row.kind,
+        run_name=row.name,
+        status=rep.status,
+        checks_evaluated=rep.checks_evaluated,
+        findings=[AnomalyFindingOut(**vars(f)) for f in rep.findings],
+        note=ANOMALY_NOTE,
     )

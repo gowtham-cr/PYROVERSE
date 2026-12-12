@@ -44,6 +44,14 @@ describe("application shell and dashboard", () => {
     expect(screen.getAllByText(/code abc123/).length).toBeGreaterThan(0);
   });
 
+  it("model registry lists the registered ML baselines", async () => {
+    renderAt("/");
+    await screen.findByText("3");
+    expect(screen.getByText(/ml\.hhv_ultimate\.baseline, ml\.hhv_proximate\.baseline/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Baseline trained" })).toHaveAttribute("href", "/ai");
+    expect(screen.queryByText("None registered")).not.toBeInTheDocument();
+  });
+
   it("reports an unreachable API instead of showing fake status", async () => {
     mockApi({ "GET /api/v1/health": { status: 502, json: {} } as never });
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 502 })));

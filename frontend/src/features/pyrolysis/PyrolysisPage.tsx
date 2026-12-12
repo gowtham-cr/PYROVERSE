@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Play, Save } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { ApiError, api, type FieldErrors } from "../../api/client";
+import { Detail } from "../../components/Detail";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -18,7 +20,12 @@ import { PyrolysisResults } from "./PyrolysisResults";
 type NumKey = Exclude<keyof PyrolysisForm, "name" | "feed_run_id" | "feed_rate_basis" | "gas">;
 
 export function PyrolysisPage() {
-  const [form, setForm] = useState<PyrolysisForm>(EMPTY_FORM);
+  const [params] = useSearchParams();
+  const initialFeed = params.get("feed") ?? "";
+  const [form, setForm] = useState<PyrolysisForm>(() => ({ ...EMPTY_FORM, feed_run_id: initialFeed }));
+  useEffect(() => {
+    if (initialFeed) setForm((f) => (f.feed_run_id === initialFeed ? f : { ...f, feed_run_id: initialFeed }));
+  }, [initialFeed]);
   const qc = useQueryClient();
   const set = (k: NumKey | "name") => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   const setGas = (s: GasSpecies) => (v: string) => setForm((f) => ({ ...f, gas: { ...f.gas, [s]: v } }));
@@ -51,6 +58,14 @@ export function PyrolysisPage() {
         description="Primary wood pyrolysis kinetics (Thurner, Mann & Beck 1980: three parallel first-order reactions to gas, tar and char) along a heating ramp and hold, with mass balance and an energy balance from measured product data. Valid for final temperatures 300–450 °C; fitted 325–385 °C."
         status={<ModuleStatusBadge status="live" milestone="M2" />}
       />
+      <Detail tag="explanation">
+        <div className="panel mb-5 border-accent-2/35 bg-accent-2/5 px-4 py-3 text-[12px] leading-relaxed text-text-secondary">
+          <strong className="text-text-primary">Student guide — How pyrolysis temperature &amp; heating rate work:</strong>{" "}
+          Pyrolysis thermally decomposes biomass without oxygen into three products: non-condensable gas, bio-oil (tar),
+          and solid biochar. Lower temperatures and slower heating favour char; moderate temperatures (350–450 °C) and
+          faster ramps increase tar and gas yields.
+        </div>
+      </Detail>
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-5">
           <Panel code="PYR-IN" title="Feed and operation">

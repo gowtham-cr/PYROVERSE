@@ -66,6 +66,8 @@ The frontend only plays back this state (architecture §8). Its only arithmetic 
 
 ## 6. Interface (no redesign)
 
+> Superseded on 2026-12-05 by the plant redesign (§11, D-DT-12). This section describes v1.0 and v1.1.
+
 The existing Digital Twin page keeps its layout: the 3D view on the left, View and Inspector panels on the right.
 - **Without a run selected**, the existing conceptual gasifier view is unchanged.
 - **With a run selected**, the page shows:
@@ -92,6 +94,7 @@ The existing Digital Twin page keeps its layout: the 3D view on the left, View a
 | D-DT-9 | What-if states (added 2026-12-04): the request of the shown state with edited operating parameters, solved by M3 exactly as the process page solves it and audited by M5; never stored; labelled "unsaved what-if" wherever it is shown |
 | D-DT-10 | Sensitivity (added 2026-12-04): one variable at a time, 2–25 values entered by the user, one full M3 solve per value with every other input held; refused values reported with the model's reason, never extrapolated or interpolated |
 | D-DT-11 | Objectives of a state (added 2026-12-04): the approved G1 pair and optional user-entered constraints from the M8 evaluator for one gasifier state (route A, air or oxygen, specified temperature, 101.325 kPa, agent at 25 °C); no search |
+| D-DT-12 | Plant view (added 2026-12-05): the twin draws a connected plant — feed handling, dryer, splitter, pyrolysis, cyclone, char cooling, vapour condenser, gasifier, gas cleaning, syngas holder — with the route's computed units and streams placed on it; equipment without a model is labelled "not modelled" and only passes its computed stream through; particle density per unit length of line ∝ mass flow (§11) |
 
 ## 8. Verification
 
@@ -186,4 +189,47 @@ Screenshots are in `reports/2026-11-29_m6_twin_verification/` (kept out of versi
   - each sensitivity point equals a direct solve at that value; model refusals are per point; impossible sweeps are refused;
   - G1 objectives agree with the twin's CGE (relative 10⁻⁹); constraints use the fixed scales; non-G1 states and feeds without HHV are refused; labels for a scanned library feed with estimated HHV.
 - Frontend `TwinAnalysis.test.tsx` (6 tests) and `whatIfModel.test.ts` (7 tests): only edited inputs change; admissibility checks; sweep requests; G1 request without default constraints; flows; comparison with other saved runs.
-- The browser check on the running stack is pending: Docker is unavailable on the development machine (2026-12-04).
+- Browser check (2026-12-04, code `ecb0ff7`):
+  - Setup: production build (`vite preview`) in Edge WebView2 on Intel UHD 620 (WebGL 2 through ANGLE/Direct3D 11), against an API on a restored copy of the stored runs.
+  - Route D run `7a6ddf6e`: the 3D labels show M-102 25 °C, R-201 375 °C, R-301 800 °C and S-202 375 °C.
+  - What-if at 900 °C: R-301 shows 900 °C. R-301 heat (8.545 kW) and plant external heat (−3.48 kW) equal the flowsheet solve of the same request. Only `gasifier.temperature_c` is listed as changed. The run count stays 97.
+  - Sweep from 800 to 1000 °C, 9 points: all 9 solved with closure passed; the estimated-HHV note is shown.
+  - G1 on the route D state: "does not apply".
+  - G1 on M4 run `83aeea6d`: feasible, CV 0. CGE 0.8515 and Q⁺ 0.3317 MJ/kg equal the API, with the study labels and a two-call difference of 2.7 × 10⁻¹¹.
+  - 5000 °C is refused at the field with the model's reason, and the saved state stays shown.
+  - With the API stopped, the page shows "Twin not available".
+  - Rendering cost per frame: 30 draw calls, 0.4–1.6 ms CPU, about 0.1 ms GPU. The frame rate was not measured because the pane was in the background (throttled to 1 Hz).
+
+## 11. Plant redesign (added 2026-12-05, D-DT-12)
+
+**Request.** Replace the isolated reactor diagram with a realistic, connected 3D biomass pyrolysis and gasification plant (hopper, conveyor, feed preparation, dryer, pyrolysis reactor, gasifier, cyclone, gas cleaning, syngas outlet, biochar and bio-oil collection), driven by the existing backend results, with no fake data, respecting routes A–D, on an 8 GB laptop. No backend, API or model change.
+
+**What each piece of equipment stands for.** The plant (`frontend/src/features/twin/plant/plantModel.ts`) maps every twin node onto one piece of equipment:
+
+| Kind | Equipment | Shown values |
+|---|---|---|
+| Computed unit | M-102 splitter, R-201 auger reactor, S-202 cyclone, C-205 cooling screw, R-301 downdraft gasifier | Outlet temperature, heat duty, closure and metrics from the twin; pressure only as the run's specified input (R-201, R-301) |
+| Flowsheet boundary | F-101 hopper (Feedstock), K-301 blower (Agent supply), T-302 ash bin (Solid residue), V-501 syngas holder (Product gas), T-206 biochar bin (Char collection), E-203 condenser (Vapour and gas collection) | The computed streams that start or end there |
+| Not modelled, stream passes | CV-101 conveyor, FP-101 shredder, D-101 dryer, G-401 wet scrubber | The computed stream that passes, unchanged, labelled "not modelled" (for example, the feed reaches the reactors at its as-received moisture) |
+| Not modelled, no stream | T-204 bio-oil receiver | None: condensation is not modelled, so bio-oil is not separated from the vapour stream; the condensable tar of that stream is shown as part of the stream |
+
+Drawing a unit as a specific type (auger reactor, cyclone, cooling screw, downdraft gasifier) does not change its model: the inspector says, for example, that S-202 is an ideal separator drawn as a cyclone.
+
+**Routes.** The plant layout is fixed; a run's streams decide which lines carry flow and which equipment is in the route. Equipment outside the route is drawn as a translucent ghost and labelled "not in route". Without a run, the plant can outline any template route (A–D) or all of them, with no values; the connections follow the flowsheet engine's route definitions. A stream whose end points the plant does not know is listed as not drawn; a known pair without a plant path is drawn as a straight line, so no computed stream goes missing.
+
+**Display rules (changes to §4–§6).**
+- Units: the process volume (bed, vortex, heater bands) of each computed unit is drawn uniformly in the colour of its outlet temperature (D-DT-2, D-DT-4); shells, structure and pipes use fixed materials. Hot units add a glow whose strength follows that temperature.
+- Particles: density per unit length of line ∝ computed mass flow relative to the largest flow of the state (2.4 particles per scene unit for the largest flow, at least one on any line with flow, at most 160 per line). Lines now differ in length, so a count ∝ mass flow (v1) would show long lines as sparse. Speed stays fixed and not physical (D-DT-5).
+- Pulses along the pipes show flow direction only; without a run they are the only flow indication.
+- Cutaway: reactor, separator, dryer, scrubber and condenser walls are open on the side facing the camera, under a glass wall; the toggle closes them.
+- Gasifier zones stay a conceptual outline without values (§4), now selectable on R-301 in the plant.
+- Labels show tag and computed temperature in the overview; names appear when the camera is close, or on hover and selection.
+
+**Interface.** One plant view with and without a run: a simulation-status card (no data, recomputing, computed with checks, unsaved what-if, not available), camera presets (plant, feed, pyrolysis, gasification, top), zoom, focus on the selected equipment and reset, an information panel over the view with the selected element's key values (or why there are none), the inspector, and the equipment list. Playback, the timeline chart, the run state and all §10 analyses are unchanged.
+
+**Cost.** One canvas; shared materials; static parts of each piece of equipment merged into one mesh per material (about 490 → 185 draw calls per frame for route D); shadow map drawn only when the scene changes; environment reflections rendered once from in-scene light panels (no image download); instanced flanges, pipe supports and particles; continuous rendering only while something moves and the canvas is visible; resolution drops when the frame rate does; a "Shadows and full resolution" toggle for slow graphics. No new dependency.
+
+**Verification (2026-12-05, code `ecb0ff7` + working tree).**
+- Frontend: `plantModel.test.ts` (11 tests: continuous paths, a path for every route connection, equipment states per route, no invented streams, unknown connections, particle density) and `TwinPage.test.tsx` (plant without data, route outline, pass-through equipment, inspector, information panel); the v1 tests of the flow-order layout and particle count were removed with that code. Whole suite 155/155 with three workers. Under full parallel load on the development machine (Docker, dev server and an animated 3D page open), single tests time out at random, also in unrelated pages; `TwinAnalysis.test.tsx` now allows for the lazy import as `TwinPage.test.tsx` already did.
+- Browser, Vite dev server against the Docker stack (97 stored runs, unchanged after the checks): route D run `7a6ddf6e` shows M-102 25 °C, R-201 375 °C, S-202 375 °C, R-301 800 °C, C-205 not in route; route C run `9310b9e7` shows C-205 25 °C, M-102 and T-206 not in route; route B run `8e7bb82c` ghosts the gasification line; playback at t = 12 min shows R-201 at 145 °C; a what-if at 900 °C on M4 run `83aeea6d` shows R-301 at 900 °C with the "unsaved what-if" status; selecting the reactor in 3D, focus, presets and the zone overlay work; no console errors.
+- The frame rate was not measured: the preview pane runs in the background (throttled to 1 Hz).

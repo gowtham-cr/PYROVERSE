@@ -24,6 +24,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/biomass/import/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Auto Analyze Biomass Import
+         * @description Automatically detect columns, units, bases, and run full 3-tier validation without saving runs.
+         */
+        post: operations["auto_analyze_biomass_import_api_v1_biomass_import_auto_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/biomass/import/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Biomass Import Batches
+         * @description Validate any CSV/Excel dataset and enqueue all accepted rows in safe 500-row worker batches.
+         */
+        post: operations["submit_biomass_import_batches_api_v1_biomass_import_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/biomass/import/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Parse Biomass Import
+         * @description Parse, map and validate a CSV or Excel (.xlsx, .xls) biomass dataset without saving runs.
+         */
+        post: operations["parse_biomass_import_api_v1_biomass_import_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/biomass/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Biomass Import
+         * @description Read a CSV, .xlsx or .xls dataset, detect column names/types, suggest mappings and preview rows.
+         */
+        post: operations["preview_biomass_import_api_v1_biomass_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/biomass/import/template.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Biomass Import Template Xlsx
+         * @description Header-only Excel (.xlsx) workbook template for batch biomass import.
+         */
+        get: operations["biomass_import_template_xlsx_api_v1_biomass_import_template_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calc/anomaly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anomaly Check
+         * @description Physics-based diagnostic anomaly checks on a saved M1, M2, M3 or M4 run (decision A-2).
+         */
+        post: operations["anomaly_check_api_v1_calc_anomaly_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/calc/audit": {
         parameters: {
             query?: never;
@@ -310,6 +430,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/optimize/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Catalog
+         * @description Study types, agents, bounds, approved objective pair, constraint scales and algorithm defaults (M8).
+         */
+        get: operations["catalog_api_v1_optimize_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimize/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Studies */
+        get: operations["list_studies_api_v1_optimize_studies_get"];
+        put?: never;
+        /**
+         * Create Study
+         * @description Validate configuration, create study and background job, and enqueue (returns 503 if queue is down).
+         */
+        post: operations["create_study_api_v1_optimize_studies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimize/studies/{study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Study */
+        get: operations["get_study_api_v1_optimize_studies__study_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimize/studies/{study_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Study
+         * @description Request cooperative cancellation of a queued or running optimization study (D-OP-19).
+         */
+        post: operations["cancel_study_api_v1_optimize_studies__study_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimize/studies/{study_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Candidates */
+        get: operations["list_candidates_api_v1_optimize_studies__study_id__candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimize/studies/{study_id}/candidates/{candidate_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Candidate Run
+         * @description Save a verified Pareto candidate as a normal M4 gasification simulation run (D-OP-18).
+         */
+        post: operations["save_candidate_run_api_v1_optimize_studies__study_id__candidates__candidate_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/overview": {
         parameters: {
             query?: never;
@@ -515,6 +750,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/export/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Run Csv */
+        get: operations["export_run_csv_api_v1_runs__run_id__export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/export/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Run Pdf */
+        get: operations["export_run_pdf_api_v1_runs__run_id__export_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/export/xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Run Xlsx */
+        get: operations["export_run_xlsx_api_v1_runs__run_id__export_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/twin/objectives": {
         parameters: {
             query?: never;
@@ -595,6 +881,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/validation/gasification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gasification Validation Benchmark
+         * @description Compare verified M4 0-D Gibbs equilibrium against the 30-run Gil et al. (2022) Zenodo 7358117 dataset.
+         */
+        get: operations["gasification_validation_benchmark_api_v1_validation_gasification_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Workflows
+         * @description List saved automated M0–M8 workflows, newest first.
+         */
+        get: operations["get_workflows_api_v1_workflows_get"];
+        put?: never;
+        /**
+         * Start Workflow
+         * @description Upload a biomass CSV/Excel dataset, validate it, and execute all applicable M0–M8 modules.
+         */
+        post: operations["start_workflow_api_v1_workflows_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Workflow Detail
+         * @description Return full status, validation report, module statuses, and traceable M1–M8 results of a workflow.
+         */
+        get: operations["get_workflow_detail_api_v1_workflows__workflow_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}/export/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Workflow Csv */
+        get: operations["export_workflow_csv_api_v1_workflows__workflow_id__export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}/export/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Workflow Pdf */
+        get: operations["export_workflow_pdf_api_v1_workflows__workflow_id__export_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}/export/xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Workflow Xlsx */
+        get: operations["export_workflow_xlsx_api_v1_workflows__workflow_id__export_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{workflow_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Workflow Endpoint
+         * @description Retry failed, blocked, or selected modules of a saved workflow without losing completed results.
+         */
+        post: operations["retry_workflow_endpoint_api_v1_workflows__workflow_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -605,6 +1026,100 @@ export interface components {
             kw: number;
             /** Label */
             label: string;
+        };
+        /** AlgorithmIn */
+        AlgorithmIn: {
+            /**
+             * Grid Check Side
+             * @description Points per axis for the 2D grid check (None = derived from reserve; 0 = disabled)
+             */
+            grid_check_side?: number | null;
+            /** Max Evaluations */
+            max_evaluations?: number | null;
+            /**
+             * N Gen
+             * @default 50
+             */
+            n_gen: number;
+            /**
+             * Pop Size
+             * @default 40
+             */
+            pop_size: number;
+            /**
+             * Repeats
+             * @default 1
+             */
+            repeats: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+            /** Time Budget S */
+            time_budget_s?: number | null;
+        };
+        /** AnomalyCheckOut */
+        AnomalyCheckOut: {
+            /** Checks Evaluated */
+            checks_evaluated: number;
+            /** Findings */
+            findings: components["schemas"]["AnomalyFindingOut"][];
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Note */
+            note: string;
+            /**
+             * Provenance
+             * @constant
+             */
+            provenance: "engineering_calculation";
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Run Kind */
+            run_kind: string;
+            /** Run Name */
+            run_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "normal" | "warning" | "anomaly";
+        };
+        /** AnomalyFindingOut */
+        AnomalyFindingOut: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "closure" | "thermodynamics" | "composition" | "validity" | "reproduction";
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Metric Value */
+            metric_value?: number | null;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "info" | "warning" | "anomaly";
+            /** Threshold */
+            threshold?: string | null;
+        };
+        /** AnomalyIn */
+        AnomalyIn: {
+            /**
+             * Run Id
+             * Format: uuid
+             * @description Saved M1, M2, M3 or M4 run to inspect with physics-based anomaly rules
+             */
+            run_id: string;
         };
         /** AuditIn */
         AuditIn: {
@@ -680,6 +1195,416 @@ export interface components {
             mass_residual_kg_per_kg: number;
             /** Post Check Kj */
             post_check_kj: number;
+        };
+        /**
+         * BiomassImportAutoIn
+         * @description One-shot automatic reading, column/unit/basis detection, and 3-tier validation for CSV/Excel datasets.
+         */
+        BiomassImportAutoIn: {
+            /**
+             * Allow Hhv Estimation
+             * @default true
+             */
+            allow_hhv_estimation: boolean;
+            /** Column Mapping */
+            column_mapping?: {
+                [key: string]: string | null;
+            } | null;
+            /**
+             * Content Base64
+             * @description Base64-encoded CSV, .xlsx or .xls file bytes
+             */
+            content_base64: string;
+            /** Default Hhv Basis */
+            default_hhv_basis?: ("db" | "ar" | "daf") | null;
+            /** Default Proximate Basis */
+            default_proximate_basis?: ("ar" | "db") | null;
+            /** Default Ultimate Basis */
+            default_ultimate_basis?: ("db" | "daf") | null;
+            /** Filename */
+            filename: string;
+            /** Sheet Name */
+            sheet_name?: string | null;
+            /**
+             * Skip Duplicates
+             * @default true
+             */
+            skip_duplicates: boolean;
+        };
+        /** BiomassImportAutoOut */
+        BiomassImportAutoOut: {
+            /**
+             * Dataset Kind
+             * @description syngas_timeseries when no feedstock columns were found and the headers are those of a measured plant time series (time, gas species, flows, temperatures). Such a file can be registered as a workflow and checked; the biomass modules need a feedstock analysis.
+             */
+            dataset_kind?: ("feedstock_table" | "syngas_timeseries") | null;
+            /** Missing Required Fields */
+            missing_required_fields?: string[];
+            /** Missing Required Guidance */
+            missing_required_guidance?: string[];
+            /**
+             * Needs Manual Mapping
+             * @default false
+             */
+            needs_manual_mapping: boolean;
+            parsed?: components["schemas"]["BiomassImportParseOut"] | null;
+            preview: components["schemas"]["BiomassImportPreviewOut"];
+        };
+        /**
+         * BiomassImportBatchOut
+         * @description Multi-batch queued import summary (safe 500-row chunks preserving full dataset accounting).
+         */
+        BiomassImportBatchOut: {
+            /** Accepted Rows */
+            accepted_rows: number;
+            /** Batch Failures */
+            batch_failures?: {
+                [key: string]: unknown;
+            }[];
+            /** Batch Size */
+            batch_size: number;
+            /** Duplicate Rows */
+            duplicate_rows: number;
+            /** Failed Batches */
+            failed_batches: number;
+            /**
+             * File Sha256
+             * @default
+             */
+            file_sha256: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "csv" | "xlsx" | "xls";
+            /** Import Batches */
+            import_batches: number;
+            /** Invalid Rows */
+            invalid_rows: number;
+            /** Jobs */
+            jobs?: components["schemas"]["JobOut"][];
+            /** Parse Batches */
+            parse_batches: number;
+            /** Processed Rows */
+            processed_rows: number;
+            /** Provenance Summary */
+            provenance_summary?: string | null;
+            /** Rejected Rows */
+            rejected_rows: number;
+            /** Total Input Rows */
+            total_input_rows: number;
+        };
+        /**
+         * BiomassImportParseIn
+         * @description CSV, .xlsx or .xls dataset uploaded for validation before batch import.
+         */
+        BiomassImportParseIn: {
+            /**
+             * Allow Hhv Estimation
+             * @description Opt-in: estimate missing HHV via Channiwala & Parikh (2002) when ultimate analysis is present
+             * @default false
+             */
+            allow_hhv_estimation: boolean;
+            /**
+             * Analysis Mode
+             * @description Validation scope: auto (validate provided analyses), proximate_only, or proximate_and_ultimate
+             * @default auto
+             * @enum {string}
+             */
+            analysis_mode: "auto" | "proximate_only" | "proximate_and_ultimate";
+            /**
+             * Auto Detect Header Units
+             * @description Automatically convert recognized metric units declared in column headers with provenance
+             * @default true
+             */
+            auto_detect_header_units: boolean;
+            /**
+             * Check Db Duplicates
+             * @description Flag rows that match existing saved biomass runs in the database (informational warning)
+             * @default false
+             */
+            check_db_duplicates: boolean;
+            /**
+             * Column Mapping
+             * @description Optional mapping from uploaded column header to PYROVERSE field key (None = ignore column)
+             */
+            column_mapping?: {
+                [key: string]: string | null;
+            } | null;
+            /**
+             * Composition Unit
+             * @description Unit of composition columns (must be 'wt%'; unsupported units are rejected)
+             * @default wt%
+             */
+            composition_unit: string;
+            /**
+             * Content Base64
+             * @description Base64-encoded CSV, .xlsx or .xls file bytes
+             */
+            content_base64: string;
+            /**
+             * Default Hhv Basis
+             * @description Fallback HHV basis when the uploaded file has no hhv_basis column
+             */
+            default_hhv_basis?: ("db" | "ar" | "daf") | null;
+            /**
+             * Default Proximate Basis
+             * @description Fallback proximate basis when the uploaded file has no proximate_basis column
+             */
+            default_proximate_basis?: ("ar" | "db") | null;
+            /**
+             * Default Ultimate Basis
+             * @description Fallback ultimate basis when the uploaded file has no ultimate_basis column
+             */
+            default_ultimate_basis?: ("db" | "daf") | null;
+            /** Filename */
+            filename: string;
+            /**
+             * Hhv Unit
+             * @description Unit of HHV column ('MJ/kg' or 'kJ/kg', which is converted to MJ/kg with provenance)
+             * @default MJ/kg
+             */
+            hhv_unit: string;
+            /**
+             * Record Provenance
+             * @description Attach source filename, upload date, basis and units to each row's data_source
+             * @default true
+             */
+            record_provenance: boolean;
+            /**
+             * Sheet Name
+             * @description Optional Excel sheet name (defaults to first sheet)
+             */
+            sheet_name?: string | null;
+            /**
+             * Skip Duplicates
+             * @description Flag duplicate rows within the uploaded file instead of importing duplicates
+             * @default true
+             */
+            skip_duplicates: boolean;
+        };
+        /** BiomassImportParseOut */
+        BiomassImportParseOut: {
+            /** Accepted Count */
+            accepted_count: number;
+            accounting?: components["schemas"]["ImportAccountingOut"] | null;
+            /** Available Sheets */
+            available_sheets?: string[];
+            /** Batch Failures */
+            batch_failures?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Batch Size
+             * @default 500
+             */
+            batch_size: number;
+            /**
+             * Batches Processed
+             * @default 1
+             */
+            batches_processed: number;
+            /**
+             * Critical Count
+             * @default 0
+             */
+            critical_count: number;
+            /** Detected Properties */
+            detected_properties?: string[];
+            /**
+             * Duplicate Count
+             * @default 0
+             */
+            duplicate_count: number;
+            /**
+             * Failed Batches
+             * @default 0
+             */
+            failed_batches: number;
+            /** File Issues */
+            file_issues?: components["schemas"]["ValidationIssueOut"][];
+            /**
+             * File Sha256
+             * @default
+             */
+            file_sha256: string;
+            /**
+             * File Size Bytes
+             * @default 0
+             */
+            file_size_bytes: number;
+            /** Filename */
+            filename: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "csv" | "xlsx" | "xls";
+            /**
+             * Info Count
+             * @default 0
+             */
+            info_count: number;
+            /** Invalid Count */
+            invalid_count: number;
+            /** Missing Optional Properties */
+            missing_optional_properties?: string[];
+            /** Provenance Summary */
+            provenance_summary?: string | null;
+            /** Rejected Count */
+            rejected_count: number;
+            /** Rows */
+            rows: components["schemas"]["BiomassImportRowOut"][];
+            /**
+             * Rows Truncated
+             * @default false
+             */
+            rows_truncated: boolean;
+            /** Sheet Name */
+            sheet_name?: string | null;
+            /**
+             * Total Rows Processed
+             * @default 0
+             */
+            total_rows_processed: number;
+            /**
+             * Warning Count
+             * @default 0
+             */
+            warning_count: number;
+        };
+        /**
+         * BiomassImportPreviewIn
+         * @description CSV, .xlsx or .xls file uploaded to detect columns, data types and preview rows.
+         */
+        BiomassImportPreviewIn: {
+            /**
+             * Content Base64
+             * @description Base64-encoded CSV, .xlsx or .xls file bytes
+             */
+            content_base64: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Sheet Name
+             * @description Optional Excel sheet name (defaults to first sheet)
+             */
+            sheet_name?: string | null;
+        };
+        /** BiomassImportPreviewOut */
+        BiomassImportPreviewOut: {
+            accounting?: components["schemas"]["ImportAccountingOut"] | null;
+            /**
+             * Auto Mapping Complete
+             * @default false
+             */
+            auto_mapping_complete: boolean;
+            /** Available Sheets */
+            available_sheets?: string[];
+            /** Columns */
+            columns: components["schemas"]["DetectedColumnOut"][];
+            /**
+             * Dataset Kind Hint
+             * @default biomass_feedstock
+             * @enum {string}
+             */
+            dataset_kind_hint: "biomass_feedstock" | "syngas_timeseries" | "unknown";
+            /** Detected Composition Unit */
+            detected_composition_unit?: string | null;
+            /** Detected Hhv Basis */
+            detected_hhv_basis?: ("db" | "ar" | "daf") | null;
+            /** Detected Hhv Unit */
+            detected_hhv_unit?: string | null;
+            /** Detected Properties */
+            detected_properties?: string[];
+            /** Detected Proximate Basis */
+            detected_proximate_basis?: ("ar" | "db") | null;
+            /** Detected Ultimate Basis */
+            detected_ultimate_basis?: ("db" | "daf") | null;
+            /**
+             * File Sha256
+             * @default
+             */
+            file_sha256: string;
+            /** File Size Bytes */
+            file_size_bytes: number;
+            /** Filename */
+            filename: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "csv" | "xlsx" | "xls";
+            /**
+             * Header Row Line
+             * @default 1
+             */
+            header_row_line: number;
+            /** Missing Optional Properties */
+            missing_optional_properties?: string[];
+            /** Missing Required Fields */
+            missing_required_fields?: string[];
+            /** Missing Required Guidance */
+            missing_required_guidance?: string[];
+            /** Preview Rows */
+            preview_rows: components["schemas"]["BiomassImportPreviewRowOut"][];
+            /** Sheet Name */
+            sheet_name?: string | null;
+            /** Target Fields */
+            target_fields: components["schemas"]["ImportTargetFieldOut"][];
+            /** Total Rows */
+            total_rows: number;
+        };
+        /** BiomassImportPreviewRowOut */
+        BiomassImportPreviewRowOut: {
+            /** Cells */
+            cells: string[];
+            /** Line */
+            line: number;
+            /** Sheet Name */
+            sheet_name?: string | null;
+        };
+        /** BiomassImportRowOut */
+        BiomassImportRowOut: {
+            characterization?: components["schemas"]["CharacterizationOut"] | null;
+            /** Detail */
+            detail: string;
+            /** Duplicate Of Line */
+            duplicate_of_line?: number | null;
+            /** Duplicate Of Sheet */
+            duplicate_of_sheet?: string | null;
+            /** Duplicate Run Id */
+            duplicate_run_id?: string | null;
+            /** Errors */
+            errors?: {
+                [key: string]: string;
+            };
+            /** Estimated Fields */
+            estimated_fields?: string[];
+            /** Hhv Label */
+            hhv_label: string;
+            /** Issues */
+            issues?: components["schemas"]["ValidationIssueOut"][];
+            /** Line */
+            line: number;
+            /** Module Eligibility */
+            module_eligibility?: components["schemas"]["ModuleEligibilityOut"][];
+            /** Name */
+            name: string;
+            sample?: components["schemas"]["BiomassSampleIn"] | null;
+            /** Sheet Name */
+            sheet_name?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "accepted" | "rejected" | "invalid" | "duplicate";
+            /** Unit Conversions */
+            unit_conversions?: string[];
+            /** Warnings */
+            warnings?: string[];
         };
         /**
          * BiomassSampleIn
@@ -817,6 +1742,104 @@ export interface components {
             /** Paired Mae */
             paired_mae: components["schemas"]["PairedMaeOut"][];
         };
+        /** BoundsIn */
+        BoundsIn: {
+            /**
+             * Equivalence Ratio
+             * @description Equivalence ratio search bounds, within 0.01–0.99
+             * @default [
+             *       0.01,
+             *       0.99
+             *     ]
+             */
+            equivalence_ratio: [
+                number,
+                number
+            ];
+            /**
+             * Temperature C
+             * @description Gasifier equilibrium temperature search bounds (°C), within 600–1200 °C
+             * @default [
+             *       600,
+             *       1200
+             *     ]
+             */
+            temperature_c: [
+                number,
+                number
+            ];
+        };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Batch */
+            batch: number;
+            /** Constraints */
+            constraints: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Failure */
+            failure: {
+                [key: string]: unknown;
+            } | null;
+            /** Flags */
+            flags: string[] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Objectives */
+            objectives: {
+                [key: string]: unknown;
+            } | null;
+            /** On Front */
+            on_front: boolean;
+            /** Ordinal */
+            ordinal: number;
+            /** Outcome */
+            outcome: string;
+            /** Rank */
+            rank: number | null;
+            /** Reported */
+            reported: {
+                [key: string]: unknown;
+            } | null;
+            /** Run Id */
+            run_id: string | null;
+            /** Source */
+            source: string;
+            /**
+             * Study Id
+             * Format: uuid
+             */
+            study_id: string;
+            /** Variables */
+            variables: {
+                [key: string]: unknown;
+            };
+            /** Verification */
+            verification: {
+                [key: string]: unknown;
+            } | null;
+            /** Verified */
+            verified: boolean | null;
+        };
+        /** CandidatePageOut */
+        CandidatePageOut: {
+            /** Items */
+            items: components["schemas"]["CandidateOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /**
          * CharPropertiesIn
          * @description Measured properties of the ash-free char (decision D-FS-1), needed for route C.
@@ -938,6 +1961,29 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /** ConstraintsIn */
+        ConstraintsIn: {
+            /**
+             * Max Heat Mj Per Kg
+             * @description C-G2: Q_max (MJ/kg dry fuel; >= 0 while Q+ is an objective)
+             */
+            max_heat_mj_per_kg?: number | null;
+            /**
+             * Min Carbon Conversion
+             * @description C-G1: X_C,min (0 < X_C,min <= 1)
+             */
+            min_carbon_conversion?: number | null;
+            /**
+             * Min Gas Lhv Mj Nm3
+             * @description C-G3: LHV_min (MJ/Nm3 dry gas)
+             */
+            min_gas_lhv_mj_nm3?: number | null;
+            /**
+             * Min Heat Mj Per Kg
+             * @description C-G2 (lower): Q_min (MJ/kg dry fuel)
+             */
+            min_heat_mj_per_kg?: number | null;
+        };
         /** CorrelationReferenceOut */
         CorrelationReferenceOut: {
             /** Citation */
@@ -1049,6 +2095,38 @@ export interface components {
             /** Datasets */
             datasets: components["schemas"]["DatasetOut"][];
         };
+        /** DetectedColumnOut */
+        DetectedColumnOut: {
+            /** Detected Basis */
+            detected_basis?: string | null;
+            /**
+             * Detected Type
+             * @enum {string}
+             */
+            detected_type: "number" | "text" | "mixed" | "empty";
+            /** Detected Unit */
+            detected_unit?: string | null;
+            /** Index */
+            index: number;
+            /**
+             * Match Confidence
+             * @default none
+             * @enum {string}
+             */
+            match_confidence: "high" | "medium" | "none";
+            /** Match Reason */
+            match_reason?: string | null;
+            /** Missing Count */
+            missing_count: number;
+            /** Name */
+            name: string;
+            /** Non Empty Count */
+            non_empty_count: number;
+            /** Sample Values */
+            sample_values: string[];
+            /** Suggested Field */
+            suggested_field?: string | null;
+        };
         /** DomainOut */
         DomainOut: {
             /** Nn Distance Threshold */
@@ -1159,6 +2237,45 @@ export interface components {
             /** Selected */
             selected: string;
             test_bootstrap: components["schemas"]["BootstrapOut"];
+        };
+        /** ExperimentalComparisonRowOut */
+        ExperimentalComparisonRowOut: {
+            /** Biomass */
+            biomass: string;
+            /** Equivalence Ratio */
+            equivalence_ratio: number;
+            /** Exp Ch4 Pct */
+            exp_ch4_pct: number;
+            /** Exp Co2 Pct */
+            exp_co2_pct: number;
+            /** Exp Co Pct */
+            exp_co_pct: number;
+            /** Exp Gas Yield */
+            exp_gas_yield: number;
+            /** Exp H2 Pct */
+            exp_h2_pct: number;
+            /** Hhv Mj Kg */
+            hhv_mj_kg: number;
+            /** Mass Residual */
+            mass_residual: number;
+            /** Row Index */
+            row_index: number;
+            /** Sim Cge Lhv Pct */
+            sim_cge_lhv_pct: number | null;
+            /** Sim Ch4 Pct */
+            sim_ch4_pct: number;
+            /** Sim Co2 Pct */
+            sim_co2_pct: number;
+            /** Sim Co Pct */
+            sim_co_pct: number;
+            /** Sim Gas Yield */
+            sim_gas_yield: number;
+            /** Sim H2 Pct */
+            sim_h2_pct: number;
+            /** Steam To Biomass */
+            steam_to_biomass: number;
+            /** Temperature C */
+            temperature_c: number;
         };
         /** FeatureCandidateOut */
         FeatureCandidateOut: {
@@ -1629,6 +2746,35 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** GasificationValidationOut */
+        GasificationValidationOut: {
+            /** Citation */
+            citation: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Doi */
+            doi: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** License */
+            license: string;
+            /** Limitations */
+            limitations: string[];
+            /** Metrics */
+            metrics: components["schemas"]["SpeciesMetricOut"][];
+            /** Model Id */
+            model_id: string;
+            /** Model Version */
+            model_version: string;
+            /** N Feedstocks */
+            n_feedstocks: number;
+            /** N Runs */
+            n_runs: number;
+            /** Rows */
+            rows: components["schemas"]["ExperimentalComparisonRowOut"][];
+            /** Title */
+            title: string;
+        };
         /** GasifierConditionsIn */
         GasifierConditionsIn: {
             /**
@@ -1746,6 +2892,10 @@ export interface components {
         };
         /** HhvPredictOut */
         HhvPredictOut: {
+            /** Dataset */
+            dataset: string;
+            /** Dataset Sha256 */
+            dataset_sha256: string;
             /** Domain Notes */
             domain_notes: string[];
             /**
@@ -1784,6 +2934,8 @@ export interface components {
              * @description Channiwala & Parikh (2002) on the same input (engineering estimate)
              */
             reference_cp_mj_kg: number;
+            /** Selected Algorithm */
+            selected_algorithm: string;
             /** Source */
             source: string;
             /** Upper Mj Kg */
@@ -1816,6 +2968,10 @@ export interface components {
         };
         /** HhvProximatePredictOut */
         HhvProximatePredictOut: {
+            /** Dataset */
+            dataset: string;
+            /** Dataset Sha256 */
+            dataset_sha256: string;
             /** Domain Notes */
             domain_notes: string[];
             /**
@@ -1856,6 +3012,8 @@ export interface components {
              * @description Parikh, Channiwala & Ghosal (2005) on the same input (not ML)
              */
             reference_mj_kg: number;
+            /** Selected Algorithm */
+            selected_algorithm: string;
             /** Source */
             source: string;
             /** Upper Mj Kg */
@@ -1880,6 +3038,109 @@ export interface components {
              * @enum {string}
              */
             side: "outlet" | "inlet";
+        };
+        /**
+         * ImportAccountingOut
+         * @description Every row of the uploaded file accounted for: read, blank, header, data; and the repairs made to the header.
+         */
+        ImportAccountingOut: {
+            /** Accepted Rows */
+            accepted_rows?: number | null;
+            /**
+             * Blank Rows Skipped
+             * @default 0
+             */
+            blank_rows_skipped: number;
+            /**
+             * Data Rows
+             * @default 0
+             */
+            data_rows: number;
+            /** Duplicate Rows */
+            duplicate_rows?: number | null;
+            /** Header Notes */
+            header_notes?: string[];
+            /**
+             * Header Rows
+             * @default 0
+             */
+            header_rows: number;
+            /** Invalid Rows */
+            invalid_rows?: number | null;
+            /**
+             * Reconciled
+             * @description accepted + rejected + invalid + duplicate rows equal the data rows read (parse only)
+             */
+            reconciled?: boolean | null;
+            /** Rejected Rows */
+            rejected_rows?: number | null;
+            /**
+             * Rows Read
+             * @default 0
+             */
+            rows_read: number;
+            /** Sheets */
+            sheets?: components["schemas"]["ImportSheetOut"][];
+            /** Title Rows */
+            title_rows?: string[];
+        };
+        /**
+         * ImportSheetOut
+         * @description What became of one worksheet: main table, appended to it, or not combined (with the reason).
+         */
+        ImportSheetOut: {
+            /**
+             * Blank Rows
+             * @default 0
+             */
+            blank_rows: number;
+            /**
+             * Data Rows
+             * @default 0
+             */
+            data_rows: number;
+            /**
+             * Header Rows
+             * @default 0
+             */
+            header_rows: number;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "primary" | "continuation" | "not_combined" | "not_selected";
+            /**
+             * Rows Read
+             * @default 0
+             */
+            rows_read: number;
+        };
+        /** ImportTargetFieldOut */
+        ImportTargetFieldOut: {
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "number" | "choice";
+            /** Label */
+            label: string;
+            /** Options */
+            options?: string[];
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            /** Unit */
+            unit?: string | null;
         };
         /** IntervalOut */
         IntervalOut: {
@@ -2155,6 +3416,45 @@ export interface components {
             /** Tasks */
             tasks: components["schemas"]["TaskOut"][];
         };
+        /**
+         * ModuleEligibilityOut
+         * @description Explains whether a downstream module (M1–M8) can run for a given feedstock row.
+         */
+        ModuleEligibilityOut: {
+            /** Estimation Available */
+            estimation_available?: string | null;
+            /** Missing Properties */
+            missing_properties?: string[];
+            /** Module */
+            module: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applicable" | "warning" | "blocked" | "not_applicable";
+        };
+        /** ModuleStatusOut */
+        ModuleStatusOut: {
+            /** Elapsed S */
+            elapsed_s?: number | null;
+            /** Error */
+            error?: string | null;
+            /** Label */
+            label: string;
+            /** Message */
+            message: string;
+            /** Module */
+            module: string;
+            /** Run Ids */
+            run_ids?: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "running" | "completed" | "warning" | "blocked" | "failed" | "not_applicable";
+        };
         /** NoVerifiedRecord */
         NoVerifiedRecord: {
             /** Feedstock Type */
@@ -2213,6 +3513,45 @@ export interface components {
             };
             /** Warnings */
             warnings: string[];
+        };
+        /** OptimizeCatalogOut */
+        OptimizeCatalogOut: {
+            /** Agents */
+            agents: {
+                [key: string]: unknown;
+            }[];
+            /** Algorithm */
+            algorithm: {
+                [key: string]: unknown;
+            };
+            /** Budget */
+            budget: {
+                [key: string]: unknown;
+            };
+            /** Constraints */
+            constraints: {
+                [key: string]: unknown;
+            }[];
+            /** Fixed Inputs */
+            fixed_inputs: {
+                [key: string]: unknown;
+            };
+            /** Notes */
+            notes: string[];
+            /** Objectives */
+            objectives: {
+                [key: string]: unknown;
+            }[];
+            /** Scan Feeds */
+            scan_feeds: string[];
+            /** Study Types */
+            study_types: {
+                [key: string]: unknown;
+            }[];
+            /** Variables */
+            variables: {
+                [key: string]: unknown;
+            }[];
         };
         /** OverviewOut */
         OverviewOut: {
@@ -2536,6 +3875,11 @@ export interface components {
             /** Nodes */
             nodes: string[];
         };
+        /** SaveCandidateRunIn */
+        SaveCandidateRunIn: {
+            /** Name */
+            name?: string | null;
+        };
         /** ScreenedOut */
         ScreenedOut: {
             /** Location */
@@ -2653,6 +3997,21 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** SpeciesMetricOut */
+        SpeciesMetricOut: {
+            /** Mae */
+            mae: number;
+            /** Mean Bias */
+            mean_bias: number;
+            /** N */
+            n: number;
+            /** Rmse */
+            rmse: number;
+            /** Species */
+            species: string;
+            /** Unit */
+            unit: string;
+        };
         /** StreamOut */
         StreamOut: {
             /** Components Kg H */
@@ -2693,6 +4052,161 @@ export interface components {
             run_id: string;
             /** Stream Id */
             stream_id: string;
+        };
+        /** StudyCreateIn */
+        StudyCreateIn: {
+            /**
+             * Agent
+             * @default air
+             * @enum {string}
+             */
+            agent: "air" | "oxygen";
+            algorithm?: components["schemas"]["AlgorithmIn"];
+            /** Ash Cp Kj Kg K */
+            ash_cp_kj_kg_k?: number | null;
+            bounds?: components["schemas"]["BoundsIn"];
+            constraints?: components["schemas"]["ConstraintsIn"];
+            /**
+             * Feed Run Id
+             * Format: uuid
+             * @description Saved M1 biomass characterization run (must have ultimate analysis & HHV)
+             */
+            feed_run_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Study Type
+             * @default G1
+             * @constant
+             */
+            study_type: "G1";
+        };
+        /** StudyCreateOut */
+        StudyCreateOut: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            study: components["schemas"]["StudyOut"];
+        };
+        /** StudyOut */
+        StudyOut: {
+            /** Algorithm */
+            algorithm: {
+                [key: string]: unknown;
+            };
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /** Code Version */
+            code_version: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             */
+            feed_run_id: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Hhv Provenance */
+            hhv_provenance: string;
+            /** Hypervolume History */
+            hypervolume_history: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Last Progress At */
+            last_progress_at: string | null;
+            /** Model Versions */
+            model_versions: {
+                [key: string]: unknown;
+            };
+            /** N Evaluations */
+            n_evaluations: number;
+            /** N Failed */
+            n_failed: number;
+            /** N Feasible */
+            n_feasible: number;
+            /** N Refused */
+            n_refused: number;
+            /** Name */
+            name: string;
+            /** Pymoo Version */
+            pymoo_version: string;
+            /** Started At */
+            started_at: string | null;
+            /** Status */
+            status: string;
+            /** Study Type */
+            study_type: string;
+            /** Summary */
+            summary: {
+                [key: string]: unknown;
+            } | null;
+            /** Termination Reason */
+            termination_reason: string | null;
+        };
+        /** StudySummaryOut */
+        StudySummaryOut: {
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Feed Run Id
+             * Format: uuid
+             */
+            feed_run_id: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Hhv Provenance */
+            hhv_provenance: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** N Evaluations */
+            n_evaluations: number;
+            /** N Failed */
+            n_failed: number;
+            /** N Feasible */
+            n_feasible: number;
+            /** N Refused */
+            n_refused: number;
+            /** Name */
+            name: string;
+            /** Started At */
+            started_at: string | null;
+            /** Status */
+            status: string;
+            /** Study Type */
+            study_type: string;
+            /** Termination Reason */
+            termination_reason: string | null;
         };
         /** SubsetOut */
         SubsetOut: {
@@ -3097,6 +4611,27 @@ export interface components {
                 [key: string]: number | string | null;
             };
         };
+        /**
+         * ValidationIssueOut
+         * @description Structured validation finding classified into critical, warning, or info.
+         */
+        ValidationIssueOut: {
+            /** Affected Modules */
+            affected_modules?: string[];
+            /** Code */
+            code: string;
+            /** Estimation Available */
+            estimation_available?: string | null;
+            /** Field */
+            field?: string | null;
+            /** Message */
+            message: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "warning" | "info";
+        };
         /** ValidationOut */
         ValidationOut: {
             /** Folds */
@@ -3109,6 +4644,268 @@ export interface components {
             r2_mean: number;
             /** Rmse Mean */
             rmse_mean: number;
+        };
+        /**
+         * WorkflowConfigIn
+         * @description Optional engineering operating conditions for the automated M0–M8 pipeline.
+         */
+        WorkflowConfigIn: {
+            /**
+             * Allow Hhv Estimation
+             * @description Apply Channiwala & Parikh (2002) correlation when HHV is missing and ultimate C/H are present
+             * @default true
+             */
+            allow_hhv_estimation: boolean;
+            /**
+             * Feed Rate Kg H
+             * @default 100
+             */
+            feed_rate_kg_h: number;
+            /**
+             * Gasification Agent
+             * @default air
+             * @enum {string}
+             */
+            gasification_agent: "air" | "oxygen" | "steam" | "air_steam";
+            /**
+             * Gasification Equivalence Ratio
+             * @default 0.28
+             */
+            gasification_equivalence_ratio: number;
+            /**
+             * Gasification Pressure Kpa
+             * @default 101.325
+             */
+            gasification_pressure_kpa: number;
+            /**
+             * Gasification Steam To Biomass
+             * @default 0.5
+             */
+            gasification_steam_to_biomass: number;
+            /**
+             * Gasification Temperature C
+             * @default 850
+             */
+            gasification_temperature_c: number;
+            /**
+             * Max Optimization Feedstocks
+             * @description Maximum eligible feedstocks to run M8 NSGA-II optimization on
+             * @default 1
+             */
+            max_optimization_feedstocks: number;
+            /**
+             * Max Simulation Feedstocks
+             * @description Maximum feedstocks to run full M2–M6 process simulations on (all valid rows still run M1 + M7)
+             * @default 25
+             */
+            max_simulation_feedstocks: number;
+            /**
+             * Optimization Agent
+             * @default air
+             * @enum {string}
+             */
+            optimization_agent: "air" | "oxygen";
+            /**
+             * Optimization N Gen
+             * @default 3
+             */
+            optimization_n_gen: number;
+            /**
+             * Optimization Pop Size
+             * @default 12
+             */
+            optimization_pop_size: number;
+            /**
+             * Pyrolysis Heating Rate K Min
+             * @default 10
+             */
+            pyrolysis_heating_rate_k_min: number;
+            /**
+             * Pyrolysis Hold Min
+             * @default 30
+             */
+            pyrolysis_hold_min: number;
+            /**
+             * Pyrolysis T0 C
+             * @default 25
+             */
+            pyrolysis_t0_c: number;
+            /**
+             * Pyrolysis Tf C
+             * @default 375
+             */
+            pyrolysis_tf_c: number;
+            /**
+             * Run Optimization
+             * @default true
+             */
+            run_optimization: boolean;
+            /**
+             * Skip Duplicates
+             * @default true
+             */
+            skip_duplicates: boolean;
+        };
+        /**
+         * WorkflowCreateIn
+         * @description Upload a biomass CSV/Excel dataset and trigger the automated M0–M8 pipeline.
+         */
+        WorkflowCreateIn: {
+            /** Column Mapping */
+            column_mapping?: {
+                [key: string]: string | null;
+            } | null;
+            config?: components["schemas"]["WorkflowConfigIn"];
+            /**
+             * Content Base64
+             * @description Base64-encoded .csv, .xlsx, or .xls file bytes
+             */
+            content_base64: string;
+            /** Default Hhv Basis */
+            default_hhv_basis?: ("db" | "ar" | "daf") | null;
+            /** Default Proximate Basis */
+            default_proximate_basis?: ("ar" | "db") | null;
+            /** Default Ultimate Basis */
+            default_ultimate_basis?: ("db" | "daf") | null;
+            /** Filename */
+            filename: string;
+            /** Name */
+            name?: string | null;
+            /** Sheet Name */
+            sheet_name?: string | null;
+        };
+        /** WorkflowOut */
+        WorkflowOut: {
+            /**
+             * Accepted Feedstocks
+             * @default 0
+             */
+            accepted_feedstocks: number;
+            /** Code Version */
+            code_version: string;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Current Stage */
+            current_stage: string;
+            /** Dataset Summary */
+            dataset_summary?: {
+                [key: string]: unknown;
+            };
+            /** Error */
+            error?: {
+                [key: string]: unknown;
+            } | null;
+            /** File Format */
+            file_format: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Filename */
+            filename: string;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id?: string | null;
+            /** Module Statuses */
+            module_statuses?: components["schemas"]["ModuleStatusOut"][];
+            /** Name */
+            name: string;
+            /** Progress */
+            progress: number;
+            /** Results */
+            results?: {
+                [key: string]: unknown;
+            };
+            /** Sheet Name */
+            sheet_name?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "completed_with_warnings" | "failed";
+            /**
+             * Total Rows
+             * @default 0
+             */
+            total_rows: number;
+        };
+        /**
+         * WorkflowRetryIn
+         * @description Retry failed/blocked or selected modules of a workflow.
+         */
+        WorkflowRetryIn: {
+            /** @description Optional updated operating config for the retry */
+            config?: components["schemas"]["WorkflowConfigIn"] | null;
+            /**
+             * Modules
+             * @description Optional list of module codes (e.g. ['M4', 'M8']) to retry; omit to retry failed/incomplete modules
+             */
+            modules?: string[] | null;
+        };
+        /** WorkflowSummaryOut */
+        WorkflowSummaryOut: {
+            /**
+             * Accepted Feedstocks
+             * @default 0
+             */
+            accepted_feedstocks: number;
+            /** Code Version */
+            code_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Current Stage */
+            current_stage: string;
+            /** File Format */
+            file_format: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Filename */
+            filename: string;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id?: string | null;
+            /** Module Statuses */
+            module_statuses?: components["schemas"]["ModuleStatusOut"][];
+            /** Name */
+            name: string;
+            /** Progress */
+            progress: number;
+            /** Sheet Name */
+            sheet_name?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "completed_with_warnings" | "failed";
+            /**
+             * Total Rows
+             * @default 0
+             */
+            total_rows: number;
         };
     };
     responses: never;
@@ -3139,6 +4936,266 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CharacterizationOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    auto_analyze_biomass_import_api_v1_biomass_import_auto_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BiomassImportAutoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BiomassImportAutoOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    submit_biomass_import_batches_api_v1_biomass_import_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BiomassImportParseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BiomassImportBatchOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    parse_biomass_import_api_v1_biomass_import_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BiomassImportParseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BiomassImportParseOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    preview_biomass_import_api_v1_biomass_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BiomassImportPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BiomassImportPreviewOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    biomass_import_template_xlsx_api_v1_biomass_import_template_xlsx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    anomaly_check_api_v1_calc_anomaly_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnomalyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyCheckOut"];
                 };
             };
             /** @description Validation failed */
@@ -3841,6 +5898,313 @@ export interface operations {
             };
         };
     };
+    catalog_api_v1_optimize_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizeCatalogOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    list_studies_api_v1_optimize_studies_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudySummaryOut"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    create_study_api_v1_optimize_studies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyCreateOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_study_api_v1_optimize_studies__study_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    cancel_study_api_v1_optimize_studies__study_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    list_candidates_api_v1_optimize_studies__study_id__candidates_get: {
+        parameters: {
+            query?: {
+                on_front?: boolean | null;
+                verified?: boolean | null;
+                source?: string | null;
+                flag?: string | null;
+                batch?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidatePageOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    save_candidate_run_api_v1_optimize_studies__study_id__candidates__candidate_id__run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SaveCandidateRunIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     overview_api_v1_overview_get: {
         parameters: {
             query?: never;
@@ -4315,6 +6679,132 @@ export interface operations {
             };
         };
     };
+    export_run_csv_api_v1_runs__run_id__export_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    export_run_pdf_api_v1_runs__run_id__export_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    export_run_xlsx_api_v1_runs__run_id__export_xlsx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     twin_objectives_api_v1_twin_objectives_post: {
         parameters: {
             query?: never;
@@ -4465,6 +6955,347 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TwinOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    gasification_validation_benchmark_api_v1_validation_gasification_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GasificationValidationOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_workflows_api_v1_workflows_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowSummaryOut"][];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    start_workflow_api_v1_workflows_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_workflow_detail_api_v1_workflows__workflow_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowOut"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    export_workflow_csv_api_v1_workflows__workflow_id__export_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    export_workflow_pdf_api_v1_workflows__workflow_id__export_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    export_workflow_xlsx_api_v1_workflows__workflow_id__export_xlsx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    retry_workflow_endpoint_api_v1_workflows__workflow_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowRetryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowOut"];
                 };
             };
             /** @description Validation failed */

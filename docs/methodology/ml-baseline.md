@@ -192,3 +192,30 @@ Out-of-domain predictions are still shown, with the warning.
 - **Uncertainty.** The intervals assume exchangeability and are not conditional on the input.
 - **Separation from engineering calculations.** ML HHV predictions do not replace measured HHV or the labelled M1 estimate. They are not used by M2–M6.
 - **No gasification or pyrolysis ML** in v1 (§2).
+
+## 11. HHV from proximate analysis (D-ML-10, added 2026-12-04)
+
+Code: `packages/pyroverse_ml/src/pyroverse_ml/hhv_proximate.py`, curation script `scripts/curate_hhv_proximate.py`, API `POST /api/v1/ml/hhv-proximate/predict`.
+
+- **Dataset (`hhv_proximate_v1`).** Curated from A. Kijkarncharoensin, "Proximate_Analysis", Mendeley Data v2 (2022), doi:10.17632/g36dhg826s.2 (MIT), sheets `Qian2016`, `NhuchhenS2` and `GhugareS1` (`DashtiS1` and the merged sheet excluded).
+- **Curation (§11.1).** 666 rows read → 5 excluded (VM + FC + ash outside 100 ± 2 wt% dry basis), 87 duplicates removed → **574 rows kept** in **463 feedstock groups** (`qian2016` 78, `nhuchhen2017` 203, `ghugare2014` 293).
+- **Features:** VM, FC, ASH (wt% dry basis). **Target:** HHV (MJ/kg dry basis). **Reference (not ML):** Parikh, Channiwala & Ghosal (2005), *Fuel* 84(5), 487–494, doi:10.1016/j.fuel.2004.10.010 (`HHV = 0.3536·FC + 0.1559·VM − 0.0078·ASH`).
+- **Split (same fixed protocol as §4):** Train 457 rows (370 groups), Test 117 rows (93 groups), disjoint groups asserted.
+- **Measured results (as obtained, deterministic):**
+  - Validation MAE (5 grouped folds): random forest **0.903 ± 0.097** (selected, served), linear 0.907 ± 0.105, gradient boosting 1.019 ± 0.101 MJ/kg.
+  - Held-out test: random forest **MAE 0.987, RMSE 1.330, R² 0.874**; linear MAE 1.046 (R² 0.863); gradient boosting MAE 1.074 (R² 0.826); Parikh et al. (2005) reference MAE 1.097, RMSE 1.464, R² 0.847.
+  - Leave-one-compilation-out (random forest): `ghugare2014` MAE 1.977 (R² 0.260, n = 293); `nhuchhen2017` MAE 0.923 (R² 0.559, n = 203); `qian2016` MAE 0.885 (R² 0.244, n = 78).
+  - 90 % split-conformal interval: ±1.853 MJ/kg, empirical test coverage 85.5 %, 94.9 % of test rows in domain.
+
+## 12. Evaluation reports and prediction provenance (added 2026-12-04/05)
+
+Code: `packages/pyroverse_ml/src/pyroverse_ml/evaluation.py`, served inside `GET /api/v1/ml/models`. Nothing in `evaluation.py` selects, tunes or changes a served model.
+
+- **Grouped-bootstrap 95 % CIs** (2,000 resamples over test feedstock groups, seed 20261204):
+  - Ultimate HHV: paired test MAE difference (random forest − Channiwala & Parikh) = **−0.072 MJ/kg [−0.207, +0.057]** → **not distinguishable**.
+  - Proximate HHV: paired test MAE difference (random forest − Parikh et al. 2005) = **−0.110 MJ/kg [−0.278, +0.065]** → **not distinguishable**.
+- **Conformal coverage diagnostics:** empirical coverage across nominal levels (50 %, 80 %, 90 %, 95 %), by compilation, by applicability-domain status, and under leave-one-compilation-out shift.
+- **Leakage & label-noise sensitivity audits:** flags test rows within 0.1 wt% of a training row under another feedstock name (ultimate: 5 rows; proximate: 10 rows) and recomputes test metrics without them; quantifies near-identical-composition HHV spread across groups (median |ΔHHV| 0.465 MJ/kg ultimate, 0.571 MJ/kg proximate).
+- **Validation-only feature experiment:** evaluates derived features (`H/C`, `O/C` for ultimate; `FC/VM` for proximate) on the 5 training folds only; reported, `adopted = false`.
+- **Prediction provenance (added 2026-12-05):** every `/ml/hhv/predict` and `/ml/hhv-proximate/predict` response carries `model_id`, `model_version`, `dataset`, `dataset_sha256`, `selected_algorithm`, and `provenance: "ml_prediction"`.
+- **Physics-based anomaly checks (decision A-2, added 2026-12-05):** implemented in `pyroverse_sim.calc.anomaly` and served at `POST /api/v1/calc/anomaly` with `provenance: "engineering_calculation"` (zero ML imports).

@@ -132,6 +132,9 @@ def predict_hhv(db: Session, body: HhvPredictIn) -> HhvPredictOut:
     return HhvPredictOut(
         model_id=p.model_id,
         model_version=p.model_version,
+        dataset=p.dataset,
+        dataset_sha256=p.dataset_sha256,
+        selected_algorithm=p.selected_algorithm,
         provenance="ml_prediction",
         hhv_mj_kg=p.hhv_mj_kg,
         lower_mj_kg=p.lower,
@@ -188,6 +191,9 @@ def predict_hhv_proximate(db: Session, body: HhvProximatePredictIn) -> HhvProxim
     return HhvProximatePredictOut(
         model_id=p.model_id,
         model_version=p.model_version,
+        dataset=p.dataset,
+        dataset_sha256=p.dataset_sha256,
+        selected_algorithm=p.selected_algorithm,
         provenance="ml_prediction",
         hhv_mj_kg=p.hhv_mj_kg,
         lower_mj_kg=p.lower,

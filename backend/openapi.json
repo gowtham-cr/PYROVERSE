@@ -19,6 +19,225 @@
         "title": "AdjustmentOut",
         "type": "object"
       },
+      "AlgorithmIn": {
+        "additionalProperties": false,
+        "properties": {
+          "grid_check_side": {
+            "anyOf": [
+              {
+                "maximum": 121.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Points per axis for the 2D grid check (None = derived from reserve; 0 = disabled)",
+            "title": "Grid Check Side"
+          },
+          "max_evaluations": {
+            "anyOf": [
+              {
+                "minimum": 12.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Evaluations"
+          },
+          "n_gen": {
+            "default": 50,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "N Gen",
+            "type": "integer"
+          },
+          "pop_size": {
+            "default": 40,
+            "maximum": 200.0,
+            "minimum": 12.0,
+            "title": "Pop Size",
+            "type": "integer"
+          },
+          "repeats": {
+            "default": 1,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Repeats",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 42,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "time_budget_s": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Budget S"
+          }
+        },
+        "title": "AlgorithmIn",
+        "type": "object"
+      },
+      "AnomalyCheckOut": {
+        "properties": {
+          "checks_evaluated": {
+            "title": "Checks Evaluated",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/AnomalyFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "provenance": {
+            "const": "engineering_calculation",
+            "title": "Provenance",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_kind": {
+            "title": "Run Kind",
+            "type": "string"
+          },
+          "run_name": {
+            "title": "Run Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "normal",
+              "warning",
+              "anomaly"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_version",
+          "provenance",
+          "run_id",
+          "run_kind",
+          "run_name",
+          "status",
+          "checks_evaluated",
+          "findings",
+          "note"
+        ],
+        "title": "AnomalyCheckOut",
+        "type": "object"
+      },
+      "AnomalyFindingOut": {
+        "properties": {
+          "category": {
+            "enum": [
+              "closure",
+              "thermodynamics",
+              "composition",
+              "validity",
+              "reproduction"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "metric_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Value"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "anomaly"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "category",
+          "message"
+        ],
+        "title": "AnomalyFindingOut",
+        "type": "object"
+      },
+      "AnomalyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "description": "Saved M1, M2, M3 or M4 run to inspect with physics-based anomaly rules",
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "AnomalyIn",
+        "type": "object"
+      },
       "AuditIn": {
         "additionalProperties": false,
         "properties": {
@@ -229,6 +448,1025 @@
           "post_check_kj"
         ],
         "title": "BalanceOut",
+        "type": "object"
+      },
+      "BiomassImportAutoIn": {
+        "description": "One-shot automatic reading, column/unit/basis detection, and 3-tier validation for CSV/Excel datasets.",
+        "properties": {
+          "allow_hhv_estimation": {
+            "default": true,
+            "title": "Allow Hhv Estimation",
+            "type": "boolean"
+          },
+          "column_mapping": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column Mapping"
+          },
+          "content_base64": {
+            "description": "Base64-encoded CSV, .xlsx or .xls file bytes",
+            "title": "Content Base64",
+            "type": "string"
+          },
+          "default_hhv_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "ar",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Hhv Basis"
+          },
+          "default_proximate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ar",
+                  "db"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Proximate Basis"
+          },
+          "default_ultimate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Ultimate Basis"
+          },
+          "filename": {
+            "maxLength": 260,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          },
+          "skip_duplicates": {
+            "default": true,
+            "title": "Skip Duplicates",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "title": "BiomassImportAutoIn",
+        "type": "object"
+      },
+      "BiomassImportAutoOut": {
+        "properties": {
+          "dataset_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "feedstock_table",
+                  "syngas_timeseries"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "syngas_timeseries when no feedstock columns were found and the headers are those of a measured plant time series (time, gas species, flows, temperatures). Such a file can be registered as a workflow and checked; the biomass modules need a feedstock analysis.",
+            "title": "Dataset Kind"
+          },
+          "missing_required_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Required Fields",
+            "type": "array"
+          },
+          "missing_required_guidance": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Required Guidance",
+            "type": "array"
+          },
+          "needs_manual_mapping": {
+            "default": false,
+            "title": "Needs Manual Mapping",
+            "type": "boolean"
+          },
+          "parsed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BiomassImportParseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "$ref": "#/components/schemas/BiomassImportPreviewOut"
+          }
+        },
+        "required": [
+          "preview"
+        ],
+        "title": "BiomassImportAutoOut",
+        "type": "object"
+      },
+      "BiomassImportBatchOut": {
+        "description": "Multi-batch queued import summary (safe 500-row chunks preserving full dataset accounting).",
+        "properties": {
+          "accepted_rows": {
+            "title": "Accepted Rows",
+            "type": "integer"
+          },
+          "batch_failures": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Batch Failures",
+            "type": "array"
+          },
+          "batch_size": {
+            "title": "Batch Size",
+            "type": "integer"
+          },
+          "duplicate_rows": {
+            "title": "Duplicate Rows",
+            "type": "integer"
+          },
+          "failed_batches": {
+            "title": "Failed Batches",
+            "type": "integer"
+          },
+          "file_sha256": {
+            "default": "",
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "xls"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "import_batches": {
+            "title": "Import Batches",
+            "type": "integer"
+          },
+          "invalid_rows": {
+            "title": "Invalid Rows",
+            "type": "integer"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobOut"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "parse_batches": {
+            "title": "Parse Batches",
+            "type": "integer"
+          },
+          "processed_rows": {
+            "title": "Processed Rows",
+            "type": "integer"
+          },
+          "provenance_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance Summary"
+          },
+          "rejected_rows": {
+            "title": "Rejected Rows",
+            "type": "integer"
+          },
+          "total_input_rows": {
+            "title": "Total Input Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "format",
+          "total_input_rows",
+          "processed_rows",
+          "accepted_rows",
+          "rejected_rows",
+          "invalid_rows",
+          "duplicate_rows",
+          "batch_size",
+          "parse_batches",
+          "import_batches",
+          "failed_batches"
+        ],
+        "title": "BiomassImportBatchOut",
+        "type": "object"
+      },
+      "BiomassImportParseIn": {
+        "description": "CSV, .xlsx or .xls dataset uploaded for validation before batch import.",
+        "properties": {
+          "allow_hhv_estimation": {
+            "default": false,
+            "description": "Opt-in: estimate missing HHV via Channiwala & Parikh (2002) when ultimate analysis is present",
+            "title": "Allow Hhv Estimation",
+            "type": "boolean"
+          },
+          "analysis_mode": {
+            "default": "auto",
+            "description": "Validation scope: auto (validate provided analyses), proximate_only, or proximate_and_ultimate",
+            "enum": [
+              "auto",
+              "proximate_only",
+              "proximate_and_ultimate"
+            ],
+            "title": "Analysis Mode",
+            "type": "string"
+          },
+          "auto_detect_header_units": {
+            "default": true,
+            "description": "Automatically convert recognized metric units declared in column headers with provenance",
+            "title": "Auto Detect Header Units",
+            "type": "boolean"
+          },
+          "check_db_duplicates": {
+            "default": false,
+            "description": "Flag rows that match existing saved biomass runs in the database (informational warning)",
+            "title": "Check Db Duplicates",
+            "type": "boolean"
+          },
+          "column_mapping": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional mapping from uploaded column header to PYROVERSE field key (None = ignore column)",
+            "title": "Column Mapping"
+          },
+          "composition_unit": {
+            "default": "wt%",
+            "description": "Unit of composition columns (must be 'wt%'; unsupported units are rejected)",
+            "title": "Composition Unit",
+            "type": "string"
+          },
+          "content_base64": {
+            "description": "Base64-encoded CSV, .xlsx or .xls file bytes",
+            "title": "Content Base64",
+            "type": "string"
+          },
+          "default_hhv_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "ar",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fallback HHV basis when the uploaded file has no hhv_basis column",
+            "title": "Default Hhv Basis"
+          },
+          "default_proximate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ar",
+                  "db"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fallback proximate basis when the uploaded file has no proximate_basis column",
+            "title": "Default Proximate Basis"
+          },
+          "default_ultimate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fallback ultimate basis when the uploaded file has no ultimate_basis column",
+            "title": "Default Ultimate Basis"
+          },
+          "filename": {
+            "maxLength": 260,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "hhv_unit": {
+            "default": "MJ/kg",
+            "description": "Unit of HHV column ('MJ/kg' or 'kJ/kg', which is converted to MJ/kg with provenance)",
+            "title": "Hhv Unit",
+            "type": "string"
+          },
+          "record_provenance": {
+            "default": true,
+            "description": "Attach source filename, upload date, basis and units to each row's data_source",
+            "title": "Record Provenance",
+            "type": "boolean"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional Excel sheet name (defaults to first sheet)",
+            "title": "Sheet Name"
+          },
+          "skip_duplicates": {
+            "default": true,
+            "description": "Flag duplicate rows within the uploaded file instead of importing duplicates",
+            "title": "Skip Duplicates",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "title": "BiomassImportParseIn",
+        "type": "object"
+      },
+      "BiomassImportParseOut": {
+        "properties": {
+          "accepted_count": {
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "accounting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportAccountingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "available_sheets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Sheets",
+            "type": "array"
+          },
+          "batch_failures": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Batch Failures",
+            "type": "array"
+          },
+          "batch_size": {
+            "default": 500,
+            "title": "Batch Size",
+            "type": "integer"
+          },
+          "batches_processed": {
+            "default": 1,
+            "title": "Batches Processed",
+            "type": "integer"
+          },
+          "critical_count": {
+            "default": 0,
+            "title": "Critical Count",
+            "type": "integer"
+          },
+          "detected_properties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Detected Properties",
+            "type": "array"
+          },
+          "duplicate_count": {
+            "default": 0,
+            "title": "Duplicate Count",
+            "type": "integer"
+          },
+          "failed_batches": {
+            "default": 0,
+            "title": "Failed Batches",
+            "type": "integer"
+          },
+          "file_issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssueOut"
+            },
+            "title": "File Issues",
+            "type": "array"
+          },
+          "file_sha256": {
+            "default": "",
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "file_size_bytes": {
+            "default": 0,
+            "title": "File Size Bytes",
+            "type": "integer"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "xls"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "info_count": {
+            "default": 0,
+            "title": "Info Count",
+            "type": "integer"
+          },
+          "invalid_count": {
+            "title": "Invalid Count",
+            "type": "integer"
+          },
+          "missing_optional_properties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Optional Properties",
+            "type": "array"
+          },
+          "provenance_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance Summary"
+          },
+          "rejected_count": {
+            "title": "Rejected Count",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BiomassImportRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "rows_truncated": {
+            "default": false,
+            "title": "Rows Truncated",
+            "type": "boolean"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          },
+          "total_rows_processed": {
+            "default": 0,
+            "title": "Total Rows Processed",
+            "type": "integer"
+          },
+          "warning_count": {
+            "default": 0,
+            "title": "Warning Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "format",
+          "rows",
+          "accepted_count",
+          "rejected_count",
+          "invalid_count"
+        ],
+        "title": "BiomassImportParseOut",
+        "type": "object"
+      },
+      "BiomassImportPreviewIn": {
+        "description": "CSV, .xlsx or .xls file uploaded to detect columns, data types and preview rows.",
+        "properties": {
+          "content_base64": {
+            "description": "Base64-encoded CSV, .xlsx or .xls file bytes",
+            "title": "Content Base64",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 260,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional Excel sheet name (defaults to first sheet)",
+            "title": "Sheet Name"
+          }
+        },
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "title": "BiomassImportPreviewIn",
+        "type": "object"
+      },
+      "BiomassImportPreviewOut": {
+        "properties": {
+          "accounting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportAccountingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "auto_mapping_complete": {
+            "default": false,
+            "title": "Auto Mapping Complete",
+            "type": "boolean"
+          },
+          "available_sheets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Sheets",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/DetectedColumnOut"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "dataset_kind_hint": {
+            "default": "biomass_feedstock",
+            "enum": [
+              "biomass_feedstock",
+              "syngas_timeseries",
+              "unknown"
+            ],
+            "title": "Dataset Kind Hint",
+            "type": "string"
+          },
+          "detected_composition_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Composition Unit"
+          },
+          "detected_hhv_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "ar",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Hhv Basis"
+          },
+          "detected_hhv_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Hhv Unit"
+          },
+          "detected_properties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Detected Properties",
+            "type": "array"
+          },
+          "detected_proximate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ar",
+                  "db"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Proximate Basis"
+          },
+          "detected_ultimate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Ultimate Basis"
+          },
+          "file_sha256": {
+            "default": "",
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "file_size_bytes": {
+            "title": "File Size Bytes",
+            "type": "integer"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "xls"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "header_row_line": {
+            "default": 1,
+            "title": "Header Row Line",
+            "type": "integer"
+          },
+          "missing_optional_properties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Optional Properties",
+            "type": "array"
+          },
+          "missing_required_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Required Fields",
+            "type": "array"
+          },
+          "missing_required_guidance": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Required Guidance",
+            "type": "array"
+          },
+          "preview_rows": {
+            "items": {
+              "$ref": "#/components/schemas/BiomassImportPreviewRowOut"
+            },
+            "title": "Preview Rows",
+            "type": "array"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          },
+          "target_fields": {
+            "items": {
+              "$ref": "#/components/schemas/ImportTargetFieldOut"
+            },
+            "title": "Target Fields",
+            "type": "array"
+          },
+          "total_rows": {
+            "title": "Total Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "format",
+          "file_size_bytes",
+          "total_rows",
+          "columns",
+          "preview_rows",
+          "target_fields"
+        ],
+        "title": "BiomassImportPreviewOut",
+        "type": "object"
+      },
+      "BiomassImportPreviewRowOut": {
+        "properties": {
+          "cells": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          }
+        },
+        "required": [
+          "line",
+          "cells"
+        ],
+        "title": "BiomassImportPreviewRowOut",
+        "type": "object"
+      },
+      "BiomassImportRowOut": {
+        "properties": {
+          "characterization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CharacterizationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "duplicate_of_line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of Line"
+          },
+          "duplicate_of_sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of Sheet"
+          },
+          "duplicate_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Run Id"
+          },
+          "errors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "object"
+          },
+          "estimated_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Estimated Fields",
+            "type": "array"
+          },
+          "hhv_label": {
+            "title": "Hhv Label",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "module_eligibility": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleEligibilityOut"
+            },
+            "title": "Module Eligibility",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BiomassSampleIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "invalid",
+              "duplicate"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit_conversions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unit Conversions",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line",
+          "name",
+          "status",
+          "detail",
+          "hhv_label"
+        ],
+        "title": "BiomassImportRowOut",
         "type": "object"
       },
       "BiomassSampleIn": {
@@ -574,6 +1812,256 @@
         "title": "BootstrapOut",
         "type": "object"
       },
+      "BoundsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "equivalence_ratio": {
+            "default": [
+              0.01,
+              0.99
+            ],
+            "description": "Equivalence ratio search bounds, within 0.01\u20130.99",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Equivalence Ratio",
+            "type": "array"
+          },
+          "temperature_c": {
+            "default": [
+              600.0,
+              1200.0
+            ],
+            "description": "Gasifier equilibrium temperature search bounds (\u00b0C), within 600\u20131200 \u00b0C",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Temperature C",
+            "type": "array"
+          }
+        },
+        "title": "BoundsIn",
+        "type": "object"
+      },
+      "CandidateOut": {
+        "properties": {
+          "batch": {
+            "title": "Batch",
+            "type": "integer"
+          },
+          "constraints": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constraints"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "flags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flags"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "objectives": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objectives"
+          },
+          "on_front": {
+            "title": "On Front",
+            "type": "boolean"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "reported": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "study_id": {
+            "format": "uuid",
+            "title": "Study Id",
+            "type": "string"
+          },
+          "variables": {
+            "additionalProperties": true,
+            "title": "Variables",
+            "type": "object"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification"
+          },
+          "verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified"
+          }
+        },
+        "required": [
+          "id",
+          "study_id",
+          "ordinal",
+          "batch",
+          "source",
+          "variables",
+          "objectives",
+          "reported",
+          "constraints",
+          "outcome",
+          "failure",
+          "rank",
+          "on_front",
+          "flags",
+          "verified",
+          "verification",
+          "run_id",
+          "created_at"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
+      "CandidatePageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "CandidatePageOut",
+        "type": "object"
+      },
       "CharPropertiesIn": {
         "additionalProperties": false,
         "description": "Measured properties of the ash-free char (decision D-FS-1), needed for route C.",
@@ -853,6 +2341,61 @@
           "status"
         ],
         "title": "ComponentStatus",
+        "type": "object"
+      },
+      "ConstraintsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "max_heat_mj_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G2: Q_max (MJ/kg dry fuel; >= 0 while Q+ is an objective)",
+            "title": "Max Heat Mj Per Kg"
+          },
+          "min_carbon_conversion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G1: X_C,min (0 < X_C,min <= 1)",
+            "title": "Min Carbon Conversion"
+          },
+          "min_gas_lhv_mj_nm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G3: LHV_min (MJ/Nm3 dry gas)",
+            "title": "Min Gas Lhv Mj Nm3"
+          },
+          "min_heat_mj_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "C-G2 (lower): Q_min (MJ/kg dry fuel)",
+            "title": "Min Heat Mj Per Kg"
+          }
+        },
+        "title": "ConstraintsIn",
         "type": "object"
       },
       "CorrelationReferenceOut": {
@@ -1149,6 +2692,107 @@
           "curations"
         ],
         "title": "DatasetsOut",
+        "type": "object"
+      },
+      "DetectedColumnOut": {
+        "properties": {
+          "detected_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Basis"
+          },
+          "detected_type": {
+            "enum": [
+              "number",
+              "text",
+              "mixed",
+              "empty"
+            ],
+            "title": "Detected Type",
+            "type": "string"
+          },
+          "detected_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Unit"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "match_confidence": {
+            "default": "none",
+            "enum": [
+              "high",
+              "medium",
+              "none"
+            ],
+            "title": "Match Confidence",
+            "type": "string"
+          },
+          "match_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Reason"
+          },
+          "missing_count": {
+            "title": "Missing Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "non_empty_count": {
+            "title": "Non Empty Count",
+            "type": "integer"
+          },
+          "sample_values": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sample Values",
+            "type": "array"
+          },
+          "suggested_field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Field"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "detected_type",
+          "non_empty_count",
+          "missing_count",
+          "sample_values"
+        ],
+        "title": "DetectedColumnOut",
         "type": "object"
       },
       "DomainOut": {
@@ -1560,6 +3204,111 @@
           "points"
         ],
         "title": "EvaluationOut",
+        "type": "object"
+      },
+      "ExperimentalComparisonRowOut": {
+        "properties": {
+          "biomass": {
+            "title": "Biomass",
+            "type": "string"
+          },
+          "equivalence_ratio": {
+            "title": "Equivalence Ratio",
+            "type": "number"
+          },
+          "exp_ch4_pct": {
+            "title": "Exp Ch4 Pct",
+            "type": "number"
+          },
+          "exp_co2_pct": {
+            "title": "Exp Co2 Pct",
+            "type": "number"
+          },
+          "exp_co_pct": {
+            "title": "Exp Co Pct",
+            "type": "number"
+          },
+          "exp_gas_yield": {
+            "title": "Exp Gas Yield",
+            "type": "number"
+          },
+          "exp_h2_pct": {
+            "title": "Exp H2 Pct",
+            "type": "number"
+          },
+          "hhv_mj_kg": {
+            "title": "Hhv Mj Kg",
+            "type": "number"
+          },
+          "mass_residual": {
+            "title": "Mass Residual",
+            "type": "number"
+          },
+          "row_index": {
+            "title": "Row Index",
+            "type": "integer"
+          },
+          "sim_cge_lhv_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sim Cge Lhv Pct"
+          },
+          "sim_ch4_pct": {
+            "title": "Sim Ch4 Pct",
+            "type": "number"
+          },
+          "sim_co2_pct": {
+            "title": "Sim Co2 Pct",
+            "type": "number"
+          },
+          "sim_co_pct": {
+            "title": "Sim Co Pct",
+            "type": "number"
+          },
+          "sim_gas_yield": {
+            "title": "Sim Gas Yield",
+            "type": "number"
+          },
+          "sim_h2_pct": {
+            "title": "Sim H2 Pct",
+            "type": "number"
+          },
+          "steam_to_biomass": {
+            "title": "Steam To Biomass",
+            "type": "number"
+          },
+          "temperature_c": {
+            "title": "Temperature C",
+            "type": "number"
+          }
+        },
+        "required": [
+          "row_index",
+          "biomass",
+          "temperature_c",
+          "equivalence_ratio",
+          "steam_to_biomass",
+          "hhv_mj_kg",
+          "exp_h2_pct",
+          "sim_h2_pct",
+          "exp_co_pct",
+          "sim_co_pct",
+          "exp_co2_pct",
+          "sim_co2_pct",
+          "exp_ch4_pct",
+          "sim_ch4_pct",
+          "exp_gas_yield",
+          "sim_gas_yield",
+          "sim_cge_lhv_pct",
+          "mass_residual"
+        ],
+        "title": "ExperimentalComparisonRowOut",
         "type": "object"
       },
       "FeatureCandidateOut": {
@@ -2936,6 +4685,88 @@
         "title": "GasificationOut",
         "type": "object"
       },
+      "GasificationValidationOut": {
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "doi": {
+            "title": "Doi",
+            "type": "string"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/SpeciesMetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "n_feedstocks": {
+            "title": "N Feedstocks",
+            "type": "integer"
+          },
+          "n_runs": {
+            "title": "N Runs",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentalComparisonRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "title",
+          "citation",
+          "doi",
+          "license",
+          "file_sha256",
+          "model_id",
+          "model_version",
+          "n_runs",
+          "n_feedstocks",
+          "metrics",
+          "rows",
+          "limitations"
+        ],
+        "title": "GasificationValidationOut",
+        "type": "object"
+      },
       "GasifierConditionsIn": {
         "additionalProperties": false,
         "properties": {
@@ -3272,6 +5103,14 @@
       },
       "HhvPredictOut": {
         "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "dataset_sha256": {
+            "title": "Dataset Sha256",
+            "type": "string"
+          },
           "domain_notes": {
             "items": {
               "type": "string"
@@ -3337,6 +5176,10 @@
             "title": "Reference Cp Mj Kg",
             "type": "number"
           },
+          "selected_algorithm": {
+            "title": "Selected Algorithm",
+            "type": "string"
+          },
           "source": {
             "title": "Source",
             "type": "string"
@@ -3356,6 +5199,9 @@
         "required": [
           "model_id",
           "model_version",
+          "dataset",
+          "dataset_sha256",
+          "selected_algorithm",
           "provenance",
           "hhv_mj_kg",
           "lower_mj_kg",
@@ -3437,6 +5283,14 @@
       },
       "HhvProximatePredictOut": {
         "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "dataset_sha256": {
+            "title": "Dataset Sha256",
+            "type": "string"
+          },
           "domain_notes": {
             "items": {
               "type": "string"
@@ -3506,6 +5360,10 @@
             "title": "Reference Mj Kg",
             "type": "number"
           },
+          "selected_algorithm": {
+            "title": "Selected Algorithm",
+            "type": "string"
+          },
           "source": {
             "title": "Source",
             "type": "string"
@@ -3525,6 +5383,9 @@
         "required": [
           "model_id",
           "model_version",
+          "dataset",
+          "dataset_sha256",
+          "selected_algorithm",
           "provenance",
           "hhv_mj_kg",
           "lower_mj_kg",
@@ -3582,6 +5443,222 @@
           "negative"
         ],
         "title": "ImpliedOut",
+        "type": "object"
+      },
+      "ImportAccountingOut": {
+        "description": "Every row of the uploaded file accounted for: read, blank, header, data; and the repairs made to the header.",
+        "properties": {
+          "accepted_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Rows"
+          },
+          "blank_rows_skipped": {
+            "default": 0,
+            "title": "Blank Rows Skipped",
+            "type": "integer"
+          },
+          "data_rows": {
+            "default": 0,
+            "title": "Data Rows",
+            "type": "integer"
+          },
+          "duplicate_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Rows"
+          },
+          "header_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Header Notes",
+            "type": "array"
+          },
+          "header_rows": {
+            "default": 0,
+            "title": "Header Rows",
+            "type": "integer"
+          },
+          "invalid_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalid Rows"
+          },
+          "reconciled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "accepted + rejected + invalid + duplicate rows equal the data rows read (parse only)",
+            "title": "Reconciled"
+          },
+          "rejected_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected Rows"
+          },
+          "rows_read": {
+            "default": 0,
+            "title": "Rows Read",
+            "type": "integer"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/ImportSheetOut"
+            },
+            "title": "Sheets",
+            "type": "array"
+          },
+          "title_rows": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Title Rows",
+            "type": "array"
+          }
+        },
+        "title": "ImportAccountingOut",
+        "type": "object"
+      },
+      "ImportSheetOut": {
+        "description": "What became of one worksheet: main table, appended to it, or not combined (with the reason).",
+        "properties": {
+          "blank_rows": {
+            "default": 0,
+            "title": "Blank Rows",
+            "type": "integer"
+          },
+          "data_rows": {
+            "default": 0,
+            "title": "Data Rows",
+            "type": "integer"
+          },
+          "header_rows": {
+            "default": 0,
+            "title": "Header Rows",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "continuation",
+              "not_combined",
+              "not_selected"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "rows_read": {
+            "default": 0,
+            "title": "Rows Read",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "ImportSheetOut",
+        "type": "object"
+      },
+      "ImportTargetFieldOut": {
+        "properties": {
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "number",
+              "choice"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "help"
+        ],
+        "title": "ImportTargetFieldOut",
         "type": "object"
       },
       "IntervalOut": {
@@ -4344,6 +6421,120 @@
         "title": "ModelsOut",
         "type": "object"
       },
+      "ModuleEligibilityOut": {
+        "description": "Explains whether a downstream module (M1\u2013M8) can run for a given feedstock row.",
+        "properties": {
+          "estimation_available": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimation Available"
+          },
+          "missing_properties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Properties",
+            "type": "array"
+          },
+          "module": {
+            "title": "Module",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "applicable",
+              "warning",
+              "blocked",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "status",
+          "reason"
+        ],
+        "title": "ModuleEligibilityOut",
+        "type": "object"
+      },
+      "ModuleStatusOut": {
+        "properties": {
+          "elapsed_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed S"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "module": {
+            "title": "Module",
+            "type": "string"
+          },
+          "run_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Run Ids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "warning",
+              "blocked",
+              "failed",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "label",
+          "status",
+          "message"
+        ],
+        "title": "ModuleStatusOut",
+        "type": "object"
+      },
       "NoVerifiedRecord": {
         "properties": {
           "feedstock_type": {
@@ -4505,6 +6696,93 @@
           "assumptions"
         ],
         "title": "OperationOut",
+        "type": "object"
+      },
+      "OptimizeCatalogOut": {
+        "properties": {
+          "agents": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "algorithm": {
+            "additionalProperties": true,
+            "title": "Algorithm",
+            "type": "object"
+          },
+          "budget": {
+            "additionalProperties": true,
+            "title": "Budget",
+            "type": "object"
+          },
+          "constraints": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "fixed_inputs": {
+            "additionalProperties": true,
+            "title": "Fixed Inputs",
+            "type": "object"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "objectives": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "scan_feeds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scan Feeds",
+            "type": "array"
+          },
+          "study_types": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Study Types",
+            "type": "array"
+          },
+          "variables": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Variables",
+            "type": "array"
+          }
+        },
+        "required": [
+          "study_types",
+          "agents",
+          "fixed_inputs",
+          "variables",
+          "objectives",
+          "constraints",
+          "algorithm",
+          "budget",
+          "scan_feeds",
+          "notes"
+        ],
+        "title": "OptimizeCatalogOut",
         "type": "object"
       },
       "OverviewOut": {
@@ -5356,6 +7634,26 @@
         "title": "SankeyOut",
         "type": "object"
       },
+      "SaveCandidateRunIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "SaveCandidateRunIn",
+        "type": "object"
+      },
       "ScreenedOut": {
         "properties": {
           "location": {
@@ -5698,6 +7996,44 @@
         "title": "SourceSummaryOut",
         "type": "object"
       },
+      "SpeciesMetricOut": {
+        "properties": {
+          "mae": {
+            "title": "Mae",
+            "type": "number"
+          },
+          "mean_bias": {
+            "title": "Mean Bias",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "rmse": {
+            "title": "Rmse",
+            "type": "number"
+          },
+          "species": {
+            "title": "Species",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "species",
+          "unit",
+          "n",
+          "mae",
+          "rmse",
+          "mean_bias"
+        ],
+        "title": "SpeciesMetricOut",
+        "type": "object"
+      },
       "StreamOut": {
         "properties": {
           "components_kg_h": {
@@ -5813,6 +8149,407 @@
           "stream_id"
         ],
         "title": "StreamRef",
+        "type": "object"
+      },
+      "StudyCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "default": "air",
+            "enum": [
+              "air",
+              "oxygen"
+            ],
+            "title": "Agent",
+            "type": "string"
+          },
+          "algorithm": {
+            "$ref": "#/components/schemas/AlgorithmIn"
+          },
+          "ash_cp_kj_kg_k": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ash Cp Kj Kg K"
+          },
+          "bounds": {
+            "$ref": "#/components/schemas/BoundsIn"
+          },
+          "constraints": {
+            "$ref": "#/components/schemas/ConstraintsIn"
+          },
+          "feed_run_id": {
+            "description": "Saved M1 biomass characterization run (must have ultimate analysis & HHV)",
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "study_type": {
+            "const": "G1",
+            "default": "G1",
+            "title": "Study Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "feed_run_id"
+        ],
+        "title": "StudyCreateIn",
+        "type": "object"
+      },
+      "StudyCreateOut": {
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "study": {
+            "$ref": "#/components/schemas/StudyOut"
+          }
+        },
+        "required": [
+          "study",
+          "job_id"
+        ],
+        "title": "StudyCreateOut",
+        "type": "object"
+      },
+      "StudyOut": {
+        "properties": {
+          "algorithm": {
+            "additionalProperties": true,
+            "title": "Algorithm",
+            "type": "object"
+          },
+          "cancel_requested": {
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "code_version": {
+            "title": "Code Version",
+            "type": "string"
+          },
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "feed_run_id": {
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "hhv_provenance": {
+            "title": "Hhv Provenance",
+            "type": "string"
+          },
+          "hypervolume_history": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypervolume History"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "last_progress_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Progress At"
+          },
+          "model_versions": {
+            "additionalProperties": true,
+            "title": "Model Versions",
+            "type": "object"
+          },
+          "n_evaluations": {
+            "title": "N Evaluations",
+            "type": "integer"
+          },
+          "n_failed": {
+            "title": "N Failed",
+            "type": "integer"
+          },
+          "n_feasible": {
+            "title": "N Feasible",
+            "type": "integer"
+          },
+          "n_refused": {
+            "title": "N Refused",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pymoo_version": {
+            "title": "Pymoo Version",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "study_type": {
+            "title": "Study Type",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "termination_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termination Reason"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "study_type",
+          "status",
+          "feed_run_id",
+          "hhv_provenance",
+          "job_id",
+          "cancel_requested",
+          "n_evaluations",
+          "n_feasible",
+          "n_refused",
+          "n_failed",
+          "termination_reason",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "config",
+          "algorithm",
+          "model_versions",
+          "code_version",
+          "pymoo_version",
+          "last_progress_at",
+          "hypervolume_history",
+          "summary",
+          "error"
+        ],
+        "title": "StudyOut",
+        "type": "object"
+      },
+      "StudySummaryOut": {
+        "properties": {
+          "cancel_requested": {
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feed_run_id": {
+            "format": "uuid",
+            "title": "Feed Run Id",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "hhv_provenance": {
+            "title": "Hhv Provenance",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "n_evaluations": {
+            "title": "N Evaluations",
+            "type": "integer"
+          },
+          "n_failed": {
+            "title": "N Failed",
+            "type": "integer"
+          },
+          "n_feasible": {
+            "title": "N Feasible",
+            "type": "integer"
+          },
+          "n_refused": {
+            "title": "N Refused",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "study_type": {
+            "title": "Study Type",
+            "type": "string"
+          },
+          "termination_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termination Reason"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "study_type",
+          "status",
+          "feed_run_id",
+          "hhv_provenance",
+          "job_id",
+          "cancel_requested",
+          "n_evaluations",
+          "n_feasible",
+          "n_refused",
+          "n_failed",
+          "termination_reason",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "StudySummaryOut",
         "type": "object"
       },
       "SubsetOut": {
@@ -7100,6 +9837,64 @@
         "title": "UnitOut",
         "type": "object"
       },
+      "ValidationIssueOut": {
+        "description": "Structured validation finding classified into critical, warning, or info.",
+        "properties": {
+          "affected_modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Affected Modules",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "estimation_available": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimation Available"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "warning",
+              "info"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "title": "ValidationIssueOut",
+        "type": "object"
+      },
       "ValidationOut": {
         "properties": {
           "folds": {
@@ -7134,6 +9929,580 @@
           "r2_mean"
         ],
         "title": "ValidationOut",
+        "type": "object"
+      },
+      "WorkflowConfigIn": {
+        "description": "Optional engineering operating conditions for the automated M0\u2013M8 pipeline.",
+        "properties": {
+          "allow_hhv_estimation": {
+            "default": true,
+            "description": "Apply Channiwala & Parikh (2002) correlation when HHV is missing and ultimate C/H are present",
+            "title": "Allow Hhv Estimation",
+            "type": "boolean"
+          },
+          "feed_rate_kg_h": {
+            "default": 100.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Feed Rate Kg H",
+            "type": "number"
+          },
+          "gasification_agent": {
+            "default": "air",
+            "enum": [
+              "air",
+              "oxygen",
+              "steam",
+              "air_steam"
+            ],
+            "title": "Gasification Agent",
+            "type": "string"
+          },
+          "gasification_equivalence_ratio": {
+            "default": 0.28,
+            "exclusiveMinimum": 0.05,
+            "maximum": 1.0,
+            "title": "Gasification Equivalence Ratio",
+            "type": "number"
+          },
+          "gasification_pressure_kpa": {
+            "default": 101.325,
+            "maximum": 3000.0,
+            "minimum": 50.0,
+            "title": "Gasification Pressure Kpa",
+            "type": "number"
+          },
+          "gasification_steam_to_biomass": {
+            "default": 0.5,
+            "exclusiveMinimum": 0.0,
+            "maximum": 5.0,
+            "title": "Gasification Steam To Biomass",
+            "type": "number"
+          },
+          "gasification_temperature_c": {
+            "default": 850.0,
+            "maximum": 1200.0,
+            "minimum": 600.0,
+            "title": "Gasification Temperature C",
+            "type": "number"
+          },
+          "max_optimization_feedstocks": {
+            "default": 1,
+            "description": "Maximum eligible feedstocks to run M8 NSGA-II optimization on",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Max Optimization Feedstocks",
+            "type": "integer"
+          },
+          "max_simulation_feedstocks": {
+            "default": 25,
+            "description": "Maximum feedstocks to run full M2\u2013M6 process simulations on (all valid rows still run M1 + M7)",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Max Simulation Feedstocks",
+            "type": "integer"
+          },
+          "optimization_agent": {
+            "default": "air",
+            "enum": [
+              "air",
+              "oxygen"
+            ],
+            "title": "Optimization Agent",
+            "type": "string"
+          },
+          "optimization_n_gen": {
+            "default": 3,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Optimization N Gen",
+            "type": "integer"
+          },
+          "optimization_pop_size": {
+            "default": 12,
+            "maximum": 100.0,
+            "minimum": 12.0,
+            "title": "Optimization Pop Size",
+            "type": "integer"
+          },
+          "pyrolysis_heating_rate_k_min": {
+            "default": 10.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000.0,
+            "title": "Pyrolysis Heating Rate K Min",
+            "type": "number"
+          },
+          "pyrolysis_hold_min": {
+            "default": 30.0,
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Pyrolysis Hold Min",
+            "type": "number"
+          },
+          "pyrolysis_t0_c": {
+            "default": 25.0,
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Pyrolysis T0 C",
+            "type": "number"
+          },
+          "pyrolysis_tf_c": {
+            "default": 375.0,
+            "maximum": 450.0,
+            "minimum": 300.0,
+            "title": "Pyrolysis Tf C",
+            "type": "number"
+          },
+          "run_optimization": {
+            "default": true,
+            "title": "Run Optimization",
+            "type": "boolean"
+          },
+          "skip_duplicates": {
+            "default": true,
+            "title": "Skip Duplicates",
+            "type": "boolean"
+          }
+        },
+        "title": "WorkflowConfigIn",
+        "type": "object"
+      },
+      "WorkflowCreateIn": {
+        "description": "Upload a biomass CSV/Excel dataset and trigger the automated M0\u2013M8 pipeline.",
+        "properties": {
+          "column_mapping": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column Mapping"
+          },
+          "config": {
+            "$ref": "#/components/schemas/WorkflowConfigIn"
+          },
+          "content_base64": {
+            "description": "Base64-encoded .csv, .xlsx, or .xls file bytes",
+            "title": "Content Base64",
+            "type": "string"
+          },
+          "default_hhv_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "ar",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Hhv Basis"
+          },
+          "default_proximate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ar",
+                  "db"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Proximate Basis"
+          },
+          "default_ultimate_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "db",
+                  "daf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Ultimate Basis"
+          },
+          "filename": {
+            "maxLength": 260,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          }
+        },
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "title": "WorkflowCreateIn",
+        "type": "object"
+      },
+      "WorkflowOut": {
+        "properties": {
+          "accepted_feedstocks": {
+            "default": 0,
+            "title": "Accepted Feedstocks",
+            "type": "integer"
+          },
+          "code_version": {
+            "title": "Code Version",
+            "type": "string"
+          },
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_stage": {
+            "title": "Current Stage",
+            "type": "string"
+          },
+          "dataset_summary": {
+            "additionalProperties": true,
+            "title": "Dataset Summary",
+            "type": "object"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "file_format": {
+            "title": "File Format",
+            "type": "string"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "module_statuses": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleStatusOut"
+            },
+            "title": "Module Statuses",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "number"
+          },
+          "results": {
+            "additionalProperties": true,
+            "title": "Results",
+            "type": "object"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "completed_with_warnings",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total_rows": {
+            "default": 0,
+            "title": "Total Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "filename",
+          "file_format",
+          "file_sha256",
+          "status",
+          "current_stage",
+          "progress",
+          "code_version",
+          "created_at"
+        ],
+        "title": "WorkflowOut",
+        "type": "object"
+      },
+      "WorkflowRetryIn": {
+        "description": "Retry failed/blocked or selected modules of a workflow.",
+        "properties": {
+          "config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowConfigIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional updated operating config for the retry"
+          },
+          "modules": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional list of module codes (e.g. ['M4', 'M8']) to retry; omit to retry failed/incomplete modules",
+            "title": "Modules"
+          }
+        },
+        "title": "WorkflowRetryIn",
+        "type": "object"
+      },
+      "WorkflowSummaryOut": {
+        "properties": {
+          "accepted_feedstocks": {
+            "default": 0,
+            "title": "Accepted Feedstocks",
+            "type": "integer"
+          },
+          "code_version": {
+            "title": "Code Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_stage": {
+            "title": "Current Stage",
+            "type": "string"
+          },
+          "file_format": {
+            "title": "File Format",
+            "type": "string"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "module_statuses": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleStatusOut"
+            },
+            "title": "Module Statuses",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "number"
+          },
+          "sheet_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Name"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "completed_with_warnings",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total_rows": {
+            "default": 0,
+            "title": "Total Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "filename",
+          "file_format",
+          "file_sha256",
+          "status",
+          "current_stage",
+          "progress",
+          "code_version",
+          "created_at"
+        ],
+        "title": "WorkflowSummaryOut",
         "type": "object"
       }
     }
@@ -7196,6 +10565,318 @@
         "summary": "Characterize Sample",
         "tags": [
           "biomass"
+        ]
+      }
+    },
+    "/api/v1/biomass/import/auto": {
+      "post": {
+        "description": "Automatically detect columns, units, bases, and run full 3-tier validation without saving runs.",
+        "operationId": "auto_analyze_biomass_import_api_v1_biomass_import_auto_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BiomassImportAutoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiomassImportAutoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Auto Analyze Biomass Import",
+        "tags": [
+          "biomass"
+        ]
+      }
+    },
+    "/api/v1/biomass/import/batch": {
+      "post": {
+        "description": "Validate any CSV/Excel dataset and enqueue all accepted rows in safe 500-row worker batches.",
+        "operationId": "submit_biomass_import_batches_api_v1_biomass_import_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BiomassImportParseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiomassImportBatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Submit Biomass Import Batches",
+        "tags": [
+          "biomass"
+        ]
+      }
+    },
+    "/api/v1/biomass/import/parse": {
+      "post": {
+        "description": "Parse, map and validate a CSV or Excel (.xlsx, .xls) biomass dataset without saving runs.",
+        "operationId": "parse_biomass_import_api_v1_biomass_import_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BiomassImportParseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiomassImportParseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Parse Biomass Import",
+        "tags": [
+          "biomass"
+        ]
+      }
+    },
+    "/api/v1/biomass/import/preview": {
+      "post": {
+        "description": "Read a CSV, .xlsx or .xls dataset, detect column names/types, suggest mappings and preview rows.",
+        "operationId": "preview_biomass_import_api_v1_biomass_import_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BiomassImportPreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiomassImportPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Preview Biomass Import",
+        "tags": [
+          "biomass"
+        ]
+      }
+    },
+    "/api/v1/biomass/import/template.xlsx": {
+      "get": {
+        "description": "Header-only Excel (.xlsx) workbook template for batch biomass import.",
+        "operationId": "biomass_import_template_xlsx_api_v1_biomass_import_template_xlsx_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Biomass Import Template Xlsx",
+        "tags": [
+          "biomass"
+        ]
+      }
+    },
+    "/api/v1/calc/anomaly": {
+      "post": {
+        "description": "Physics-based diagnostic anomaly checks on a saved M1, M2, M3 or M4 run (decision A-2).",
+        "operationId": "anomaly_check_api_v1_calc_anomaly_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnomalyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Anomaly Check",
+        "tags": [
+          "calculations"
         ]
       }
     },
@@ -8062,6 +11743,515 @@
         ]
       }
     },
+    "/api/v1/optimize/catalog": {
+      "get": {
+        "description": "Study types, agents, bounds, approved objective pair, constraint scales and algorithm defaults (M8).",
+        "operationId": "catalog_api_v1_optimize_catalog_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizeCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Catalog",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/optimize/studies": {
+      "get": {
+        "operationId": "list_studies_api_v1_optimize_studies_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StudySummaryOut"
+                  },
+                  "title": "Response List Studies Api V1 Optimize Studies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "List Studies",
+        "tags": [
+          "optimization"
+        ]
+      },
+      "post": {
+        "description": "Validate configuration, create study and background job, and enqueue (returns 503 if queue is down).",
+        "operationId": "create_study_api_v1_optimize_studies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyCreateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Create Study",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/optimize/studies/{study_id}": {
+      "get": {
+        "operationId": "get_study_api_v1_optimize_studies__study_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Get Study",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/optimize/studies/{study_id}/cancel": {
+      "post": {
+        "description": "Request cooperative cancellation of a queued or running optimization study (D-OP-19).",
+        "operationId": "cancel_study_api_v1_optimize_studies__study_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Cancel Study",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/optimize/studies/{study_id}/candidates": {
+      "get": {
+        "operationId": "list_candidates_api_v1_optimize_studies__study_id__candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "on_front",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "On Front"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verified",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verified"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "flag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Flag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "batch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Batch"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "List Candidates",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/optimize/studies/{study_id}/candidates/{candidate_id}/run": {
+      "post": {
+        "description": "Save a verified Pareto candidate as a normal M4 gasification simulation run (D-OP-18).",
+        "operationId": "save_candidate_run_api_v1_optimize_studies__study_id__candidates__candidate_id__run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SaveCandidateRunIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Save Candidate Run",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
     "/api/v1/overview": {
       "get": {
         "operationId": "overview_api_v1_overview_get",
@@ -8712,6 +12902,165 @@
         ]
       }
     },
+    "/api/v1/runs/{run_id}/export/csv": {
+      "get": {
+        "operationId": "export_run_csv_api_v1_runs__run_id__export_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Export Run Csv",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/export/pdf": {
+      "get": {
+        "operationId": "export_run_pdf_api_v1_runs__run_id__export_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Export Run Pdf",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/export/xlsx": {
+      "get": {
+        "operationId": "export_run_xlsx_api_v1_runs__run_id__export_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Export Run Xlsx",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
     "/api/v1/twin/objectives": {
       "post": {
         "description": "G1 objectives and optional constraints of one gasifier state (M8 evaluator). No search is run.",
@@ -8927,6 +13276,456 @@
         "summary": "Twin",
         "tags": [
           "twin"
+        ]
+      }
+    },
+    "/api/v1/validation/gasification": {
+      "get": {
+        "description": "Compare verified M4 0-D Gibbs equilibrium against the 30-run Gil et al. (2022) Zenodo 7358117 dataset.",
+        "operationId": "gasification_validation_benchmark_api_v1_validation_gasification_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GasificationValidationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Gasification Validation Benchmark",
+        "tags": [
+          "validation"
+        ]
+      }
+    },
+    "/api/v1/workflows": {
+      "get": {
+        "description": "List saved automated M0\u2013M8 workflows, newest first.",
+        "operationId": "get_workflows_api_v1_workflows_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowSummaryOut"
+                  },
+                  "title": "Response Get Workflows Api V1 Workflows Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Get Workflows",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "description": "Upload a biomass CSV/Excel dataset, validate it, and execute all applicable M0\u2013M8 modules.",
+        "operationId": "start_workflow_api_v1_workflows_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Start Workflow",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/api/v1/workflows/{workflow_id}": {
+      "get": {
+        "description": "Return full status, validation report, module statuses, and traceable M1\u2013M8 results of a workflow.",
+        "operationId": "get_workflow_detail_api_v1_workflows__workflow_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Get Workflow Detail",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/api/v1/workflows/{workflow_id}/export/csv": {
+      "get": {
+        "operationId": "export_workflow_csv_api_v1_workflows__workflow_id__export_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Export Workflow Csv",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/workflows/{workflow_id}/export/pdf": {
+      "get": {
+        "operationId": "export_workflow_pdf_api_v1_workflows__workflow_id__export_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Export Workflow Pdf",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/workflows/{workflow_id}/export/xlsx": {
+      "get": {
+        "operationId": "export_workflow_xlsx_api_v1_workflows__workflow_id__export_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Export Workflow Xlsx",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/v1/workflows/{workflow_id}/retry": {
+      "post": {
+        "description": "Retry failed, blocked, or selected modules of a saved workflow without losing completed results.",
+        "operationId": "retry_workflow_endpoint_api_v1_workflows__workflow_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowRetryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Retry Workflow Endpoint",
+        "tags": [
+          "workflows"
         ]
       }
     }

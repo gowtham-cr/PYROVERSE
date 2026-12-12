@@ -67,6 +67,7 @@ def test_prediction_is_labelled_ml_with_interval_and_reference(client, ready):
     assert r.status_code == 200, r.text
     p = r.json()
     assert p["provenance"] == "ml_prediction" and p["level"] == pytest.approx(0.9)
+    assert p["dataset"] == "hhv_ultimate_v1" and len(p["dataset_sha256"]) == 64 and p["selected_algorithm"]
     assert p["lower_mj_kg"] < p["hhv_mj_kg"] < p["upper_mj_kg"] and p["in_domain"]
     assert p["measured_hhv_mj_kg_db"] is None and p["source"] == "entered composition"
     assert any("not used by any engineering model" in w for w in p["warnings"])
@@ -98,6 +99,7 @@ def test_proximate_prediction_is_labelled_ml_with_interval_and_reference(client,
     assert r.status_code == 200, r.text
     p = r.json()
     assert p["provenance"] == "ml_prediction" and p["model_id"] == "ml.hhv_proximate.baseline"
+    assert p["dataset"] == "hhv_proximate_v1" and len(p["dataset_sha256"]) == 64 and p["selected_algorithm"]
     assert p["lower_mj_kg"] < p["hhv_mj_kg"] < p["upper_mj_kg"] and p["in_domain"]
     assert p["reference_mj_kg"] == pytest.approx(0.3536 * 17 + 0.1559 * 78 - 0.0078 * 5)
     assert "Parikh" in p["reference_label"] and p["source"] == "entered proximate analysis"

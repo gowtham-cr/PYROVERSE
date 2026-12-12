@@ -5,17 +5,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TwinOut, TwinTimeline } from "../../api/client";
 import { routes } from "../../app/App";
 import { HEALTHY, mockApi } from "../../test/fetchMock";
-import { layout, particleCounts, sampleTimeline, temperatureColor } from "./twinModel";
+import { sampleTimeline, temperatureColor } from "./twinModel";
 
-// WebGL is not available in jsdom: the scenes are replaced by markers that expose what they were given.
+// WebGL is not available in jsdom: the scene is replaced by a marker that exposes what it was given.
 vi.mock("./PlantScene", () => ({
-  PlantScene: (p: { units: { id: string }[]; playbackTemperature: Record<string, number> }) => (
+  PlantScene: (p: { units: { id: string }[]; streams: unknown[] | null; preview: string; playbackTemperature: Record<string, number> }) => (
     <div data-testid="plant-scene">
-      {p.units.map((u) => u.id).join(",")} · playback {JSON.stringify(p.playbackTemperature)}
+      {p.units.map((u) => u.id).join(",")} · streams {p.streams === null ? "none" : p.streams.length} · preview {p.preview} · playback {JSON.stringify(p.playbackTemperature)}
     </div>
   ),
 }));
-vi.mock("./ReactorScene", async (orig) => ({ ...(await orig<typeof import("./ReactorScene")>()), ReactorScene: () => <div data-testid="reactor-scene" /> }));
 vi.mock("../../charts/Chart", () => ({ Chart: ({ label }: { label: string }) => <div data-testid="chart">{label}</div> }));
 
 const RUN = "11111111-1111-1111-1111-111111111111";
@@ -94,21 +93,6 @@ describe("twin display mappings", () => {
     expect(temperatureColor(null, [25, 1200])).toBe("#64748b");
   });
 
-  it("gives particle counts proportional to mass flow, at least one per flowing stream", () => {
-    const c = particleCounts(TWIN.streams);
-    expect(c.S1).toBe(28);
-    expect(c.S5).toBe(21);
-    expect(c.S4).toBe(7);
-  });
-
-  it("lays units out in flow order", () => {
-    const n = Object.fromEntries(layout(TWIN.units, TWIN.streams).map((x) => [x.id, x]));
-    expect(n.Feedstock!.x).toBeLessThan(n["R-201"]!.x);
-    expect(n["R-201"]!.x).toBeLessThan(n["S-202"]!.x);
-    expect(n["S-202"]!.x).toBeLessThan(n["Char collection"]!.x);
-    expect(n.Feedstock!.kind).toBe("source");
-  });
-
   it("interpolates the stored time series linearly between computed points", () => {
     const s = sampleTimeline(TIMELINE, 5);
     expect(s.temperature_c).toBeCloseTo(75);
@@ -128,11 +112,42 @@ describe("digital twin page", { timeout: 30000 }, () => {
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith(`/api/v1/twin/${RUN}`))).toBe(true);
   });
 
-  it("shows the conceptual gasifier until a run is selected", async () => {
+  it("shows the plant without data until a run is selected, with route outlines and placeholders", async () => {
     mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS });
     renderAt();
-    expect(await screen.findByTestId("reactor-scene", {}, { timeout: 15000 })).toBeInTheDocument();
-    expect(screen.getByText(/No simulation data/)).toBeInTheDocument();
+    const scene = await screen.findByTestId("plant-scene", {}, { timeout: 15000 });
+    expect(scene).toHaveTextContent("streams none · preview all");
+    expect(screen.getByTestId("twin-status")).toHaveTextContent("No simulation data");
+    expect(screen.queryByLabelText("Temperature colour scale")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Play/ })).not.toBeInTheDocument();
+
+    // Outline a route: equipment outside it is marked, equipment without a model says so.
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: /Route outline/ })).getByRole("radio", { name: "A" }));
+    expect(scene).toHaveTextContent("preview A");
+    const list = screen.getByRole("list", { name: "Equipment and lines" });
+    expect(within(list).getByRole("button", { name: /^R-201/ })).toHaveTextContent("not in route");
+    fireEvent.click(within(list).getByRole("button", { name: /^G-401/ }));
+    expect(screen.getByTestId("twin-inspector")).toHaveTextContent("No simulation data");
+    expect(screen.getByTestId("twin-selected-card")).toHaveTextContent("No simulation data: select a saved run.");
+  });
+
+  it("shows equipment without a model as a pass-through of the computed stream, never with values of its own", async () => {
+    mockApi({ "GET /api/v1/health": HEALTHY, "GET /api/v1/runs": RUNS, [`GET /api/v1/twin/${RUN}`]: TWIN });
+    renderAt(`/twin?run=${RUN}`);
+    await screen.findByTestId("plant-scene", {}, { timeout: 15000 });
+    const list = await screen.findByRole("list", { name: "Equipment and lines" });
+    fireEvent.click(within(list).getByRole("button", { name: /^D-101/ }));
+    const insp = screen.getByTestId("twin-inspector");
+    expect(insp).toHaveTextContent("Not modelled · stream passes unchanged");
+    expect(insp).toHaveTextContent("Passing through (unchanged)");
+    expect(insp).toHaveTextContent("S1");
+    // The information panel shows the computed stream, and no pressure: none is modelled there.
+    const card = screen.getByTestId("twin-selected-card");
+    expect(card).toHaveTextContent("S1 flow");
+    expect(card).toHaveTextContent("not modelled");
+    // Gasification equipment is outside route B.
+    fireEvent.click(within(list).getByRole("button", { name: /^R-301/ }));
+    expect(screen.getByTestId("twin-inspector")).toHaveTextContent("Route B does not use this equipment.");
   });
 
   it("drives the plant twin from a saved run: badges, inspector, playback", async () => {
@@ -141,9 +156,13 @@ describe("digital twin page", { timeout: 30000 }, () => {
     const select = await screen.findByRole("combobox", { name: /Saved run shown in the twin/ }, { timeout: 15000 });
     await screen.findByRole("option", { name: /Route B run/ });
     fireEvent.change(select, { target: { value: RUN } });
-    const scene = await screen.findByTestId("plant-scene");
+    // The plant is shown before a run is chosen; wait for the run's computed state.
+    await screen.findByText("Computed state · checks pass");
+    const scene = screen.getByTestId("plant-scene");
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith(`/api/v1/twin/${RUN}`))).toBe(true);
     expect(scene).toHaveTextContent("R-201,S-202");
+    expect(scene).toHaveTextContent("streams 4");
+    expect(screen.getByTestId("twin-status")).toHaveTextContent("Computed state · checks pass");
     expect(screen.getByText("Conceptual geometry · not to scale")).toBeInTheDocument();
     expect(screen.getByLabelText("Temperature colour scale")).toBeInTheDocument();
 
@@ -157,6 +176,9 @@ describe("digital twin page", { timeout: 30000 }, () => {
     const insp = screen.getByTestId("twin-inspector");
     expect(insp).toHaveTextContent("Final temperature");
     expect(insp).toHaveTextContent("Balances close");
+    // Pressure is the run's specified input; the fixture has no request, so none is shown.
+    expect(insp).toHaveTextContent("Pressure (specified input)not modelled");
+    expect(screen.getByTestId("twin-selected-card")).toHaveTextContent("Temperature (playback)75.0°C");
     fireEvent.click(within(insp).getByRole("button", { name: /S3/ }));
     expect(screen.getByTestId("twin-inspector")).toHaveTextContent("R-201 → S-202");
   });
@@ -168,8 +190,7 @@ describe("digital twin page", { timeout: 30000 }, () => {
     const select = await screen.findByRole("combobox", { name: /Saved run shown in the twin/ }, { timeout: 15000 });
     await screen.findByRole("option", { name: /Route B run/ });
     fireEvent.change(select, { target: { value: RUN } });
-    await screen.findByTestId("plant-scene");
-    expect(screen.getByRole("button", { name: /Play/ })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: /Play/ })).toBeDisabled();
     expect(screen.getAllByText(/time-independent/).length).toBeGreaterThan(0);
   });
 });

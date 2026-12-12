@@ -6,7 +6,11 @@ import { formatTime, shortId } from "../history/RunTable";
 import { useJobEvents } from "./useJobEvents";
 
 const TONE: Record<JobOut["status"], Tone> = { queued: "neutral", running: "cyan", succeeded: "accent", failed: "error" };
-const KIND_LABEL: Record<string, string> = { biomass_batch: "Biomass batch" };
+const KIND_LABEL: Record<string, string> = {
+  biomass_batch: "Biomass batch",
+  optimization_study: "NSGA-II optimization",
+  workflow_pipeline: "Automated M0–M8 workflow",
+};
 
 function JobRow({ initial }: { initial: JobOut }) {
   const job = useJobEvents(initial);

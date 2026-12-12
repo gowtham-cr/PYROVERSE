@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Play, Save } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { ApiError, api, type FieldErrors } from "../../api/client";
+import { Detail } from "../../components/Detail";
 import { ReactorSchematic } from "../../components/ReactorSchematic";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
@@ -18,7 +20,12 @@ import { type Agent, buildRequest, EMPTY_FORM, type GasificationForm, type TMode
 type TextKey = Exclude<keyof GasificationForm, "agent" | "temperature_mode" | "feed_rate_basis">;
 
 export function GasificationPage() {
-  const [form, setForm] = useState<GasificationForm>(EMPTY_FORM);
+  const [params] = useSearchParams();
+  const initialFeed = params.get("feed") ?? "";
+  const [form, setForm] = useState<GasificationForm>(() => ({ ...EMPTY_FORM, feed_run_id: initialFeed }));
+  useEffect(() => {
+    if (initialFeed) setForm((f) => (f.feed_run_id === initialFeed ? f : { ...f, feed_run_id: initialFeed }));
+  }, [initialFeed]);
   const qc = useQueryClient();
   const set = (k: TextKey) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -51,6 +58,14 @@ export function GasificationPage() {
         description="0-D thermodynamic-equilibrium gasification (Gibbs minimization of H₂, CO, CO₂, CH₄, H₂O, N₂, O₂ and solid carbon) for a characterized feed, with gas yield, heating value, carbon conversion, cold gas efficiency and mass and energy balances. Equilibrium is an idealised limit: real gasifiers produce more CH₄, tar and char."
         status={<ModuleStatusBadge status="live" milestone="M4" />}
       />
+      <Detail tag="explanation">
+        <div className="panel mb-5 border-accent-2/35 bg-accent-2/5 px-4 py-3 text-[12px] leading-relaxed text-text-secondary">
+          <strong className="text-text-primary">Student guide — Equivalence ratio (ER) &amp; syngas quality:</strong>{" "}
+          Gasification supplies only 20–35 % of the oxygen needed for full combustion (ER = 0.20–0.35). Increasing ER
+          raises temperature and carbon conversion, but too much oxygen burns CO and H₂ into CO₂ and H₂O, lowering
+          syngas heating value and cold gas efficiency. Adding steam boosts H₂ through the water-gas shift reaction.
+        </div>
+      </Detail>
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-5">
           <Panel code="GAS-IN" title="Feed and reactor">

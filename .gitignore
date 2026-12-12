@@ -39,3 +39,23 @@ Thumbs.db
 
 # Docker Desktop disk images (storage moved into the project folder; never commit)
 DockerDesktopWSL/
+
+# Temporary end-to-end test staging (uploaded datasets and generated reports)
+frontend/public/_e2e_tmp/
+
+# Local database dumps, Redis persistence and editor backups
+*.dump
+dump.rdb
+*.aof
+*.bak
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Claude Code local settings (per machine)
+.claude/settings.local.json

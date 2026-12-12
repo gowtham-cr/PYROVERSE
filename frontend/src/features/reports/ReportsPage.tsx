@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Printer } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { api, type FlowsheetOut, type GasificationOut, type PyrolysisOut, type RunOut } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
@@ -353,9 +353,36 @@ export function ReportsPage() {
           description="A traceable report for any recorded run: inputs, results with provenance, closure checks, assumptions and references. Use Print to save it as PDF."
           status={<ModuleStatusBadge status="live" milestone="M9" />}
           actions={
-            <Button variant="primary" icon={<Printer className="size-3.5" />} disabled={!run.data} onClick={() => window.print()}>
-              Print / save PDF
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {run.data && (
+                <>
+                  <a
+                    href={api.runExportUrl(run.data.id, "pdf")}
+                    download
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong/70 bg-raised/80 px-3 text-[12px] font-medium hover:border-accent-2 hover:text-accent-2"
+                  >
+                    <Download className="size-3.5" /> Export PDF
+                  </a>
+                  <a
+                    href={api.runExportUrl(run.data.id, "xlsx")}
+                    download
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong/70 bg-raised/80 px-3 text-[12px] font-medium hover:border-accent-2 hover:text-accent-2"
+                  >
+                    <Download className="size-3.5" /> Export Excel
+                  </a>
+                  <a
+                    href={api.runExportUrl(run.data.id, "csv")}
+                    download
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-strong/70 bg-raised/80 px-3 text-[12px] font-medium hover:border-accent-2 hover:text-accent-2"
+                  >
+                    <Download className="size-3.5" /> Export CSV
+                  </a>
+                </>
+              )}
+              <Button variant="primary" icon={<Printer className="size-3.5" />} disabled={!run.data} onClick={() => window.print()}>
+                Print / save PDF
+              </Button>
+            </div>
           }
         />
       </div>

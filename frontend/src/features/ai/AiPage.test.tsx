@@ -107,6 +107,9 @@ const DATASETS: MlDatasetsOut = {
 const PRED: HhvPredictOut = {
   model_id: "ml.hhv_ultimate.baseline",
   model_version: "1.0.0",
+  dataset: "hhv_ultimate_v1",
+  dataset_sha256: "150df7912d422a64",
+  selected_algorithm: "random_forest",
   provenance: "ml_prediction",
   hhv_mj_kg: 18.75,
   lower_mj_kg: 17.13,
@@ -124,6 +127,9 @@ const PRED: HhvPredictOut = {
 const PROX_PRED: HhvProximatePredictOut = {
   model_id: "ml.hhv_proximate.baseline",
   model_version: "1.0.0",
+  dataset: "hhv_proximate_v1",
+  dataset_sha256: "6e47a6de537d4192",
+  selected_algorithm: "random_forest",
   provenance: "ml_prediction",
   hhv_mj_kg: 18.41,
   lower_mj_kg: 16.56,

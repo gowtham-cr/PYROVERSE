@@ -1,5 +1,6 @@
 import type { PyrolysisOut, QuantityOut } from "../../api/client";
 import { Chart } from "../../charts/Chart";
+import { EngineeringResultHeader } from "../../components/EngineeringResultHeader";
 import { ProvenanceBadge } from "../../components/ui/Badge";
 import { EmptyState, Panel } from "../../components/ui/Panel";
 import { fmt, Readout } from "../../components/ui/Readout";
@@ -33,6 +34,31 @@ export function PyrolysisResults({ r }: { r: PyrolysisOut }) {
   ];
   return (
     <div className="flex flex-col gap-5" data-testid="pyrolysis-results">
+      <EngineeringResultHeader
+        modelName="Primary wood pyrolysis kinetics (Thurner, Mann & Beck 1980)"
+        modelId={r.model_id}
+        modelVersion={r.model_version}
+        massClosure={{
+          status: Math.abs(r.mass_balance_residual_kg_h) <= 1e-6 ? "pass" : "warn",
+          detail: `residual ${r.mass_balance_residual_kg_h.toExponential(1)} kg/h`,
+        }}
+        energyClosure={{
+          status: e.total_kw ? "pass" : "na",
+          detail: e.total_kw ? `Q = ${fmt(e.total_kw.value, 2)} kW` : "needs product HHV/composition",
+        }}
+        warningCount={r.warnings.length}
+        equations={[
+          "dW/dt = -(k₁ + k₂ + k₃) · W,  kᵢ(T) = Aᵢ · exp(-Eᵢ / (R·T))",
+          "dYᵢ/dt = kᵢ(T) · W   for i ∈ {gas, tar, char}",
+          "Q_total = Q_drying + ΔH_rxn(25 °C, Hess) + Q_sensible(25 °C → T_f)",
+        ]}
+        assumptions={r.assumptions}
+        limitations={[
+          `Kinetics fitted over ${r.kinetics.fitted_range_c[0]}–${r.kinetics.fitted_range_c[1]} °C; secondary tar cracking is not modelled.`,
+          `Refused above ${r.kinetics.kinetic_control_below_c} °C where heat/mass transfer limits apply.`,
+        ]}
+        provenanceTypes={["user_input", "engineering_calculation", "experimental"]}
+      />
       <div className="panel grid grid-cols-2 gap-5 p-4 md:grid-cols-3 2xl:grid-cols-6">
         <Readout label="Conversion" value={fmt(100 * conversion, 1)} unit="%" />
         <Readout label="Gas" value={fmt(y.gas?.value, 3)} unit="kg/kg daf" />

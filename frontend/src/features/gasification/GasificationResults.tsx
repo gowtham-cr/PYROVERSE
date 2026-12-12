@@ -1,5 +1,6 @@
 import type { GasificationOut, QuantityOut } from "../../api/client";
 import { Chart } from "../../charts/Chart";
+import { EngineeringResultHeader } from "../../components/EngineeringResultHeader";
 import { ProvenanceBadge } from "../../components/ui/Badge";
 import { EmptyState, Panel } from "../../components/ui/Panel";
 import { fmt, Readout } from "../../components/ui/Readout";
@@ -35,6 +36,31 @@ export function GasificationResults({ r }: { r: GasificationOut }) {
   const b = r.balance;
   return (
     <div className="flex flex-col gap-5" data-testid="gasification-results">
+      <EngineeringResultHeader
+        modelName="0-D thermodynamic Gibbs equilibrium gasifier"
+        modelId={r.model_id}
+        modelVersion={r.model_version}
+        massClosure={{
+          status: Math.abs(b.mass_residual_kg_per_kg) <= 1e-6 ? "pass" : "warn",
+          detail: `residual ${b.mass_residual_kg_per_kg.toExponential(1)} kg/kg`,
+        }}
+        energyClosure={{
+          status: r.heat_duty_mj_per_kg ? "pass" : "na",
+          detail: r.heat_duty_mj_per_kg ? `Q = ${fmt(r.heat_duty_mj_per_kg.value, 2)} MJ/kg` : "needs feed HHV",
+        }}
+        warningCount={r.warnings.length}
+        equations={[
+          "min G(n) = Σ nᵢ · [gᵢ°(T) + R·T·ln(yᵢ · P/P°)]  subject to A·n = b (C, H, O, N)",
+          "CGE_LHV = (Y_gas · LHV_gas) / LHV_biomass",
+          "X_C = 1 − n_C,solid / n_C,feed",
+        ]}
+        assumptions={r.assumptions}
+        limitations={[
+          `Verified NIST-JANAF thermodynamic window: ${r.temperature_limits_c[0]}–${r.temperature_limits_c[1]} °C.`,
+          "Equilibrium assumes infinite residence time and complete tar cracking; real gasifiers exhibit higher CH₄ and tar.",
+        ]}
+        provenanceTypes={["user_input", "engineering_calculation", "estimated_correlation", "experimental"]}
+      />
       <div className="panel grid grid-cols-2 gap-5 p-4 md:grid-cols-4 2xl:grid-cols-8">
         <Readout label="Temperature" value={fmt(r.temperature_c.value, 1)} unit="°C" />
         <Readout label="H₂" value={pct(d.H2, 1)} unit="mol% dry" tone="cyan" />

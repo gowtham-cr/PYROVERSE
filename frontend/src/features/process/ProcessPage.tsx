@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Play, Save } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { ApiError, api, type FieldErrors } from "../../api/client";
+import { Detail } from "../../components/Detail";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -19,7 +21,12 @@ import type { PfdTarget } from "./pfd";
 type TextKey = Exclude<keyof FlowsheetForm, "route" | "feed_rate_basis" | "gas" | "agent" | "temperature_mode">;
 
 export function ProcessPage() {
-  const [form, setForm] = useState<FlowsheetForm>(EMPTY_FORM);
+  const [params] = useSearchParams();
+  const initialFeed = params.get("feed") ?? "";
+  const [form, setForm] = useState<FlowsheetForm>(() => ({ ...EMPTY_FORM, feed_run_id: initialFeed }));
+  useEffect(() => {
+    if (initialFeed) setForm((f) => (f.feed_run_id === initialFeed ? f : { ...f, feed_run_id: initialFeed }));
+  }, [initialFeed]);
   const [sel, setSel] = useState<PfdTarget>({ kind: "unit", id: "R-301" });
   const qc = useQueryClient();
   const set = (k: TextKey) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -48,6 +55,14 @@ export function ProcessPage() {
         description="Template routes over the verified unit models: feed (M1), pyrolyzer (M2), ideal separator and equilibrium gasifier (M4). Streams pass from unit to unit; every unit and the whole flowsheet are checked for mass, element and energy closure."
         status={<ModuleStatusBadge status="live" milestone="M3" />}
       />
+      <Detail tag="explanation">
+        <div className="panel mb-5 border-accent-2/35 bg-accent-2/5 px-4 py-3 text-[12px] leading-relaxed text-text-secondary">
+          <strong className="text-text-primary">Student guide — Process routes &amp; Sankey diagrams:</strong> Process
+          routes link individual units into a complete plant: Route A feeds biomass directly to a gasifier, Route B runs
+          pyrolysis alone, Route C gasifies pyrolysis char/vapours in series, and Route D splits feedstock in parallel.
+          Width of each band in the Sankey diagrams is proportional to mass (kg/h) or energy (kW) flow.
+        </div>
+      </Detail>
       <FlowsheetDiagram route={r} result={result} stale={stale} selected={sel} onSelect={setSel} />
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-5">

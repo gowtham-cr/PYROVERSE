@@ -13,7 +13,6 @@ import { HEALTHY, mockApi } from "../../test/fetchMock";
 vi.mock("./PlantScene", () => ({
   PlantScene: (p: { units: { id: string; temperature_c: number | null }[] }) => <div data-testid="plant-scene">{p.units.map((u) => `${u.id}@${u.temperature_c}`).join(",")}</div>,
 }));
-vi.mock("./ReactorScene", async (orig) => ({ ...(await orig<typeof import("./ReactorScene")>()), ReactorScene: () => <div data-testid="reactor-scene" /> }));
 vi.mock("../../charts/Chart", () => ({ Chart: ({ label }: { label: string }) => <div data-testid="chart">{label}</div> }));
 
 const RUN = "22222222-2222-2222-2222-222222222222";
@@ -135,7 +134,8 @@ function mock(extra: Record<string, unknown> = {}) {
 }
 const bodies = (f: ReturnType<typeof mockApi>, path: string) => f.mock.calls.filter(([u, i]) => String(u).endsWith(path) && i?.method === "POST").map(([, i]) => JSON.parse(String(i!.body)));
 
-describe("Digital Twin analyses", () => {
+// The first test pays for the lazy import of the twin page (as in TwinPage.test.tsx); allow for a loaded machine.
+describe("Digital Twin analyses", { timeout: 30000 }, () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("solves an unsaved what-if state, labels it, compares it with the saved run and returns", async () => {

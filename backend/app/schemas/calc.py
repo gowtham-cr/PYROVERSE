@@ -175,3 +175,31 @@ class OperationOut(BaseModel):
     warnings: list[str]
     tolerances: dict[str, float]
     assumptions: list[str]
+
+
+class AnomalyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    run_id: uuid.UUID = Field(description="Saved M1, M2, M3 or M4 run to inspect with physics-based anomaly rules")
+
+
+class AnomalyFindingOut(BaseModel):
+    code: str
+    severity: Literal["info", "warning", "anomaly"]
+    category: Literal["closure", "thermodynamics", "composition", "validity", "reproduction"]
+    message: str
+    metric_value: float | None = None
+    threshold: str | None = None
+
+
+class AnomalyCheckOut(BaseModel):
+    model_id: str
+    model_version: str
+    provenance: Literal["engineering_calculation"]
+    run_id: uuid.UUID
+    run_kind: str
+    run_name: str
+    status: Literal["normal", "warning", "anomaly"]
+    checks_evaluated: int
+    findings: list[AnomalyFindingOut]
+    note: str

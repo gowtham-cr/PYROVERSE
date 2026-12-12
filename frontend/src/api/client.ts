@@ -3,6 +3,24 @@ import type { components } from "./schema";
 type S = components["schemas"];
 export type HealthOut = S["HealthOut"];
 export type BiomassSampleIn = S["BiomassSampleIn"];
+export type BiomassImportPreviewIn = S["BiomassImportPreviewIn"];
+export type BiomassImportPreviewOut = S["BiomassImportPreviewOut"];
+export type DetectedColumnOut = S["DetectedColumnOut"];
+export type ImportTargetFieldOut = S["ImportTargetFieldOut"];
+export type BiomassImportParseIn = S["BiomassImportParseIn"];
+export type BiomassImportParseOut = S["BiomassImportParseOut"];
+export type BiomassImportRowOut = S["BiomassImportRowOut"];
+export type BiomassImportAutoIn = S["BiomassImportAutoIn"];
+export type BiomassImportAutoOut = S["BiomassImportAutoOut"];
+export type BiomassImportBatchOut = S["BiomassImportBatchOut"];
+export type ValidationIssueOut = S["ValidationIssueOut"];
+export type ModuleEligibilityOut = S["ModuleEligibilityOut"];
+export type WorkflowConfigIn = S["WorkflowConfigIn"];
+export type WorkflowCreateIn = S["WorkflowCreateIn"];
+export type WorkflowRetryIn = S["WorkflowRetryIn"];
+export type WorkflowSummaryOut = S["WorkflowSummaryOut"];
+export type WorkflowOut = S["WorkflowOut"];
+export type ModuleStatusOut = S["ModuleStatusOut"];
 export type CharacterizationOut = S["CharacterizationOut"];
 export type HeatingValueOut = S["HeatingValueOut"];
 export type PyrolysisIn = S["PyrolysisIn"];
@@ -12,6 +30,7 @@ export type GasificationOut = S["GasificationOut"];
 export type FlowsheetIn = S["FlowsheetIn"];
 export type FlowsheetOut = S["FlowsheetOut"];
 export type AuditOut = S["AuditOut"];
+export type AnomalyCheckOut = S["AnomalyCheckOut"];
 export type UnitBalanceOut = S["UnitBalanceOut"];
 export type EngineStreamOut = S["EngineStreamOut"];
 export type OperationIn = S["OperationIn"];
@@ -38,6 +57,9 @@ export type QuantityOut = S["QuantityOut"];
 export type RunSummary = S["RunSummary"];
 export type RunOut = S["RunOut"];
 export type OverviewOut = S["OverviewOut"];
+export type GasificationValidationOut = S["GasificationValidationOut"];
+export type ExperimentalComparisonRowOut = S["ExperimentalComparisonRowOut"];
+export type SpeciesMetricOut = S["SpeciesMetricOut"];
 
 /** Field-level validation errors keyed by input name. */
 export type FieldErrors = Record<string, string>;
@@ -47,6 +69,14 @@ export type JobKindOut = S["JobKindOut"];
 export type ReferenceOut = S["ReferenceOut"];
 export type FeedstockLibraryOut = S["FeedstockLibraryOut"];
 export type FeedstockRecordOut = S["FeedstockRecordOut"];
+export type OptimizeCatalogOut = S["OptimizeCatalogOut"];
+export type StudyCreateIn = S["StudyCreateIn"];
+export type StudyCreateOut = S["StudyCreateOut"];
+export type StudySummaryOut = S["StudySummaryOut"];
+export type StudyOut = S["StudyOut"];
+export type CandidateOut = S["CandidateOut"];
+export type CandidatePageOut = S["CandidatePageOut"];
+export type SaveCandidateRunIn = S["SaveCandidateRunIn"];
 
 /** Every API failure is an RFC 9457 problem (see backend app/core/errors.py). */
 interface ProblemBody {
@@ -132,6 +162,31 @@ export const api = {
   overview: () => request<OverviewOut>("/api/v1/overview"),
   characterize: (s: BiomassSampleIn) =>
     request<CharacterizationOut>("/api/v1/biomass/characterize", { method: "POST", body: JSON.stringify(s) }),
+  previewBiomassImport: (b: BiomassImportPreviewIn) =>
+    request<BiomassImportPreviewOut>("/api/v1/biomass/import/preview", { method: "POST", body: JSON.stringify(b) }),
+  parseBiomassImport: (
+    b: Omit<BiomassImportParseIn, "allow_hhv_estimation" | "auto_detect_header_units" | "check_db_duplicates"> &
+      Partial<Pick<BiomassImportParseIn, "allow_hhv_estimation" | "auto_detect_header_units" | "check_db_duplicates">>,
+  ) => request<BiomassImportParseOut>("/api/v1/biomass/import/parse", { method: "POST", body: JSON.stringify(b) }),
+  autoAnalyzeBiomassImport: (b: BiomassImportAutoIn) =>
+    request<BiomassImportAutoOut>("/api/v1/biomass/import/auto", { method: "POST", body: JSON.stringify(b) }),
+  submitBiomassImportBatches: (
+    b: Omit<BiomassImportParseIn, "allow_hhv_estimation" | "auto_detect_header_units" | "check_db_duplicates"> &
+      Partial<Pick<BiomassImportParseIn, "allow_hhv_estimation" | "auto_detect_header_units" | "check_db_duplicates">>,
+  ) => request<BiomassImportBatchOut>("/api/v1/biomass/import/batch", { method: "POST", body: JSON.stringify(b) }),
+  createWorkflow: (b: WorkflowCreateIn) =>
+    request<WorkflowOut>("/api/v1/workflows", { method: "POST", body: JSON.stringify(b) }),
+  workflows: () => request<WorkflowSummaryOut[]>("/api/v1/workflows"),
+  workflow: (id: string) => request<WorkflowOut>(`/api/v1/workflows/${encodeURIComponent(id)}`),
+  retryWorkflow: (id: string, b?: WorkflowRetryIn) =>
+    request<WorkflowOut>(`/api/v1/workflows/${encodeURIComponent(id)}/retry`, {
+      method: "POST",
+      body: JSON.stringify(b ?? {}),
+    }),
+  workflowExportUrl: (id: string, format: "pdf" | "xlsx" | "csv") =>
+    `/api/v1/workflows/${encodeURIComponent(id)}/export/${format}`,
+  runExportUrl: (id: string, format: "pdf" | "xlsx" | "csv") =>
+    `/api/v1/runs/${encodeURIComponent(id)}/export/${format}`,
   saveBiomassRun: (s: BiomassSampleIn) =>
     request<RunOut>("/api/v1/runs/biomass", { method: "POST", body: JSON.stringify(s) }),
   simulatePyrolysis: (b: PyrolysisIn) =>
@@ -148,6 +203,8 @@ export const api = {
     request<RunOut>("/api/v1/runs/flowsheet", { method: "POST", body: JSON.stringify(b) }),
   auditRun: (runId: string) =>
     request<AuditOut>("/api/v1/calc/audit", { method: "POST", body: JSON.stringify({ run_id: runId }) }),
+  checkAnomalies: (runId: string) =>
+    request<AnomalyCheckOut>("/api/v1/calc/anomaly", { method: "POST", body: JSON.stringify({ run_id: runId }) }),
   operate: (b: OperationIn) =>
     request<OperationOut>("/api/v1/calc/operations", { method: "POST", body: JSON.stringify(b) }),
   twin: (runId: string) => request<TwinOut>(`/api/v1/twin/${encodeURIComponent(runId)}`),
@@ -182,4 +239,32 @@ export const api = {
     request<JobOut>("/api/v1/jobs", { method: "POST", body: JSON.stringify({ kind, params }) }),
   references: () => request<ReferenceOut[]>("/api/v1/references"),
   feedstockLibrary: () => request<FeedstockLibraryOut>("/api/v1/feedstocks"),
+  gasificationValidation: () => request<GasificationValidationOut>("/api/v1/validation/gasification"),
+  optimizeCatalog: () => request<OptimizeCatalogOut>("/api/v1/optimize/catalog"),
+  createOptimizeStudy: (b: StudyCreateIn) =>
+    request<StudyCreateOut>("/api/v1/optimize/studies", { method: "POST", body: JSON.stringify(b) }),
+  optimizeStudies: () => request<StudySummaryOut[]>("/api/v1/optimize/studies"),
+  optimizeStudy: (id: string) => request<StudyOut>(`/api/v1/optimize/studies/${encodeURIComponent(id)}`),
+  optimizeCandidates: (
+    id: string,
+    opts?: { on_front?: boolean; verified?: boolean; source?: string; flag?: string; batch?: number; limit?: number; offset?: number },
+  ) => {
+    const q = new URLSearchParams();
+    if (opts?.on_front !== undefined) q.set("on_front", String(opts.on_front));
+    if (opts?.verified !== undefined) q.set("verified", String(opts.verified));
+    if (opts?.source) q.set("source", opts.source);
+    if (opts?.flag) q.set("flag", opts.flag);
+    if (opts?.batch !== undefined) q.set("batch", String(opts.batch));
+    if (opts?.limit !== undefined) q.set("limit", String(opts.limit));
+    if (opts?.offset !== undefined) q.set("offset", String(opts.offset));
+    const qs = q.toString();
+    return request<CandidatePageOut>(`/api/v1/optimize/studies/${encodeURIComponent(id)}/candidates${qs ? `?${qs}` : ""}`);
+  },
+  saveOptimizeCandidateRun: (studyId: string, candidateId: string, b?: SaveCandidateRunIn) =>
+    request<RunOut>(
+      `/api/v1/optimize/studies/${encodeURIComponent(studyId)}/candidates/${encodeURIComponent(candidateId)}/run`,
+      { method: "POST", body: JSON.stringify(b ?? {}) },
+    ),
+  cancelOptimizeStudy: (id: string) =>
+    request<StudyOut>(`/api/v1/optimize/studies/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
 };

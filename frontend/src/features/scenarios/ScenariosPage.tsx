@@ -10,6 +10,7 @@ import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
 import { fmt } from "../../components/ui/Readout";
 import { asCharacterization } from "../biomass/model";
 import { formatTime, shortId } from "../history/RunTable";
+import { OptimizationSection } from "./OptimizationSection";
 
 const MAX = 4;
 
@@ -87,7 +88,7 @@ export function ScenariosPage() {
       <PageHeader
         code="SCN-08"
         title="Scenario comparison"
-        description="Compare recorded runs side by side. Differences in results are shown next to the input differences that produced them. Optimization arrives with the process models (M8)."
+        description="Compare recorded biomass runs side by side, or run multi-objective NSGA-II gasification optimization (M8) with independent two-call verification."
         status={<ModuleStatusBadge status="live" milestone="M8" />}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[340px_1fr]">
@@ -212,6 +213,7 @@ export function ScenariosPage() {
           )}
         </div>
       </div>
+      <OptimizationSection biomassRuns={runs.data ?? []} />
     </div>
   );
 }

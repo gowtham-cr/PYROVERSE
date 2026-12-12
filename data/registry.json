@@ -1,0 +1,118 @@
+{
+  "registry_version": "1.0.0",
+  "updated_at": "2026-12-05",
+  "policy": "Every dataset in PYROVERSE is traceable to a primary published or open-access source. Values are never altered or fabricated; curated derivatives record every exclusion and SHA-256 checksum.",
+  "datasets": [
+    {
+      "id": "feedstocks_library_v2026_11_29",
+      "dataset_name": "PYROVERSE Cited Biomass Feedstock Library (5 Verified Records)",
+      "biomass_type": "Rice husk, coconut shell (2 sources), sugarcane bagasse, pine sawdust",
+      "source": "Primary open-access peer-reviewed journal articles curated in data/seeds/feedstocks.json",
+      "publication_or_doi": [
+        "Paethanom & Yoshikawa (2012), Energies 5(12):4941, doi:10.3390/en5124941",
+        "Jiang, Morgan & Tsai (2024), Materials 17(12):3030, doi:10.3390/ma17123030",
+        "Nunes et al. (2021), Applied Sciences 11(1):20, doi:10.3390/app11010020",
+        "Zhang et al. (2022), ACS Omega 7(5):4245, doi:10.1021/acsomega.1c05907"
+      ],
+      "units": "Composition in wt%; HHV (where cited) in MJ/kg (not loaded where basis is unstated or correlation-calculated)",
+      "measurement_basis": "Proximate: db (moisture reported separately as ar for Nunes 2021); Ultimate: db (O by difference including ash unless directly consistent)",
+      "experimental_conditions": "Oven-dried laboratory proximate (ASTM D3172 / GB/T 28731-2012 / EN 14774-3) and CHNS elemental analyzer measurements",
+      "data_quality": "5/5 records pass PYROVERSE proximate and ultimate mass-closure checks (<= 0.5 wt% tolerance). 3 additional candidate literature records were explicitly screened out for failing closure or reporting multi-study means.",
+      "license_and_usage_restrictions": "CC BY (MDPI Energies, Materials, Applied Sciences) and PubMed Central Open Access (ACS Omega PMC8829856). Attribution required; values preserved verbatim.",
+      "file_path": "data/seeds/feedstocks.json",
+      "used_in_milestones": ["M1", "M2", "M3", "M4", "M5", "M6", "M8"]
+    },
+    {
+      "id": "hhv_ultimate_v1",
+      "dataset_name": "Curated Biomass Ultimate Analysis & Measured HHV Dataset (hhv_ultimate_v1)",
+      "biomass_type": "Diverse lignocellulosic biomasses (woody, agricultural residues, husks, shells, grasses, stalks, bark)",
+      "source": "A. Kijkarncharoensin, Ultimate_Analysis (Mendeley Data v2, 2022; BiomassDataSetUltimate.xlsx, SHA-256 ff82a9e2e9d9bb9a36e58bacc863534b3d51f9e2f5b0686facbe10db0d9a10bb) compiling Qian et al. (2016), Nhuchhen & Afzal (2017), Ghugare et al. (2014)",
+      "publication_or_doi": [
+        "doi:10.17632/t8x96g88p3.2",
+        "doi:10.14416/j.kmutnb.2024.03.006",
+        "doi:10.1021/acs.jced.6b00537",
+        "doi:10.3390/bioengineering4010007",
+        "doi:10.1007/s12155-013-9393-5"
+      ],
+      "units": "C, H, O, N, S in wt%; HHV in MJ/kg",
+      "measurement_basis": "Dry basis (db)",
+      "experimental_conditions": "Published bomb-calorimeter HHV and elemental analyzer measurements aggregated across 3 literature compilations",
+      "data_quality": "820 rows read -> 720 kept across 579 deduplicated feedstock groups (96 duplicates, 3 closure outliers outside 40-100.5 wt%, 1 inconsistent basis excluded). Full exclusion log in hhv_ultimate_v1_curation.json. Cross-compilation generalization shows residual shift (MAE 0.699 MJ/kg on grouped held-out test).",
+      "license_and_usage_restrictions": "MIT License (as stated on Mendeley Data record); full notice preserved in packages/pyroverse_ml/src/pyroverse_ml/data/LICENSE-DATA.md.",
+      "file_path": "packages/pyroverse_ml/src/pyroverse_ml/data/hhv_ultimate_v1.csv",
+      "sha256": "150df7912d422a64",
+      "used_in_milestones": ["M7"]
+    },
+    {
+      "id": "hhv_proximate_v1",
+      "dataset_name": "Curated Biomass Proximate Analysis & Measured HHV Dataset (hhv_proximate_v1)",
+      "biomass_type": "Diverse lignocellulosic biomasses (woody, agricultural residues, shells, straws, grasses)",
+      "source": "A. Kijkarncharoensin, Proximate_Analysis (Mendeley Data v2, 2022; BiomassDataSetProximate.xlsx, SHA-256 b0a1431910af629263ac27f6e14e3d65915a9bf0939c6f30f1f04ced166ff663) compiling Qian et al. (2016), Nhuchhen & Afzal (2017), Ghugare et al. (2014)",
+      "publication_or_doi": [
+        "doi:10.17632/g36dhg826s.2",
+        "doi:10.1021/acs.jced.6b00537",
+        "doi:10.3390/bioengineering4010007",
+        "doi:10.1007/s12155-013-9393-5"
+      ],
+      "units": "VM, FC, ash in wt%; HHV in MJ/kg",
+      "measurement_basis": "Dry basis (db)",
+      "experimental_conditions": "Published proximate analysis and bomb-calorimeter HHV across 3 curated compilations (unattributed sheet DashtiS1 excluded)",
+      "data_quality": "666 rows read -> 574 kept across 463 deduplicated feedstock groups (87 duplicates, 5 closure outliers outside 100 +/- 2 wt% excluded). Full exclusion log in hhv_proximate_v1_curation.json. Grouped held-out test MAE 0.987 MJ/kg.",
+      "license_and_usage_restrictions": "MIT License (as stated on Mendeley Data record); full notice preserved in packages/pyroverse_ml/src/pyroverse_ml/data/LICENSE-DATA.md.",
+      "file_path": "packages/pyroverse_ml/src/pyroverse_ml/data/hhv_proximate_v1.csv",
+      "sha256": "6e47a6de537d4192",
+      "used_in_milestones": ["M7"]
+    },
+    {
+      "id": "gil2022_gasification",
+      "dataset_name": "Gil et al. (2022) Biomass Properties and Steam-Air Gasification Experimental Dataset",
+      "biomass_type": "Almond shell (AS), chestnut (CHE), torrefied chestnut (CHET), coffee silverskin (CS), grape pomace (GP), olive stone (OS), pine cone (PCL), pine (PIN), torrefied pine (PINT), palm kernel shell (PKS)",
+      "source": "M. V. Gil, K. M. Jablonka, S. García, C. Pevida, B. Smit — Zenodo record 7358117 (data_GASIF_biomass.csv)",
+      "publication_or_doi": [
+        "doi:10.5281/zenodo.7358117"
+      ],
+      "units": "Proximate & ultimate in wt%; HHV in MJ/kg; T in K; SBR in kg/kg; SR dimensionless; syngas composition in vol% (dry N2-free); gas yield in m3/kg biomass",
+      "measurement_basis": "Proximate & ultimate: db (closure 100.00 wt% across all 30 rows); MC: ar; HHV: db; syngas: dry N2-free (H2 + CO + CO2 + CH4 = 100.00 vol%)",
+      "experimental_conditions": "30 laboratory steam-air gasification runs at 973, 1073, 1173 K (700-900 C), equivalence ratio SR = 0.13 and 0.25, steam-to-biomass ratio SBR = 0.06-2.37, atmospheric pressure",
+      "data_quality": "High internal consistency (30/30 pass M1 closure checks and M4 solver convergence). Single laboratory study (30 runs): used strictly for independent M4 experimental validation and end-to-end pipeline verification; NOT used for M4 calibration or M7 ML training (D-ML-8).",
+      "license_and_usage_restrictions": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Attribution in data/validation/gil2022_gasification/LICENSE-DATA.md.",
+      "file_path": "data/validation/gil2022_gasification/data_GASIF_biomass.csv",
+      "sha256": "9b55c3405675dd114814ec37f30f8caa9005b5c83a6ddcdfb7534f1f2b5242c0",
+      "used_in_milestones": ["M1", "M4", "M5", "M6", "M7"]
+    },
+    {
+      "id": "thurner1980_oak_pyrolysis",
+      "dataset_name": "Thurner, Mann & Beck (1980) Primary Wood Pyrolysis Kinetic Parameters",
+      "biomass_type": "Oak sawdust (0.635-0.85 mm)",
+      "source": "F. Thurner, U. Mann & S. R. Beck, Kinetic Investigation of Wood Pyrolysis, U.S. DOE Report DOE/ET/20041-T2 (OSTI 6809951, 1980); Ind. Eng. Chem. Process Des. Dev. 20(3):482-488 (1981)",
+      "publication_or_doi": [
+        "OSTI:6809951",
+        "doi:10.1021/i200014a015"
+      ],
+      "units": "Frequency factors A in min^-1 (converted to s^-1 in code); activation energies E in kJ/mol; temperature in C/K",
+      "measurement_basis": "Dry ash-free (daf) biomass weight fraction",
+      "experimental_conditions": "Isothermal primary pyrolysis in N2 at 300-400 C (kinetic parameters fitted on 325-385 C; kinetic control below 450 C); 3 parallel first-order reactions to gas, tar, char",
+      "data_quality": "Kinetic constants and 90% confidence intervals verified directly against original DOE report OSTI 6809951. Secondary tar cracking is not modelled; model refuses T < 300 C or T > 450 C and warns outside 325-385 C.",
+      "license_and_usage_restrictions": "U.S. DOE public technical report (OSTI 6809951); published kinetic constants cited in code and docs/methodology/pyrolysis-unit.md.",
+      "file_path": "packages/pyroverse_sim/src/pyroverse_sim/pyrolysis/kinetics.py",
+      "used_in_milestones": ["M2", "M3", "M5", "M6"]
+    },
+    {
+      "id": "nist_janaf_thermo_ref",
+      "dataset_name": "NIST-JANAF Thermochemical Tables (4th ed.) & Cantera NASA Glenn Species Data",
+      "biomass_type": "Gas-phase combustion/gasification species (H2, CO, CO2, CH4, H2O, N2, O2) and solid graphite C(gr)",
+      "source": "M. W. Chase Jr., NIST-JANAF Thermochemical Tables, 4th ed. (1998); Cantera 3.2 gri30.yaml / graphite.yaml",
+      "publication_or_doi": [
+        "https://janaf.nist.gov/",
+        "NIST-JANAF Monograph 9 (1998)"
+      ],
+      "units": "Enthalpy and Gibbs energy in kJ/mol; heat capacity in J/(mol K); temperature 298.15-1473.15 K",
+      "measurement_basis": "Standard state 101.325 kPa (ideal gas & pure solid graphite)",
+      "experimental_conditions": "Reference thermodynamic tables for equilibrium verification across 600-1200 C (Cantera verification spike)",
+      "data_quality": "Independently verified in spikes/cantera/ (species enthalpies, Gibbs energies, equilibrium constants K_p for WGS, Boudouard, methanation).",
+      "license_and_usage_restrictions": "NIST public reference data; Cantera BSD 3-Clause license.",
+      "file_path": "spikes/cantera/README.md",
+      "used_in_milestones": ["M0", "M3", "M4", "M5", "M8"]
+    }
+  ]
+}

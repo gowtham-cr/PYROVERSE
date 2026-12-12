@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { ApiError, api, type FieldErrors } from "../../api/client";
 import { ModuleStatusBadge } from "../../components/StatusBadge";
+import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { NumberField, Segmented, SelectField } from "../../components/ui/Fields";
 import { EmptyState, PageHeader, Panel } from "../../components/ui/Panel";
@@ -177,6 +178,12 @@ function OperationControls({
 export function CalculationsPage() {
   const [mode, setMode] = useState<Mode>("audit");
   const audit = useMutation({ mutationFn: api.auditRun });
+  const anomaly = useQuery({
+    queryKey: ["calc-anomaly", audit.data?.run_id],
+    queryFn: () => api.checkAnomalies(audit.data!.run_id),
+    enabled: !!audit.data?.run_id,
+    retry: false,
+  });
   // Opened from a saved run (?run=<id>): audit it straight away. The audit only reads the run.
   const [params] = useSearchParams();
   const linked = params.get("run") ?? "";
@@ -254,7 +261,38 @@ export function CalculationsPage() {
       <div className="mt-5">
         {mode === "audit" ? (
           audit.data ? (
-            <AuditResults a={audit.data} />
+            <div className="flex flex-col gap-5">
+              <AuditResults a={audit.data} />
+              {anomaly.data && (
+                <Panel
+                  code="ENG-ANM"
+                  title="Physics-based anomaly diagnostics"
+                  actions={
+                    <Badge tone={anomaly.data.status === "normal" ? "ok" : anomaly.data.status === "warning" ? "warn" : "error"}>
+                      {anomaly.data.status === "normal" ? "No anomalies" : anomaly.data.status}
+                    </Badge>
+                  }
+                >
+                  <p className="mb-3 text-[12px] text-text-secondary">
+                    {anomaly.data.note} Evaluated {anomaly.data.checks_evaluated} deterministic check(s).
+                  </p>
+                  {anomaly.data.findings.length === 0 ? (
+                    <p className="text-[12.5px] text-ok">All physical conservation, thermodynamic and validity checks passed.</p>
+                  ) : (
+                    <ul className="flex flex-col gap-2 text-[12px]">
+                      {anomaly.data.findings.map((f, idx) => (
+                        <li key={`${f.code}-${idx}`} className="flex flex-wrap items-start gap-2 rounded-md border border-border bg-inset/60 px-3 py-2">
+                          <Badge tone={f.severity === "anomaly" ? "error" : f.severity === "warning" ? "warn" : "cyan"}>{f.severity}</Badge>
+                          <span className="num text-text-secondary">{f.code}</span>
+                          <span className="flex-1 text-text-primary">{f.message}</span>
+                          {f.threshold && <span className="num text-[11px] text-text-secondary">limit: {f.threshold}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Panel>
+              )}
+            </div>
           ) : (
             <Panel code="ENG-R" title="Results">
               <EmptyState title="No audit yet">Select a saved pyrolysis, gasification or flowsheet run and audit its balances.</EmptyState>

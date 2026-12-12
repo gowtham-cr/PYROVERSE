@@ -2,6 +2,7 @@ import type { EChartsCoreOption } from "echarts/core";
 import type { FlowsheetOut } from "../../api/client";
 import { Chart } from "../../charts/Chart";
 import { CHART_CHROME } from "../../charts/chrome";
+import { EngineeringResultHeader } from "../../components/EngineeringResultHeader";
 import { Badge } from "../../components/ui/Badge";
 import { EmptyState, Panel } from "../../components/ui/Panel";
 import { fmt, Readout } from "../../components/ui/Readout";
@@ -34,8 +35,40 @@ const sci = (v: number | null | undefined) => (v === null || v === undefined ? "
 /** Results of one flowsheet solution (used by the Process page and the run report). */
 export function FlowsheetResults({ r }: { r: FlowsheetOut }) {
   const gasifier = r.units.find((u) => u.id === "R-301");
+  const massTol = r.tolerances.mass_relative ?? 1e-4;
+  const energyTol = r.tolerances.energy_relative_to_feed ?? 1e-3;
   return (
     <div className="flex flex-col gap-5" data-testid="flowsheet-results">
+      <EngineeringResultHeader
+        modelName={`Integrated process flowsheet (Route ${r.route})`}
+        modelId={r.model_id}
+        modelVersion={r.model_version}
+        massClosure={{
+          status: r.mass_residual <= massTol ? "pass" : "fail",
+          detail: `rel. ${sci(r.mass_residual)}`,
+        }}
+        energyClosure={{
+          status:
+            r.energy_residual === null
+              ? "na"
+              : r.energy_residual <= energyTol
+                ? "pass"
+                : "fail",
+          detail: r.energy_residual === null ? "missing stream HHV" : `rel. ${sci(r.energy_residual)}`,
+        }}
+        warningCount={r.warnings.length}
+        equations={[
+          "Σ ṁ_in = Σ ṁ_out   (per unit and overall flowsheet)",
+          "Σ (ṁ_in · h_in) + Q_unit = Σ (ṁ_out · h_out)   (chemical HHV + sensible enthalpy)",
+          "Element conservation: C, H, O, N, S, ash verified across M1/M2/M4 unit boundaries",
+        ]}
+        assumptions={r.assumptions}
+        limitations={[
+          "Template Routes A–D connect verified M1, M2, and M4 blocks with ideal phase separation.",
+          "Condenser, reformer, combustor, and heat-exchanger pinch recovery are not modelled yet.",
+        ]}
+        provenanceTypes={["user_input", "engineering_calculation", "estimated_correlation"]}
+      />
       <div className="panel grid grid-cols-2 gap-5 p-4 md:grid-cols-3 2xl:grid-cols-6">
         <Readout label="Route" value={<span className="text-[15px]">{r.route}</span>} sub={r.description} />
         <Readout label="Mass in" value={fmt(r.mass_in_kg_h, 2)} unit="kg/h" />

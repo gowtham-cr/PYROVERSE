@@ -17,3 +17,13 @@ The source dataset is distributed under the MIT License, as stated on its Mendel
 > The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 The standard MIT License continues with its warranty disclaimer, which applies here as well: the data are provided "as is", without warranty of any kind.
+
+---
+
+# Data notice: hhv_proximate_v1
+
+`hhv_proximate_v1.csv` is a curated derivative (a subset of rows, deduplicated, with an added group label and data-origin column) of:
+
+A. Kijkarncharoensin, "Proximate_Analysis", Mendeley Data, version 2 (2022), doi:10.17632/g36dhg826s.2, https://data.mendeley.com/datasets/g36dhg826s/2. File `BiomassDataSetProximate.xlsx`, SHA-256 `b0a1431910af629263ac27f6e14e3d65915a9bf0939c6f30f1f04ced166ff663`.
+
+Rows come from sheets `Qian2016`, `NhuchhenS2` and `GhugareS1` (the same three published compilations listed above). Sheet `DashtiS1` (no source attributed by the dataset author) and the merged sheet are not used. Curation rules, exclusions and counts: `hhv_proximate_v1_curation.json` and `docs/methodology/ml-baseline.md` §11. The curation script is `packages/pyroverse_ml/scripts/curate_hhv_proximate.py`. Distributed under the MIT License as stated on the Mendeley Data record.

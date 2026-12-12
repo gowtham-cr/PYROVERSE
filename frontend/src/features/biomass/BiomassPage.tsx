@@ -416,6 +416,15 @@ export function BiomassPage() {
           Loaded inputs from run <span className="num text-accent-2">{shortId(loaded.data.id)}</span> ({loaded.data.name}). Saving creates a new run.
         </p>
       )}
+      <Detail tag="explanation">
+        <div className="panel mb-4 border-accent-2/35 bg-accent-2/5 px-4 py-3 text-[12px] leading-relaxed text-text-secondary">
+          <strong className="text-text-primary">Student guide — Proximate, ultimate &amp; bases:</strong> Proximate
+          analysis splits biomass into moisture, volatile matter (gases/tars driven off on heating), fixed carbon
+          (solid char), and inert ash. Ultimate analysis gives elemental C, H, O, N, S. Converting between as-received
+          (ar), dry (db), and dry ash-free (daf) lets you compare different feedstocks fairly using ASTM D3180
+          relations.
+        </div>
+      </Detail>
       {save.isSuccess && (
         <div role="status" className="mb-4 flex items-center gap-3 rounded-md border border-ok/35 bg-ok/[0.07] px-4 py-2 text-[12.5px]">
           <Badge tone="ok">Saved</Badge>

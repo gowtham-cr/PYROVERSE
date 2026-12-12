@@ -87,7 +87,9 @@ describe("flowsheet request", () => {
   });
 });
 
-describe("process configuration", () => {
+// The page renders the PFD and both Sankey charts: 1.4–2.2 s per test on an idle machine, over the 5 s default when the
+// CPU is about three times slower (seen 2026-12-04 under load). 20 s keeps that margin.
+describe("process configuration", { timeout: 20_000 }, () => {
   afterEach(() => vi.unstubAllGlobals());
 
   async function selectFeed() {

@@ -11,7 +11,7 @@ def _submit(client, samples):
 
 def test_kinds_are_listed_with_param_schemas(client):
     kinds = client.get("/api/v1/jobs/kinds").json()
-    assert [k["name"] for k in kinds] == ["biomass_batch"]
+    assert [k["name"] for k in kinds] == ["biomass_batch", "optimization_study", "workflow_pipeline"]
     assert "samples" in kinds[0]["params_schema"]["properties"]
 
 

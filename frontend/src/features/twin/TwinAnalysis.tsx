@@ -6,6 +6,7 @@
 import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 import type { EChartsCoreOption } from "echarts/core";
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { ApiError, api, type FlowsheetIn, type G1StateIn, type SensitivityOut, type TwinWhatIfOut } from "../../api/client";
 import { Chart } from "../../charts/Chart";
 import { CHART_CHROME } from "../../charts/chrome";
@@ -460,8 +461,11 @@ export function ObjectivesPanel({ request }: { request: FlowsheetIn }) {
       ) : (
         <>
           <p className="mb-3 text-[11.5px] text-text-secondary">
-            The approved G1 objective pair evaluated for this one state by the M8 evaluator (M4 direct and M3 route A must agree; the M5 audit must close). <strong>No search is run</strong>: the search settings are not yet
-            approved. Constraints have no defaults; enter only the ones you want checked.
+            The approved G1 objective pair evaluated for this one state by the M8 evaluator (M4 direct and M3 route A must agree; the M5 audit must close). <strong>No search is run</strong> in this single-state check; run a full M8 NSGA-II Pareto study on{" "}
+            <Link to="/scenarios" className="text-accent-2 hover:underline">
+              Scenario comparison
+            </Link>
+            . Constraints have no defaults; enter only the ones you want checked.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {CONSTRAINT_FIELDS.map((c) => (

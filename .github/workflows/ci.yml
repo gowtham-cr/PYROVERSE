@@ -28,11 +28,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e "packages/pyroverse_sim[test,thermo]" -e "packages/pyroverse_ml[test]" \
-                      -e "packages/pyroverse_opt[test]" -e "backend[test,dev]"
+                      -e "packages/pyroverse_opt[test,optim]" -e "backend[test,dev]"
       - name: Lint
         run: ruff check packages backend spikes
       - name: Physics library tests
         run: pytest packages/pyroverse_sim
+      - name: Optimization and AI package tests
+        run: pytest packages/pyroverse_opt packages/pyroverse_ml
       - name: Backend tests
         working-directory: backend
         run: pytest

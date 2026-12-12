@@ -9,22 +9,32 @@ import { ModuleStatusBadge } from "../../components/StatusBadge";
 import { Badge, Dot } from "../../components/ui/Badge";
 import { EmptyState, Panel } from "../../components/ui/Panel";
 import { Readout } from "../../components/ui/Readout";
+import { MODE_INFO, useUserMode } from "../../stores/userMode";
 import { RunTable } from "../history/RunTable";
+import { EngineerWorkspaceSection, ResearcherWorkspaceSection, StudentWorkspaceSection } from "./RoleDashboards";
 
 const COMPONENT_LABELS: Record<string, string> = { database: "Database (PostgreSQL)", queue: "Job queue (Redis)" };
 
 function Hero() {
+  const { mode, profile } = useUserMode();
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 15_000, retry: false });
   const overview = useQuery({ queryKey: ["overview"], queryFn: api.overview, retry: false });
   const live = MODULES.filter((m) => m.status === "live").length;
+  const roleInfo = MODE_INFO[mode];
 
   return (
     <section className="panel relative overflow-hidden">
       <div className="grid gap-6 p-6 lg:grid-cols-[1.15fr_1fr]">
         <div className="flex flex-col justify-between gap-6">
           <div>
-            <div className="label mb-3 flex items-center gap-2">
-              <span className="text-accent">SYS-00</span> Engineering overview
+            <div className="label mb-3 flex flex-wrap items-center gap-2">
+              <span className="text-accent">SYS-00</span> {roleInfo.workspaceTitle}
+              {profile.signedIn && (
+                <Badge tone="cyan">
+                  {profile.name}
+                  {profile.organization ? ` · ${profile.organization}` : ""}
+                </Badge>
+              )}
             </div>
             <h1 className="text-[28px] leading-tight font-semibold tracking-tight">
               Biomass pyrolysis &amp; gasification
@@ -32,8 +42,8 @@ function Hero() {
               <span className="text-text-secondary">simulation platform</span>
             </h1>
             <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-text-secondary">
-              Traceable engineering calculations for agricultural residues. Every value carries its unit, basis and
-              provenance; machine-learning predictions are never mixed with engineering results.
+              {roleInfo.tagline} Every value carries its unit, basis and provenance; machine-learning predictions are
+              never mixed with engineering results.
             </p>
             <Detail tag="explanation">
               <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-text-secondary">
@@ -64,10 +74,16 @@ function Hero() {
 
           <div className="flex flex-wrap gap-2">
             <Link
-              to="/biomass"
+              to="/workflow"
               className="inline-flex h-8 items-center gap-2 rounded-sm border border-accent bg-accent px-3.5 text-[12px] font-medium text-text-on-accent hover:bg-accent-strong active:translate-y-px"
             >
-              New biomass characterization <ArrowRight className="size-3.5" />
+              Upload dataset &amp; run M0–M8 workflow <ArrowRight className="size-3.5" />
+            </Link>
+            <Link
+              to="/biomass"
+              className="inline-flex h-8 items-center gap-2 rounded-md border border-border-strong/70 bg-raised/80 px-3.5 text-[12px] font-medium shadow-[inset_0_1px_0_rgb(186_220_255/0.06)] transition-[color,border-color,box-shadow] duration-(--duration-fast) hover:border-accent-2 hover:text-accent-2 hover:shadow-glow-soft active:translate-y-px"
+            >
+              New biomass characterization
             </Link>
             <Link
               to="/history"
@@ -139,24 +155,63 @@ function ModelRegistry() {
       </thead>
       <tbody>
         <tr className="border-b border-border">
-          <td className="num py-2">biomass.characterization.definitional 1.0.0</td>
-          <td className="py-2 text-text-secondary">Definitional (ASTM D3180)</td>
+          <td className="num py-2 [overflow-wrap:anywhere]">biomass.characterization.definitional 1.0.0</td>
+          <td className="py-2 text-text-secondary">Definitional (ASTM D3180) + HHV/LHV (M1)</td>
           <td className="py-2">
-            <Badge tone="accent" title="Verified by automated tests; no empirical parameters to validate">Verified</Badge>
+            <Badge tone="accent" title="Verified by automated tests; CSV & Excel batch import">Verified</Badge>
           </td>
         </tr>
         <tr className="border-b border-border">
-          <td className="num py-2 text-text-secondary">gasification.equilibrium</td>
-          <td className="py-2 text-text-secondary">Gibbs minimization (Cantera 3.2)</td>
+          <td className="num py-2 [overflow-wrap:anywhere]">pyrolysis.primary.thurner1980 1.0.0</td>
+          <td className="py-2 text-text-secondary">Primary kinetics (Thurner, Mann &amp; Beck 1980, M2)</td>
           <td className="py-2">
-            <Badge tone="warn" title="Engine passed the NIST-JANAF spike; model specification not approved">Engine checked · M4</Badge>
+            <Badge tone="accent" title="Verified against original DOE report OSTI 6809951; 325–385 °C fitted">Verified</Badge>
+          </td>
+        </tr>
+        <tr className="border-b border-border">
+          <td className="num py-2 [overflow-wrap:anywhere]">flowsheet.integrated 1.0.0</td>
+          <td className="py-2 text-text-secondary">Integrated routes A–D (M3)</td>
+          <td className="py-2">
+            <Badge tone="accent" title="Mass & energy closure verified across routes A–D">Verified</Badge>
+          </td>
+        </tr>
+        <tr className="border-b border-border">
+          <td className="num py-2 [overflow-wrap:anywhere]">gasification.equilibrium.gibbs_0d 1.0.0</td>
+          <td className="py-2 text-text-secondary">0-D Gibbs minimization (Cantera 3.2, M4)</td>
+          <td className="py-2">
+            <Badge tone="accent" title="NASA data verified against NIST-JANAF; 119,790-point robustness scan closed">Verified</Badge>
+          </td>
+        </tr>
+        <tr className="border-b border-border">
+          <td className="num py-2 [overflow-wrap:anywhere]">calc.engine 1.0.0</td>
+          <td className="py-2 text-text-secondary">Balance audit, mixing/enthalpy &amp; physics checks (M5)</td>
+          <td className="py-2">
+            <Badge tone="accent" title="Independent C/H/O/N/S/ash & energy audit, IAPWS dew-point guard, anomaly checks">Verified</Badge>
+          </td>
+        </tr>
+        <tr className="border-b border-border">
+          <td className="num py-2 [overflow-wrap:anywhere]">optimization.nsga2.g1 1.0.0</td>
+          <td className="py-2 text-text-secondary">Multi-objective NSGA-II (pymoo 0.6.2, M8)</td>
+          <td className="py-2">
+            <Link to="/scenarios" className="hover:opacity-80">
+              <Badge tone="accent" title="Two-call M4 + M3 route A + M5 audit verification on every Pareto candidate">Verified</Badge>
+            </Link>
           </td>
         </tr>
         <tr>
-          <td className="num py-2 text-text-secondary">ML models</td>
-          <td className="py-2 text-text-secondary">—</td>
+          <td className="num py-2 text-text-secondary [overflow-wrap:anywhere]">
+            ml.hhv_ultimate.baseline, ml.hhv_proximate.baseline 1.0.0
+          </td>
+          <td className="py-2 text-text-secondary">ML baselines, biomass HHV (M7)</td>
           <td className="py-2">
-            <Badge>None registered</Badge>
+            <Link to="/ai" className="hover:opacity-80">
+              <Badge
+                tone="accent"
+                title="Validated on held-out feedstock groups; ML predictions are labelled and never used by the engineering models"
+              >
+                Baseline trained
+              </Badge>
+            </Link>
           </td>
         </tr>
       </tbody>
@@ -165,10 +220,14 @@ function ModelRegistry() {
 }
 
 export function DashboardPage() {
+  const mode = useUserMode((s) => s.mode);
   const runs = useQuery({ queryKey: ["runs"], queryFn: () => api.runs(), retry: false });
   return (
     <div className="flex flex-col gap-5">
       <Hero />
+      {mode === "student" && <StudentWorkspaceSection />}
+      {mode === "researcher" && <ResearcherWorkspaceSection />}
+      {mode === "engineer" && <EngineerWorkspaceSection runs={runs.data ?? []} />}
       <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
         <Panel
           code="SYS-01"

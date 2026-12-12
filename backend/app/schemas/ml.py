@@ -280,6 +280,9 @@ class HhvPredictIn(BaseModel):
 class HhvPredictOut(BaseModel):
     model_id: str
     model_version: str
+    dataset: str
+    dataset_sha256: str
+    selected_algorithm: str
     provenance: Literal["ml_prediction"]
     hhv_mj_kg: float = Field(description="Predicted HHV, MJ/kg dry basis (ML)")
     lower_mj_kg: float
@@ -319,6 +322,9 @@ class HhvProximatePredictIn(BaseModel):
 class HhvProximatePredictOut(BaseModel):
     model_id: str
     model_version: str
+    dataset: str
+    dataset_sha256: str
+    selected_algorithm: str
     provenance: Literal["ml_prediction"]
     hhv_mj_kg: float = Field(description="Predicted HHV, MJ/kg dry basis (ML)")
     lower_mj_kg: float

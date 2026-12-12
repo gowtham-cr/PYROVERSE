@@ -337,6 +337,9 @@ class Prediction:
     model_id: str = MODEL_ID
     model_version: str = MODEL_VERSION
     provenance: str = PROVENANCE
+    dataset: str = DATASET
+    dataset_sha256: str = ""
+    selected_algorithm: str = ""
 
 
 def predict(c: float, h: float, o: float, n: float, s: float) -> Prediction:
@@ -350,4 +353,15 @@ def predict(c: float, h: float, o: float, n: float, s: float) -> Prediction:
     p = float(t.model.predict(x[None, :])[0])
     ok, notes, d = t.domain.check(x)
     ref = float(cp_reference(x[None, :])[0])
-    return Prediction(p, p - t.q90, p + t.q90, ok, notes, d, ref)
+    return Prediction(
+        p,
+        p - t.q90,
+        p + t.q90,
+        ok,
+        notes,
+        d,
+        ref,
+        dataset=t.card["dataset"],
+        dataset_sha256=t.card["dataset_sha256"],
+        selected_algorithm=t.model_name,
+    )

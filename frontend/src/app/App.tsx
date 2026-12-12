@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { AiPage } from "../features/ai/AiPage";
 import { AnalyticsPage } from "../features/analytics/AnalyticsPage";
+import { RoleSelectPage } from "../features/auth/RoleSelectPage";
 import { BiomassPage } from "../features/biomass/BiomassPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { CalculationsPage } from "../features/calc/CalculationsPage";
@@ -11,7 +12,9 @@ import { HistoryPage } from "../features/history/HistoryPage";
 import { ProcessPage } from "../features/process/ProcessPage";
 import { PyrolysisPage } from "../features/pyrolysis/PyrolysisPage";
 import { ReportsPage } from "../features/reports/ReportsPage";
+import { ResearchPage } from "../features/research/ResearchPage";
 import { ScenariosPage } from "../features/scenarios/ScenariosPage";
+import { WorkflowPage } from "../features/workflow/WorkflowPage";
 import { AppShell } from "./AppShell";
 
 // three.js is large; load the Digital Twin only when it is opened.
@@ -20,11 +23,14 @@ const TwinPage = lazy(() => import("../features/twin/TwinPage").then((m) => ({ d
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000 } } });
 
 export const routes = [
+  { path: "/role", element: <RoleSelectPage /> },
   {
     path: "/",
     element: <AppShell />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "workflow", element: <WorkflowPage /> },
+      { path: "research", element: <ResearchPage /> },
       { path: "biomass", element: <BiomassPage /> },
       { path: "process", element: <ProcessPage /> },
       { path: "pyrolysis", element: <PyrolysisPage /> },

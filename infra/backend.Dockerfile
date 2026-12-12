@@ -13,11 +13,12 @@ WORKDIR /srv
 COPY packages/ packages/
 COPY backend/pyproject.toml backend/pyproject.toml
 COPY backend/app backend/app
-RUN pip install -e "packages/pyroverse_sim[thermo]" -e "packages/pyroverse_ml" -e "packages/pyroverse_opt" -e "backend"
+RUN pip install -e "packages/pyroverse_sim[thermo]" -e "packages/pyroverse_ml" -e "packages/pyroverse_opt[optim]" -e "backend"
 
 COPY backend/ backend/
 COPY spikes/ spikes/
 COPY data/seeds/ data/seeds/
+COPY data/validation/ data/validation/
 
 ARG GIT_SHA=unknown
 ENV PYROVERSE_GIT_SHA=${GIT_SHA}
