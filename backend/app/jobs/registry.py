@@ -93,7 +93,10 @@ from app.services.workflow import WorkflowPipelineParams, run_workflow_pipeline_
 register(
     JobKind(
         name="workflow_pipeline",
-        description="Execute all applicable M0–M8 simulation, validation, ML, optimization and Digital Twin modules for an uploaded dataset.",
+        description=(
+            "Execute all applicable M0–M8 simulation, validation, ML, optimization and Digital Twin modules "
+            "for an uploaded dataset."
+        ),
         params_model=WorkflowPipelineParams,
         handler=run_workflow_pipeline_job,
     )

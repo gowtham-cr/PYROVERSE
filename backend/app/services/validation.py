@@ -194,7 +194,10 @@ def get_gasification_validation() -> GasificationValidationOut:
         rows=rows_out,
         limitations=[
             "M4 is a 0-D thermodynamic Gibbs equilibrium model (infinite residence time, complete tar cracking).",
-            "Thermodynamic equilibrium systematically under-predicts CH₄ and over-predicts H₂/CO compared to real fluidized/fixed-bed gasifiers because methane reforming and tar cracking are kinetically limited.",
-            "Experimental values are read verbatim from data/validation/gil2022_gasification/data_GASIF_biomass.csv without modification.",
+            "Thermodynamic equilibrium systematically under-predicts CH₄ and over-predicts H₂/CO "
+            "compared to real fluidized/fixed-bed gasifiers because methane reforming and tar cracking "
+            "are kinetically limited.",
+            "Experimental values are read verbatim from "
+            "data/validation/gil2022_gasification/data_GASIF_biomass.csv without modification.",
         ],
     )

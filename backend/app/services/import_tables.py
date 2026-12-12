@@ -324,7 +324,10 @@ def assemble_sheets(
                     sd.blank_rows,
                     header_rows=0,
                     data_rows=len(rows),
-                    reason=f'No header row; the {len(trimmed(rows[0]))} columns match the main sheet "{primary.name}", so its rows are appended.',
+                    reason=(
+                        f"No header row; the {len(trimmed(rows[0]))} columns match the main sheet "
+                        f'"{primary.name}", so its rows are appended.'
+                    ),
                 )
             )
         else:
@@ -335,7 +338,10 @@ def assemble_sheets(
                     sd.rows_read,
                     sd.blank_rows,
                     data_rows=len(rows),
-                    reason=f'Structure differs from the main sheet "{primary.name}" (different header). Not imported with it: choose this sheet to import it on its own.',
+                    reason=(
+                        f'Structure differs from the main sheet "{primary.name}" (different header). '
+                        "Not imported with it: choose this sheet to import it on its own."
+                    ),
                 )
             )
     label = " + ".join(names) if len(names) > 1 else primary.name

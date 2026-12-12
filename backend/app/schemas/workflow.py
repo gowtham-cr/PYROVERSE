@@ -82,7 +82,10 @@ class WorkflowRetryIn(BaseModel):
 
     modules: list[str] | None = Field(
         default=None,
-        description="Optional list of module codes (e.g. ['M4', 'M8']) to retry; omit to retry failed/incomplete modules",
+        description=(
+            "Optional list of module codes (e.g. ['M4', 'M8']) to retry; "
+            "omit to retry failed/incomplete modules"
+        ),
     )
     config: WorkflowConfigIn | None = Field(default=None, description="Optional updated operating config for the retry")
 

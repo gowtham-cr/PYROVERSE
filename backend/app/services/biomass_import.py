@@ -460,7 +460,10 @@ _REQUIRED_FIELD_GUIDANCE: dict[str, str] = {
 
 
 def _normalize_header(raw: str) -> str:
-    """Normalize a column header: case-insensitive, strips bracketed/truncated units, %, spaces, underscores and hyphens."""
+    """Normalize a column header.
+
+    Case-insensitive; strips bracketed/truncated units, %, spaces, underscores and hyphens.
+    """
     low = raw.strip().lower()
     cleaned = re.sub(r"\([^)]*\)|\([^)]*$|\[[^\]]*\]|\[[^\]]*$", " ", low)
     cleaned = cleaned.replace("%", " ").replace("％", " ")
@@ -513,7 +516,11 @@ def _match_header_candidates(
             return "ash", "medium", f'Keyword match on "{raw.strip()}" (confirm ash content)'
         if "moist" in stem or "water" in tokens:
             return "moisture_ar", "medium", f'Keyword match on "{raw.strip()}" (confirm moisture)'
-        if ("higher" in tokens or "gross" in tokens or "calorific" in tokens or "heating" in tokens) and "lower" not in tokens and "net" not in tokens:
+        if (
+            ("higher" in tokens or "gross" in tokens or "calorific" in tokens or "heating" in tokens)
+            and "lower" not in tokens
+            and "net" not in tokens
+        ):
             return "hhv_measured_mj_kg", "medium", f'Keyword match on "{raw.strip()}" (confirm HHV)'
         if "lower" in tokens and ("heating" in tokens or "calorific" in tokens):
             return "lhv_reported_mj_kg", "medium", f'Keyword match on "{raw.strip()}" (confirm LHV)'
@@ -532,7 +539,12 @@ def _match_header_candidates(
         if "sulfur" in tokens or "sulphur" in tokens:
             return "sulfur", "medium", f'Keyword match on "{raw.strip()}" (confirm sulfur)'
     if is_text_ok:
-        if ("feedstock" in tokens or "biomass" in tokens or "material" in tokens or "sample" in tokens) and "type" not in tokens and "rate" not in tokens and "basis" not in tokens:
+        if (
+            ("feedstock" in tokens or "biomass" in tokens or "material" in tokens or "sample" in tokens)
+            and "type" not in tokens
+            and "rate" not in tokens
+            and "basis" not in tokens
+        ):
             return "name", "medium", f'Keyword match on "{raw.strip()}" (confirm sample name)'
     return None, "none", None
 
@@ -761,14 +773,17 @@ def _decode_and_read(
         reader = read_xlsx_sheets if lower.endswith(".xlsx") else read_xls_sheets
         explicit = sheet_name
         if sheet_name is not None and " + " in sheet_name:
-            # The label of a combined import ("Sheet1 + Sheet2", as shown in the preview) selects that combination again.
+            # The label of a combined import ("Sheet1 + Sheet2", as shown in the preview) selects that
+            # combination again.
             data, names = reader(raw_bytes, None, _import_error)
             if sheet_name in names:
                 data = [d for d in data if d.name == sheet_name]
             elif all(part in names for part in sheet_name.split(" + ")):
                 explicit = None
             else:
-                raise CharacterizationError("sheet_name", f'Sheet "{sheet_name}" not found; available: {", ".join(names)}')
+                raise CharacterizationError(
+                    "sheet_name", f'Sheet "{sheet_name}" not found; available: {", ".join(names)}'
+                )
         else:
             data, names = reader(raw_bytes, sheet_name, _import_error)
         table, chosen, roles = assemble_sheets(data, names, explicit, _score_header_row)
@@ -1074,7 +1089,8 @@ def preview_import_file(body: BiomassImportPreviewIn) -> BiomassImportPreviewOut
         if better:
             col.match_confidence = "medium"
             col.match_reason = (
-                f'{col.missing_count} of {col.non_empty_count + col.missing_count} cells in "{col.name}" are blank, while '
+                f"{col.missing_count} of {col.non_empty_count + col.missing_count} cells "
+                f'in "{col.name}" are blank, while '
                 f'"{better[0].name}" has none: check which column holds the sample name.'
             )
 
@@ -1093,7 +1109,9 @@ def preview_import_file(body: BiomassImportPreviewIn) -> BiomassImportPreviewOut
                 elif kind == "proximate" and "dry" in low:
                     detected_prox_basis, found = "db", "db"
                 if found:
-                    title_notes.append(f'{kind.capitalize()} basis "{found}" taken from the table title "{t}" (please confirm).')
+                    title_notes.append(
+                        f'{kind.capitalize()} basis "{found}" taken from the table title "{t}" (please confirm).'
+                    )
 
     detected_props = sorted(used_targets)
     missing_opt = [label for key, label in _OPTIONAL_ENGINEERING_PROPERTIES if key not in used_targets]
@@ -1108,9 +1126,12 @@ def preview_import_file(body: BiomassImportPreviewIn) -> BiomassImportPreviewOut
         if _looks_like_timeseries(display_headers):
             dataset_kind_hint = "syngas_timeseries"
             guidance = [
-                "Detected a syngas / plant sensor time-series dataset (time, gas species H2/CO/CO2/CH4, flow or temperature) "
-                "rather than a solid biomass feedstock characterization table. Solid biomass characterization (M1–M4, M8) requires "
-                "feedstock name, volatile_matter (wt%), and ash (wt%); PYROVERSE will not invent missing feedstock measurements.",
+                "Detected a syngas / plant sensor time-series dataset "
+                "(time, gas species H2/CO/CO2/CH4, flow or temperature) "
+                "rather than a solid biomass feedstock characterization table. "
+                "Solid biomass characterization (M1–M4, M8) requires "
+                "feedstock name, volatile_matter (wt%), and ash (wt%); "
+                "PYROVERSE will not invent missing feedstock measurements.",
                 *guidance,
             ]
         elif len(missing_req) == 3:
@@ -1261,7 +1282,10 @@ def _plausibility_issues(sample: BiomassSampleIn) -> list[ValidationIssueOut]:
                 severity="warning",
                 code="BIO_HIGH_MOISTURE",
                 field="moisture_ar",
-                message=f"As-received moisture ({sample.moisture_ar:.2f} wt%) exceeds 65 wt%; pre-drying is typically required for gasification.",
+                message=(
+                    f"As-received moisture ({sample.moisture_ar:.2f} wt%) exceeds 65 wt%; "
+                    "pre-drying is typically required for gasification."
+                ),
                 affected_modules=["M2", "M3", "M4"],
             )
         )
@@ -1271,7 +1295,10 @@ def _plausibility_issues(sample: BiomassSampleIn) -> list[ValidationIssueOut]:
                 severity="warning",
                 code="BIO_CARBON_RANGE",
                 field="carbon",
-                message=f"Carbon content ({sample.carbon:.2f} wt%) is outside typical lignocellulosic biomass range (15–85 wt%).",
+                message=(
+                    f"Carbon content ({sample.carbon:.2f} wt%) is outside typical lignocellulosic "
+                    "biomass range (15–85 wt%)."
+                ),
                 affected_modules=["M1", "M4", "M7", "M8"],
             )
         )
@@ -1301,7 +1328,10 @@ def _plausibility_issues(sample: BiomassSampleIn) -> list[ValidationIssueOut]:
                 severity="warning",
                 code="BIO_SULFUR_HIGH",
                 field="sulfur",
-                message=f"Sulfur content ({sample.sulfur:.2f} wt%) exceeds 5 wt%; gas cleaning for H2S/SOx will be significant.",
+                message=(
+                    f"Sulfur content ({sample.sulfur:.2f} wt%) exceeds 5 wt%; "
+                    "gas cleaning for H2S/SOx will be significant."
+                ),
                 affected_modules=["M1", "M4", "M5"],
             )
         )
@@ -1323,7 +1353,10 @@ def _plausibility_issues(sample: BiomassSampleIn) -> list[ValidationIssueOut]:
                 severity="warning",
                 code="BIO_BULK_DENSITY_RANGE",
                 field="bulk_density_kg_m3",
-                message=f"Bulk density ({sample.bulk_density_kg_m3:g} kg/m3) is outside typical biomass range (20–1500 kg/m3).",
+                message=(
+                    f"Bulk density ({sample.bulk_density_kg_m3:g} kg/m3) is outside typical "
+                    "biomass range (20–1500 kg/m3)."
+                ),
                 affected_modules=["M3", "M6"],
             )
         )
@@ -1620,7 +1653,8 @@ def _parse_rows(
                 field="ultimate_basis",
                 message=(
                     "Ultimate analysis (C, H) is not mapped: M1 characterization, M2 pyrolysis, M3 Route B, "
-                    "M5 audit, M6 Digital Twin and M7 proximate HHV ML will run; M4 gasification and M8 optimization are blocked."
+                    "M5 audit, M6 Digital Twin and M7 proximate HHV ML will run; "
+                    "M4 gasification and M8 optimization are blocked."
                 ),
                 affected_modules=["M4", "M8"],
             )
@@ -1959,7 +1993,10 @@ def _parse_rows(
                     severity="info",
                     code="MATCHES_EXISTING_RUN",
                     field="name",
-                    message=f"Matches existing saved biomass run {dup_run_id[:8]} in database (existing record preserved).",
+                    message=(
+                        f"Matches existing saved biomass run {dup_run_id[:8]} in database "
+                        "(existing record preserved)."
+                    ),
                 )
             )
 
@@ -2190,7 +2227,8 @@ def parse_import_file(
     warning_count = sum(i.severity == "warning" for i in all_issues)
     info_count = sum(i.severity == "info" for i in all_issues)
 
-    # For very large datasets (>500 rows), account for 100% of rows in counts while keeping interactive UI responses light.
+    # For very large datasets (>500 rows), account for 100% of rows in counts while keeping
+    # interactive UI responses light.
     rows_truncated = len(rows) > MAX_RETURNED_ROWS
     returned_rows = rows
     if rows_truncated and not return_all_rows:
@@ -2205,7 +2243,8 @@ def parse_import_file(
                 severity="info",
                 code="BATCH_SUMMARY_CAPPED",
                 message=(
-                    f"Processed all {total_processed} rows in {batches_processed} safe batch(es) of {BATCH_CHUNK_SIZE}. "
+                    f"Processed all {total_processed} rows in {batches_processed} safe batch(es) "
+                    f"of {BATCH_CHUNK_SIZE}. "
                     f"Showing {len(returned_rows)} representative row(s) in detail; counts cover 100% of rows."
                 ),
             ),
@@ -2265,7 +2304,8 @@ def submit_import_batches(
             "file",
             (
                 f"0 of {parsed.total_rows_processed} rows passed validation "
-                f"({parsed.rejected_count} rejected, {parsed.invalid_count} invalid, {parsed.duplicate_count} duplicate)."
+                f"({parsed.rejected_count} rejected, {parsed.invalid_count} invalid, "
+                f"{parsed.duplicate_count} duplicate)."
             ),
         )
 

@@ -291,11 +291,13 @@ def build_workflow_pdf(wf: WorkflowRun) -> bytes:
             (
                 "Records validated",
                 f"{ds.get('accepted_count', 0)} accepted / {ds.get('total_rows', 0)} total "
-                f"({ds.get('rejected_count', 0)} rejected, {ds.get('invalid_count', 0)} invalid, {ds.get('duplicate_count', 0)} duplicate)",
+                f"({ds.get('rejected_count', 0)} rejected, {ds.get('invalid_count', 0)} invalid, "
+                f"{ds.get('duplicate_count', 0)} duplicate)",
             ),
             (
                 "Validation findings",
-                f"{ds.get('critical_count', 0)} critical, {ds.get('warning_count', 0)} warnings, {ds.get('info_count', 0)} info",
+                f"{ds.get('critical_count', 0)} critical, {ds.get('warning_count', 0)} warnings, "
+                f"{ds.get('info_count', 0)} info",
             ),
             (
                 "Balance closure status",
@@ -365,48 +367,66 @@ def build_workflow_pdf(wf: WorkflowRun) -> bytes:
             [
                 (
                     "M1 Proximate (db)",
-                    f"VM={_qstr(prox_db.get('volatile_matter'), 2)}, FC={_qstr(prox_db.get('fixed_carbon'), 2)}, Ash={_qstr(prox_db.get('ash'), 2)}",
+                    f"VM={_qstr(prox_db.get('volatile_matter'), 2)}, "
+                    f"FC={_qstr(prox_db.get('fixed_carbon'), 2)}, Ash={_qstr(prox_db.get('ash'), 2)}",
                 ),
                 (
                     "M1 Ultimate (db)",
-                    f"C={_qstr(ult_db.get('carbon'), 2)}, H={_qstr(ult_db.get('hydrogen'), 2)}, O={_qstr(ult_db.get('oxygen'), 2)}, N={_qstr(ult_db.get('nitrogen'), 2)}"
+                    f"C={_qstr(ult_db.get('carbon'), 2)}, H={_qstr(ult_db.get('hydrogen'), 2)}, "
+                    f"O={_qstr(ult_db.get('oxygen'), 2)}, N={_qstr(ult_db.get('nitrogen'), 2)}"
                     if ult_db
                     else "Not reported",
                 ),
                 (
                     "M1 HHV / LHV",
-                    f"HHV_V(db)={_qstr((hv.get('hhv_constant_volume') or {}).get('db'), 2)}, LHV_P(db)={_qstr((hv.get('lhv_constant_pressure') or {}).get('db'), 2)} ({fs.get('hhv_label', '')})",
+                    f"HHV_V(db)={_qstr((hv.get('hhv_constant_volume') or {}).get('db'), 2)}, "
+                    f"LHV_P(db)={_qstr((hv.get('lhv_constant_pressure') or {}).get('db'), 2)} "
+                    f"({fs.get('hhv_label', '')})",
                 ),
                 (
                     "M2 Pyrolysis (daf)",
-                    f"Char={_qstr(yd.get('char'), 3)}, Bio-oil/Tar={_qstr(yd.get('tar'), 3)}, Gas={_qstr(yd.get('gas'), 3)}; Mass residual={_fmt(m2.get('mass_balance_residual_kg_h'), 6)} kg/h"
+                    f"Char={_qstr(yd.get('char'), 3)}, Bio-oil/Tar={_qstr(yd.get('tar'), 3)}, "
+                    f"Gas={_qstr(yd.get('gas'), 3)}; "
+                    f"Mass residual={_fmt(m2.get('mass_balance_residual_kg_h'), 6)} kg/h"
                     if m2.get("status") == "completed"
                     else m2.get("message", "—"),
                 ),
                 (
                     "M3 Flowsheet",
-                    f"Route {m3.get('route')}: Mass in={_fmt(m3.get('mass_in_kg_h'), 2)} kg/h, Out={_fmt(m3.get('mass_out_kg_h'), 2)} kg/h, Checks passed={_fmt(m3.get('checks_passed'))}"
+                    f"Route {m3.get('route')}: Mass in={_fmt(m3.get('mass_in_kg_h'), 2)} kg/h, "
+                    f"Out={_fmt(m3.get('mass_out_kg_h'), 2)} kg/h, "
+                    f"Checks passed={_fmt(m3.get('checks_passed'))}"
                     if m3.get("run_id")
                     else m3.get("message", "—"),
                 ),
                 (
                     "M4 Gasification",
-                    f"Agent={m4.get('agent')}, T={_qstr(m4.get('temperature_c'), 1)}, H2={_fmt((cd.get('H2') or {}).get('value', 0) * 100, 1)}%, CO={_fmt((cd.get('CO') or {}).get('value', 0) * 100, 1)}%, CO2={_fmt((cd.get('CO2') or {}).get('value', 0) * 100, 1)}%, CH4={_fmt((cd.get('CH4') or {}).get('value', 0) * 100, 2)}%, Gas LHV={_qstr(m4.get('gas_lhv_mj_nm3'), 2)}, CGE(LHV)={_fmt((m4.get('cold_gas_efficiency_lhv') or {}).get('value', 0) * 100, 1)}%"
+                    f"Agent={m4.get('agent')}, T={_qstr(m4.get('temperature_c'), 1)}, "
+                    f"H2={_fmt((cd.get('H2') or {}).get('value', 0) * 100, 1)}%, "
+                    f"CO={_fmt((cd.get('CO') or {}).get('value', 0) * 100, 1)}%, "
+                    f"CO2={_fmt((cd.get('CO2') or {}).get('value', 0) * 100, 1)}%, "
+                    f"CH4={_fmt((cd.get('CH4') or {}).get('value', 0) * 100, 2)}%, "
+                    f"Gas LHV={_qstr(m4.get('gas_lhv_mj_nm3'), 2)}, "
+                    f"CGE(LHV)={_fmt((m4.get('cold_gas_efficiency_lhv') or {}).get('value', 0) * 100, 1)}%"
                     if m4.get("run_id")
                     else m4.get("message", "—"),
                 ),
                 (
                     "M5 Validation",
-                    f"Closures passed={_fmt(m5.get('all_closures_passed'))}, Anomaly status={m5.get('anomaly_status', '—')}, Findings={m5.get('findings_count', 0)}",
+                    f"Closures passed={_fmt(m5.get('all_closures_passed'))}, "
+                    f"Anomaly status={m5.get('anomaly_status', '—')}, Findings={m5.get('findings_count', 0)}",
                 ),
                 (
                     "M7 AI/ML HHV",
-                    f"Ultimate ML={_fmt((m7.get('hhv_ultimate') or {}).get('hhv_mj_kg'), 2)} MJ/kg, Proximate ML={_fmt((m7.get('hhv_proximate') or {}).get('hhv_mj_kg'), 2)} MJ/kg (provenance: ml_prediction)",
+                    f"Ultimate ML={_fmt((m7.get('hhv_ultimate') or {}).get('hhv_mj_kg'), 2)} MJ/kg, "
+                    f"Proximate ML={_fmt((m7.get('hhv_proximate') or {}).get('hhv_mj_kg'), 2)} MJ/kg "
+                    "(provenance: ml_prediction)",
                 ),
                 (
                     "M8 Optimization",
                     (
-                        f"Recommended: T={_fmt((m8.get('recommended_candidate') or {}).get('temperature_c'), 1)} deg C, "
+                        f"Recommended: T={_fmt((m8.get('recommended_candidate') or {}).get('temperature_c'), 1)}"
+                        " deg C, "
                         f"ER={_fmt((m8.get('recommended_candidate') or {}).get('equivalence_ratio'), 3)}, "
                         f"CGE={_fmt(((m8.get('recommended_candidate') or {}).get('cge') or 0) * 100, 2)}%, "
                         f"Q+={_fmt((m8.get('recommended_candidate') or {}).get('q_plus'), 3)} MJ/kg "
@@ -492,7 +512,9 @@ def build_workflow_xlsx(wf: WorkflowRun) -> bytes:
 
     # Sheet 2: Dataset Validation
     ws_val = wb.create_sheet("Dataset_Validation")
-    ws_val.append(["Sheet", "Line", "Sample Name", "Status", "HHV Label", "Unit Conversions", "Estimated Fields", "Detail"])
+    ws_val.append(
+        ["Sheet", "Line", "Sample Name", "Status", "HHV Label", "Unit Conversions", "Estimated Fields", "Detail"]
+    )
     for r in ds.get("validation_rows") or []:
         ws_val.append(
             [

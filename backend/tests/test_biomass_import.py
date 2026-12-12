@@ -549,12 +549,12 @@ def test_upload_to_simulation_end_to_end_pipeline(client, run_enqueued):
 def test_auto_import_unit_basis_conversion_plausibility_and_eligibility(client, run_enqueued):
     """Phase 2: header unit/basis detection, safe conversions, plausibility warnings, 3-tier issues & eligibility."""
     csv_text = (
-        "Sample;Feedstock;Proximate Basis;Moisture (ar);VM (wt% db);FC (wt% db);Ash (wt% db);"
-        "C (wt% db);H (wt% db);N (wt% db);HHV (kJ/kg db);LHV (MJ/kg);Particle Size (um);Bulk Density (g/cm3)\n"
-        "Pine Pellets;Wood;Dry basis;8.0;81.0;17.0;2.0;50.5;6.1;0.2;19800;18.4;500;0.65\n"
-        "High Ash Husk;Rice husk;Dry;7.5;58.0;10.0;32.0;;;;;;1200;0.14\n"
-        "No HHV Wood;Wood;Dry basis;6.0;80.0;18.0;2.0;49.8;6.0;0.3;;;800;0.45\n"
-    ).encode("utf-8")
+        b"Sample;Feedstock;Proximate Basis;Moisture (ar);VM (wt% db);FC (wt% db);Ash (wt% db);"
+        b"C (wt% db);H (wt% db);N (wt% db);HHV (kJ/kg db);LHV (MJ/kg);Particle Size (um);Bulk Density (g/cm3)\n"
+        b"Pine Pellets;Wood;Dry basis;8.0;81.0;17.0;2.0;50.5;6.1;0.2;19800;18.4;500;0.65\n"
+        b"High Ash Husk;Rice husk;Dry;7.5;58.0;10.0;32.0;;;;;;1200;0.14\n"
+        b"No HHV Wood;Wood;Dry basis;6.0;80.0;18.0;2.0;49.8;6.0;0.3;;;800;0.45\n"
+    )
 
     res = client.post(
         "/api/v1/biomass/import/auto",
@@ -598,7 +598,7 @@ def test_auto_import_unit_basis_conversion_plausibility_and_eligibility(client, 
     assert any(iss["code"] == "HHV_ESTIMATED_CP2002" for iss in r2["issues"])
 
     # Persist row 0 and confirm DB duplicate check detects it without failing
-    job = client.post("/api/v1/jobs", json={"kind": "biomass_batch", "params": {"samples": [r0["sample"]]}}).json()
+    client.post("/api/v1/jobs", json={"kind": "biomass_batch", "params": {"samples": [r0["sample"]]}}).json()
     run_enqueued()
     res2 = client.post(
         "/api/v1/biomass/import/auto",

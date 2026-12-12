@@ -864,7 +864,8 @@ def run_workflow_pipeline_job(params: BaseModel, ctx: Any) -> dict[str, Any]:
         statuses,
         "M1",
         "completed" if m1_failed == 0 else ("warning" if m1_run_ids else "failed"),
-        f"Characterized and persisted {len(m1_run_ids)}/{total_fs} feedstock(s) in {max(1, m1_batches_ok + m1_failed_batches)} batch(es) ({m1_failed_batches} failed batch).",
+        f"Characterized and persisted {len(m1_run_ids)}/{total_fs} feedstock(s) in "
+        f"{max(1, m1_batches_ok + m1_failed_batches)} batch(es) ({m1_failed_batches} failed batch).",
         run_ids=m1_run_ids,
         elapsed_s=time.monotonic() - t_m1,
     )
@@ -974,9 +975,10 @@ def run_workflow_pipeline_job(params: BaseModel, ctx: Any) -> dict[str, Any]:
         with ctx.session_factory() as db:
             try:
                 g_in = GasificationIn(
-                    name=f"{fs['name']} — {cfg.gasification_agent} gasification ({cfg.gasification_temperature_c:g} °C)"[
-                        :200
-                    ],
+                    name=(
+                        f"{fs['name']} — {cfg.gasification_agent} gasification "
+                        f"({cfg.gasification_temperature_c:g} °C)"
+                    )[:200],
                     feed_run_id=uuid.UUID(m1["run_id"]),
                     feed_rate_kg_h=feed_rate,
                     feed_rate_basis=feed_basis,  # type: ignore[arg-type]
@@ -1012,7 +1014,10 @@ def run_workflow_pipeline_job(params: BaseModel, ctx: Any) -> dict[str, Any]:
         m4_st, m4_msg = "completed", f"Gasification completed for {len(m4_run_ids)}/{sim_limit} feedstock(s)."
     elif m4_run_ids:
         m4_st = "warning"
-        m4_msg = f"Gasification completed for {len(m4_run_ids)} feedstock(s); {m4_blocked} blocked (missing ultimate), {m4_failed} failed."
+        m4_msg = (
+            f"Gasification completed for {len(m4_run_ids)} feedstock(s); "
+            f"{m4_blocked} blocked (missing ultimate), {m4_failed} failed."
+        )
     elif m4_blocked > 0 and m4_failed == 0:
         m4_st = "blocked"
         m4_msg = "Blocked: dataset has no ultimate analysis (C, H) required for gasification equilibrium."
@@ -1299,7 +1304,8 @@ def run_workflow_pipeline_job(params: BaseModel, ctx: Any) -> dict[str, Any]:
                 "correlation_hhv_db_mj_kg": corr_hhv,
                 "notes": notes,
                 "limitations": (
-                    "ML predictions carry provenance 'ml_prediction', never replace measured HHV, and are not fed into physics models. "
+                    "ML predictions carry provenance 'ml_prediction', never replace measured HHV, "
+                "and are not fed into physics models. "
                     "Gasification and pyrolysis ML models remain pending multi-study open experimental data."
                 ),
             }
@@ -1311,7 +1317,8 @@ def run_workflow_pipeline_job(params: BaseModel, ctx: Any) -> dict[str, Any]:
         statuses,
         "M7",
         "completed" if (m7_ok == total_fs and m7_failed == 0) else ("warning" if m7_ok > 0 else "failed"),
-        f"ML HHV predictions computed for {m7_ok}/{total_fs} feedstock(s) using {len(ml_cards)} trained baseline model(s).",
+        f"ML HHV predictions computed for {m7_ok}/{total_fs} feedstock(s) "
+        f"using {len(ml_cards)} trained baseline model(s).",
         elapsed_s=time.monotonic() - t_m7,
     )
 
