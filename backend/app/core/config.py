@@ -72,8 +72,11 @@ def get_settings() -> Settings:
 def code_version() -> str:
     """Git commit of the running code, stored with every run for reproducibility."""
     env = os.environ.get("PYROVERSE_GIT_SHA")
-    if env:
+    if env and env != "unknown":
         return env
+    # Render builds the image without our GIT_SHA argument but provides the commit at run time.
+    if commit := os.environ.get("RENDER_GIT_COMMIT"):
+        return commit[:7]
     try:
         out = subprocess.run(
             # "-dirty" marks uncommitted changes, so a run never claims a commit it did not run.

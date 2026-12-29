@@ -29,4 +29,4 @@ Supabase takes daily backups on paid plans; the free plan has limited retention.
 
 ## Not yet decided
 
-Supabase Auth and row-level security depend on decision D-8 (single-user vs. accounts). Until then, do not expose the API publicly without network-level protection.
+Supabase Auth and row-level security depend on decision D-8 (single-user vs. accounts). Until then, do not expose the API publicly without protection; the setup in [hosting.md](hosting.md) puts a password in front of it.

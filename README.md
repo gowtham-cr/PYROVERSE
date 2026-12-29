@@ -108,7 +108,7 @@ Machine-learning predictions are often mixed with physics results without saying
 | PDF / Excel / CSV exports for runs and workflows | **Partial** | Implemented. Content validation is pending |
 | Student / Researcher / Engineer workspaces | **Partial** | Frontend setting that highlights modules; final workspace improvements pending |
 | Authentication and multi-user projects | **Planned** | The role picker is not authentication (D-8 open) |
-| Supabase / cloud deployment | **Planned** | Documented in [`docs/deployment/supabase.md`](docs/deployment/supabase.md); not connected |
+| Supabase / cloud deployment | **Partial** | Configuration prepared and tested locally ([`hosting.md`](docs/deployment/hosting.md), [`supabase.md`](docs/deployment/supabase.md)); not deployed |
 
 ## 5. System architecture
 
@@ -474,7 +474,7 @@ All endpoints are under `/api/v1`:
 **Platform:**
 
 - No authentication; the role picker is not authentication.
-- No Supabase or cloud deployment yet.
+- No Supabase or cloud deployment yet; the configuration is ready ([`docs/deployment/hosting.md`](docs/deployment/hosting.md)).
 
 ## 27. Project directory structure
 

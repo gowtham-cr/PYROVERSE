@@ -1,0 +1,46 @@
+# See web-entrypoint.sh for the variables. SITE_ADDRESS is ":port" behind a host that terminates HTTPS,
+# or a domain name on your own server, for which Caddy obtains the certificate itself.
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle {
+		basic_auth {
+			{$SITE_USER} {$SITE_PASSWORD_HASH}
+		}
+		encode zstd gzip
+
+		handle /api/* {
+			reverse_proxy {$API_UPSTREAM} {
+				header_up -Authorization
+			}
+		}
+
+		# Built files have a content hash in their name; a missing one must be a 404, not the app page.
+		handle /assets/* {
+			root * /srv
+			header Cache-Control "private, max-age=31536000, immutable"
+			file_server
+		}
+
+		handle {
+			root * /srv
+			header Cache-Control no-cache
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}

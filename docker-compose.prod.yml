@@ -1,0 +1,83 @@
+# The complete application on one server, behind a password. Not for local development (docker-compose.yml).
+# Its project name and volumes are separate from the development stack.
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Instructions: docs/deployment/hosting.md
+name: pyroverse-prod
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: infra/backend.Dockerfile
+    args:
+      GIT_SHA: ${GIT_SHA:-unknown}
+  environment:
+    ENVIRONMENT: production
+    DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://pyroverse:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/pyroverse}
+    DB_DISABLE_PREPARED_STATEMENTS: ${DB_DISABLE_PREPARED_STATEMENTS:-false}
+    REDIS_URL: redis://redis:6379/0
+    LOG_FORMAT: json
+  restart: unless-stopped
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      SITE_USER: ${SITE_USER:-pyroverse}
+      SITE_PASSWORD: ${SITE_PASSWORD:?set SITE_PASSWORD}
+      API_UPSTREAM: api:8000
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes: [caddy:/data]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.workers.worker"]
+    stop_grace_period: 5m
+    depends_on:
+      api: { condition: service_healthy }
+
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: pyroverse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: pyroverse
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pyroverse -d pyroverse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-bookworm
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redis:
+  caddy:

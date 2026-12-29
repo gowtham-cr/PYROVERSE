@@ -22,8 +22,10 @@ COPY data/validation/ data/validation/
 
 ARG GIT_SHA=unknown
 ENV PYROVERSE_GIT_SHA=${GIT_SHA}
+# The deployed frontend shares the API's origin, so no other origin is allowed unless one is configured.
+ENV API_CORS_ORIGINS=""
 
 WORKDIR /srv/backend
 USER pyroverse
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && python scripts/seed.py && uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log"]
+CMD ["sh", "-c", "alembic upgrade head && python scripts/seed.py && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log"]

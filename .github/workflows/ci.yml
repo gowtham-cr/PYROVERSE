@@ -79,3 +79,24 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  hosting:
+    runs-on: ubuntu-24.04
+    env:
+      SITE_PASSWORD: ci-only-password
+      POSTGRES_PASSWORD: ci-only-password
+      SITE: http://localhost
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the production stack
+        run: docker compose -f docker-compose.prod.yml up -d --build --wait --wait-timeout 180
+      - name: Only the health check answers without the password
+        run: |
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(code $SITE/healthz)" = 200
+          for path in / /api/v1/health /api/v1/runs /assets/x.js; do test "$(code $SITE$path)" = 401; done
+          curl -sf -u "pyroverse:$SITE_PASSWORD" $SITE/gasification | grep -q '<div id="root"'
+          curl -sf -u "pyroverse:$SITE_PASSWORD" $SITE/api/v1/health | tee /dev/stderr | grep -q '"status":"ok"'
+      - name: Container logs
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --tail 80

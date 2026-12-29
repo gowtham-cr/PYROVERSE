@@ -8,6 +8,7 @@ frontend/node_modules
 frontend/dist
 spikes/cantera/results
 .env
+.env.*
 
 # Docker Desktop disk images (storage moved into this folder; never sent to builds)
 DockerDesktopWSL

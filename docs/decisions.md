@@ -21,7 +21,7 @@
 |---|---|---|
 | D-1 | Python version: 3.12 or 3.14 | 3.12 for containers and CI; the Cantera spike tests both |
 | D-2 | Pin TypeScript 5.x for the OpenAPI client generator | Pinned to 5.x |
-| D-3 | Backend host (Render / Fly.io / Railway / VM) | None yet; local Docker only |
+| D-3 | Backend host (Render / Fly.io / Railway / VM) | None yet; local Docker only. Configuration for Render or an own server is prepared ([deployment/hosting.md](deployment/hosting.md)); the owner chooses |
 | D-4 | Pyrolysis method: Shafizadeh–Chin-type kinetics + Neves et al. (2011) product distribution | Not implemented in M0 |
 | D-5 | Pyrolysis reactor types for v1 (fixed bed, fluidized bed?) | Not implemented in M0 |
 | D-6 | Scale-up module alongside M4 or after the twin | Recommended alongside M4 |

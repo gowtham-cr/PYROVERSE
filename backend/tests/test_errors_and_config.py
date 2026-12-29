@@ -5,7 +5,7 @@ import pytest
 from fastapi import APIRouter
 from pydantic import ValidationError
 
-from app.core.config import LOCAL_DB_DEFAULT, Settings
+from app.core.config import LOCAL_DB_DEFAULT, Settings, code_version
 from app.core.logging import JsonFormatter, request_id_var
 from app.db.session import engine_kwargs
 
@@ -150,3 +150,14 @@ def test_values_the_database_refuses_are_422_without_leaking_sql(client):
     r = client.get("/nul")
     assert r.status_code == 422 and r.json()["title"] == "Validation failed"
     assert "secret_table" not in r.text
+
+
+def test_code_version_uses_the_host_commit_when_the_image_has_none(monkeypatch):
+    code_version.cache_clear()
+    monkeypatch.setenv("PYROVERSE_GIT_SHA", "unknown")
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "0123456789abcdef")
+    assert code_version() == "0123456"
+    code_version.cache_clear()
+    monkeypatch.setenv("PYROVERSE_GIT_SHA", "abc1234")
+    assert code_version() == "abc1234"
+    code_version.cache_clear()
