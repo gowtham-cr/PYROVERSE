@@ -276,5 +276,17 @@ describe("Automated M0–M8 Workflow & Unified Results Dashboard", () => {
     expect(startBody).not.toHaveProperty("column_mapping");
     expect(startBody).toMatchObject({ filename: "plant_log.xlsx" });
   });
-});
 
+  it("updates the saved list when a background workflow finishes", async () => {
+    const item = { id: "wf-1", name: "Background study", created_at: "2026-12-29T10:00:00Z", valid_rows: 1, total_rows: 1 };
+    let calls = 0;
+    mockApi({
+      "GET /api/v1/health": HEALTHY,
+      "GET /api/v1/workflows": () => ({ status: 200, json: [{ ...item, status: ++calls < 2 ? "queued" : "completed" }] }),
+    });
+    renderAt("/workflow");
+    expect(await screen.findByText("queued")).toBeInTheDocument();
+    expect(await screen.findByText("completed", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.queryByText("queued")).not.toBeInTheDocument();
+  });
+});

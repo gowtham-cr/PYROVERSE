@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
   Upload,
 } from "lucide-react";
-import { type ChangeEvent, type DragEvent, useRef, useState } from "react";
+import { type ChangeEvent, type DragEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import {
   ApiError,
@@ -72,6 +72,8 @@ const DEFAULT_CFG: WorkflowConfigIn = {
   max_optimization_feedstocks: 1,
 };
 
+const isActive = (wf: { status: string }) => wf.status === "queued" || wf.status === "running";
+
 export function WorkflowPage() {
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -91,6 +93,7 @@ export function WorkflowPage() {
     queryKey: ["workflows"],
     queryFn: api.workflows,
     retry: false,
+    refetchInterval: (q) => (q.state.data?.some(isActive) ? 2500 : false),
   });
 
   const activeWorkflow = useQuery({
@@ -98,11 +101,19 @@ export function WorkflowPage() {
     queryFn: () => api.workflow(activeId),
     enabled: !!activeId,
     retry: false,
-    refetchInterval: (q) => {
-      const st = q.state.data?.status;
-      return st === "queued" || st === "running" ? 1500 : false;
-    },
+    refetchInterval: (q) => (q.state.data && isActive(q.state.data) ? 1500 : false),
   });
+
+  // A workflow saves its runs in the background: when the last active one ends, every list that
+  // shows workflows or runs is out of date.
+  const anyActive = !!workflowsList.data?.some(isActive) || (!!activeWorkflow.data && isActive(activeWorkflow.data));
+  const wasActive = useRef(false);
+  useEffect(() => {
+    if (wasActive.current && !anyActive) {
+      for (const key of ["workflows", "runs", "runsFull", "overview", "jobs"]) void qc.invalidateQueries({ queryKey: [key] });
+    }
+    wasActive.current = anyActive;
+  }, [anyActive, qc]);
 
   const analyzeMut = useMutation({
     mutationFn: api.autoAnalyzeBiomassImport,
@@ -227,7 +238,7 @@ export function WorkflowPage() {
   };
 
   const wf = activeWorkflow.data;
-  const isRunning = wf?.status === "queued" || wf?.status === "running";
+  const isRunning = !!wf && isActive(wf);
   const pct = Math.round((wf?.progress ?? 0) * 100);
 
   return (
