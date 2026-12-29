@@ -104,3 +104,49 @@ def test_openapi_file_is_current_and_uses_lf():
     raw = (Path(__file__).resolve().parents[1] / "openapi.json").read_bytes()
     assert b"\r" not in raw, "openapi.json has CRLF line endings; regenerate with scripts/export_openapi.py"
     assert json.loads(raw) == json.loads(json.dumps(create_app().openapi())), "openapi.json is out of date"
+
+
+def test_env_file_is_found_in_the_repository_root_whatever_the_working_directory():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    assert (root / "docker-compose.yml").exists()
+    assert root / ".env" in Settings.model_config["env_file"]
+
+
+def test_migrations_accept_url_encoded_passwords(monkeypatch):
+    """`%40` in DATABASE_URL must not be read as ConfigParser interpolation."""
+    import io
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p%40ss@localhost:5432/x")
+    get_settings.cache_clear()
+    try:
+        out = io.StringIO()
+        ini = Path(__file__).resolve().parents[1] / "alembic.ini"
+        cfg = Config(str(ini), output_buffer=out)
+        cfg.set_main_option("script_location", str(ini.parent / "migrations"))
+        command.upgrade(cfg, "head", sql=True)  # offline: renders SQL, connects to nothing
+        assert "CREATE TABLE simulation_runs" in out.getvalue()
+    finally:
+        get_settings.cache_clear()
+
+
+def test_values_the_database_refuses_are_422_without_leaking_sql(client):
+    from sqlalchemy.exc import DataError
+
+    router = APIRouter()
+
+    @router.get("/nul")
+    def nul():
+        raise DataError("INSERT INTO secret_table", {}, ValueError("cannot contain NUL"))
+
+    client.app.include_router(router)
+    r = client.get("/nul")
+    assert r.status_code == 422 and r.json()["title"] == "Validation failed"
+    assert "secret_table" not in r.text

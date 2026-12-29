@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, UserCircle2 } from "lucide-react";
+import { ChevronRight, Menu, UserCircle2, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { api } from "../api/client";
 import { Dot } from "../components/ui/Badge";
@@ -26,13 +27,15 @@ function Logo() {
   );
 }
 
-function Sidebar() {
+/** Fixed column from md up; below that a drawer opened from the top bar, so pages keep the full width of a phone. */
+function Sidebar({ open }: { open: boolean }) {
   const mode = useUserMode((s) => s.mode);
   const rolePaths = new Set(MODE_INFO[mode].primaryPaths);
   return (
     <nav
+      id="module-nav"
       aria-label="Modules"
-      className="no-print relative flex w-[232px] shrink-0 flex-col border-r border-accent/15 bg-linear-to-b from-panel via-panel/95 to-base shadow-[inset_-1px_0_0_rgb(186_220_255/0.04)]"
+      className={`no-print relative flex w-[232px] shrink-0 flex-col border-r border-accent/15 bg-base bg-linear-to-b from-panel via-panel/95 to-base shadow-[inset_-1px_0_0_rgb(186_220_255/0.04)] max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 ${open ? "" : "max-md:hidden"}`}
     >
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(260px_160px_at_20%_0%,color-mix(in_srgb,var(--color-accent)_14%,transparent),transparent)]" />
       <div className="relative flex h-14 items-center border-b border-accent/15">
@@ -96,7 +99,7 @@ function Sidebar() {
   );
 }
 
-function TopBar() {
+function TopBar({ navOpen, onToggleNav }: { navOpen: boolean; onToggleNav: () => void }) {
   const { mode, profile, setMode } = useUserMode();
   const loc = useLocation();
   const mod = moduleFor(loc.pathname);
@@ -104,7 +107,17 @@ function TopBar() {
   const apiTone = health.isPending ? "loading" : health.isError ? "error" : health.data.status === "ok" ? "ok" : "warn";
 
   return (
-    <header className="no-print relative flex h-14 shrink-0 items-center gap-4 border-b border-accent/15 bg-panel/70 px-5 backdrop-blur">
+    <header className="no-print relative flex h-14 shrink-0 items-center gap-4 border-b border-accent/15 bg-panel/70 px-5 backdrop-blur max-md:gap-2 max-md:px-3">
+      <button
+        type="button"
+        aria-label="Module navigation"
+        aria-expanded={navOpen}
+        aria-controls="module-nav"
+        onClick={onToggleNav}
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border-strong/50 bg-inset/70 text-text-secondary md:hidden"
+      >
+        {navOpen ? <X aria-hidden className="size-4" /> : <Menu aria-hidden className="size-4" />}
+      </button>
       {/* The breadcrumb gives way to the controls on the right: it clips and truncates instead of running under
           them, and the "Workspace › role" part (the role switcher already shows the role) appears from xl up. */}
       <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap text-[12px]">
@@ -122,7 +135,7 @@ function TopBar() {
           </>
         )}
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-3">
+      <div className="ml-auto flex shrink-0 items-center gap-3 max-md:gap-1.5">
         <div className="flex items-center gap-2">
           <span id="mode-label" className="label sr-only xl:not-sr-only">
             Role
@@ -178,7 +191,7 @@ function StatusBar() {
     </span>
   );
   return (
-    <footer className="no-print num flex h-7 shrink-0 items-center gap-5 border-t border-accent/15 bg-panel/85 px-5 text-[10.5px] text-text-secondary">
+    <footer className="no-print num flex h-7 shrink-0 items-center gap-5 overflow-hidden border-t whitespace-nowrap border-accent/15 bg-panel/85 px-5 text-[10.5px] text-text-secondary">
       {health.isError ? (
         <span className="flex items-center gap-1.5 text-error">
           <Dot tone="error" /> Backend unreachable — start it with docker compose up
@@ -195,23 +208,27 @@ function StatusBar() {
           <Dot tone="cyan" /> {active.data.length} job{active.data.length === 1 ? "" : "s"} running
         </NavLink>
       )}
-      <span className="ml-auto">
+      <span className="ml-auto max-md:hidden">
         {h ? `api ${h.api_version} · sim ${h.sim_version} · code ${h.code_version} · ${h.environment}` : "—"}
       </span>
-      <span>SI units · compositions in wt%</span>
+      <span className="max-md:hidden">SI units · compositions in wt%</span>
     </footer>
   );
 }
 
 export function AppShell() {
+  const [navOpen, setNavOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setNavOpen(false), [pathname]);
   return (
     <div className="flex h-screen overflow-hidden bg-base text-text-primary">
-      <Sidebar />
+      <Sidebar open={navOpen} />
+      {navOpen && <div aria-hidden className="fixed inset-0 z-30 bg-base/70 md:hidden" onClick={() => setNavOpen(false)} />}
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
-        <main className="atmosphere relative flex-1 overflow-y-auto">
+        <TopBar navOpen={navOpen} onToggleNav={() => setNavOpen((o) => !o)} />
+        <main className="atmosphere relative isolate flex-1 overflow-y-auto">
           <div className="tech-grid pointer-events-none absolute inset-0" aria-hidden />
-          <div className="relative mx-auto max-w-[1480px] px-6 py-6">
+          <div className="relative mx-auto max-w-[1480px] px-6 py-6 max-md:px-4">
             <Outlet />
           </div>
         </main>

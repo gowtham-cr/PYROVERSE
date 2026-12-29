@@ -12,6 +12,7 @@ PYROVERSE uses Supabase only as managed PostgreSQL (decision A-4). The schema is
    ```
    DATABASE_URL=postgresql+psycopg://postgres.<project-ref>:<password>@<host>:5432/postgres?sslmode=require
    ```
+   `.env` belongs in the repository root. For the Docker containers set `DOCKER_DATABASE_URL` to the same value. Write special characters in the password URL-encoded (`@` becomes `%40`).
 4. From `backend/`, check the connection, apply migrations, seed references, and check again:
    ```
    python scripts/check_db.py

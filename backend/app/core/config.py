@@ -9,6 +9,7 @@ Environments:
 import os
 import subprocess
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import model_validator
@@ -16,11 +17,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_DB_DEFAULT = "postgresql+psycopg://pyroverse:pyroverse@localhost:5432/pyroverse"
 
+# The documented location is the repository root, but the API, worker, migrations and scripts all run from
+# backend/. A bare ".env" would only look in the working directory and silently fall back to the local
+# database. A .env in the working directory still wins; real environment variables win over both.
+ENV_FILES = (Path(__file__).resolve().parents[3] / ".env", ".env")
+
 
 class Settings(BaseSettings):
     # hide_input_in_errors: validation errors must never echo DATABASE_URL or REDIS_URL,
     # which contain passwords in deployed environments.
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+    model_config = SettingsConfigDict(env_file=ENV_FILES, extra="ignore", hide_input_in_errors=True)
 
     environment: Literal["development", "test", "production"] = "development"
     database_url: str = LOCAL_DB_DEFAULT

@@ -32,4 +32,6 @@ dev = ["ruff>=0.8"]
 include = ["app*"]
 
 [tool.pytest.ini_options]
+# Test modules share samples through `from tests.… import …`, so plain `pytest` needs backend/ on the path.
+pythonpath = ["."]
 testpaths = ["tests"]

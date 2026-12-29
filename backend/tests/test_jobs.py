@@ -104,3 +104,41 @@ def test_unknown_job_is_404_problem(client):
     r = client.get("/api/v1/jobs/00000000-0000-0000-0000-000000000000")
     assert r.status_code == 404
     assert r.headers["content-type"].startswith("application/problem+json")
+
+
+def test_a_killed_worker_process_fails_its_job_and_workflow(maker, monkeypatch):
+    from types import SimpleNamespace
+
+    from app.db.models import WorkflowRun
+    from app.jobs import runner
+
+    with maker() as db:
+        job = Job(kind="workflow_pipeline", status="running", progress=0.4, params={}, code_version="t")
+        done = Job(kind="biomass_batch", status="succeeded", progress=1.0, params={}, code_version="t")
+        db.add_all([job, done])
+        db.flush()
+        wf = WorkflowRun(
+            name="w",
+            filename="w.csv",
+            file_format="csv",
+            file_sha256="0" * 64,
+            status="running",
+            job_id=job.id,
+            code_version="t",
+            module_statuses=[{"module": "M1", "status": "completed"}, {"module": "M2", "status": "running"}],
+        )
+        db.add(wf)
+        db.commit()
+        jid, did, wid = job.id, done.id, wf.id
+    monkeypatch.setattr(runner, "get_sessionmaker", lambda: maker)
+    disposed = []
+    monkeypatch.setattr(runner, "get_engine", lambda: SimpleNamespace(dispose=lambda: disposed.append(1)))
+    for i in (jid, did):
+        runner.on_work_horse_killed(SimpleNamespace(args=(str(i),)), 1, 9, None)
+    with maker() as db:
+        assert db.get(Job, jid).status == "failed" and db.get(Job, jid).error["type"] == "WorkerLost"
+        assert db.get(Job, did).status == "succeeded"  # a finished job is never rewritten
+        w = db.get(WorkflowRun, wid)
+        assert w.status == "failed" and w.finished_at is not None
+        assert [m["status"] for m in w.module_statuses] == ["completed", "failed"]
+    assert len(disposed) == 2

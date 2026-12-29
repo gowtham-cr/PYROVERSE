@@ -5,15 +5,56 @@ from __future__ import annotations
 import csv
 import io
 import math
+import re
 import textwrap
 from datetime import UTC, datetime
 from typing import Any
 
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.worksheet import Worksheet
 
 from app.db.models import SimulationRun, WorkflowRun
 from app.services import report_sections
+
+# ---- Safe spreadsheet output --------------------------------------------------------------------------------------
+# Names, citations and column titles come from users and uploaded files. A spreadsheet would run text such as
+# "=HYPERLINK(...)" as a formula, and control characters make openpyxl refuse the whole workbook.
+
+_FORMULA_START = re.compile(r"^(?:[=@\t\r]|[+-](?!(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?(?:[\s,]|$)))")
+
+
+class _ReportSheet(Worksheet):
+    """Worksheet whose appended text is always stored as text. Reports contain no formulas."""
+
+    def append(self, iterable: Any) -> None:
+        super().append([ILLEGAL_CHARACTERS_RE.sub("", v) if isinstance(v, str) else v for v in iterable])
+        for cell in self[self._current_row] if self._cells else ():
+            if cell.data_type == "f":
+                cell.data_type = "s"
+
+
+class _ReportWorkbook(openpyxl.Workbook):
+    def __init__(self) -> None:
+        super().__init__()
+        self.active.__class__ = _ReportSheet
+
+    def create_sheet(self, title: str | None = None, index: int | None = None) -> Worksheet:
+        ws = super().create_sheet(title, index)
+        ws.__class__ = _ReportSheet
+        return ws
+
+
+class _ReportCsv:
+    """CSV writer that prefixes formula-like text with an apostrophe (OWASP); numbers, with or without unit, stay."""
+
+    def __init__(self, buf: io.StringIO) -> None:
+        self._writer = csv.writer(buf)
+
+    def writerow(self, row: list[Any]) -> None:
+        self._writer.writerow([f"'{v}" if isinstance(v, str) and _FORMULA_START.match(v) else v for v in row])
+
 
 # ---- Pure-Python spec-compliant PDF 1.4 builder (zero native dependencies) ----------------------------------------
 
@@ -475,7 +516,7 @@ def _style_sheet(ws: Any) -> None:
 
 
 def build_workflow_xlsx(wf: WorkflowRun) -> bytes:
-    wb = openpyxl.Workbook()
+    wb = _ReportWorkbook()
     ds = wf.dataset_summary or {}
     res = wf.results or {}
     summary = res.get("final_summary") or {}
@@ -847,7 +888,7 @@ def build_workflow_csv(wf: WorkflowRun) -> bytes:
     res = wf.results or {}
     comp = res.get("comparison_table") or []
     buf = io.StringIO()
-    writer = csv.writer(buf)
+    writer = _ReportCsv(buf)
     if comp:
         headers = ["workflow_id", "source_file", "file_sha256", *list(comp[0].keys())]
         writer.writerow(headers)
@@ -906,7 +947,7 @@ def build_run_pdf(run: SimulationRun) -> bytes:
 
 
 def build_run_xlsx(run: SimulationRun) -> bytes:
-    wb = openpyxl.Workbook()
+    wb = _ReportWorkbook()
     ws = wb.active
     ws.title = "Metadata_and_Inputs"
     ws.append(["Section", "Parameter", "Value"])
@@ -934,7 +975,7 @@ def build_run_xlsx(run: SimulationRun) -> bytes:
 
 def build_run_csv(run: SimulationRun) -> bytes:
     buf = io.StringIO()
-    writer = csv.writer(buf)
+    writer = _ReportCsv(buf)
     writer.writerow(["section", "parameter", "value"])
     writer.writerow(["metadata", "run_id", str(run.id)])
     writer.writerow(["metadata", "name", run.name])

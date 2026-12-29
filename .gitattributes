@@ -3,3 +3,5 @@
 *.jpg binary
 *.glb binary
 *.pdf binary
+# Third-party dataset kept byte for byte as published (CRLF), so its recorded SHA-256 matches on every platform.
+data/validation/gil2022_gasification/data_GASIF_biomass.csv -text

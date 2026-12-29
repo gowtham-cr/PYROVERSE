@@ -14,14 +14,18 @@ Internal errors never expose stack traces or exception messages to clients;
 the request id links the response to the server log.
 """
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import request_id_var
+
+log = logging.getLogger("pyroverse.errors")
 
 PROBLEM_JSON = "application/problem+json"
 PROBLEM_BASE = "https://pyroverse.dev/problems/"
@@ -70,6 +74,14 @@ def install_error_handlers(app: FastAPI) -> None:
         }
         detail = exc.detail if isinstance(exc.detail, str) else "Request failed"
         return problem(request, exc.status_code, titles.get(exc.status_code, "Request failed"), detail)
+
+    @app.exception_handler(DataError)
+    async def _data_error(request: Request, exc: DataError) -> JSONResponse:
+        # PostgreSQL refuses values that pass request validation (a NUL character in text, an integer beyond 64 bits).
+        # That is a client error, not a server fault. The database message stays in the log.
+        log.warning("value refused by the database", extra={"path": request.url.path, "error": str(exc.orig)})
+        detail = "A value in the request cannot be stored: it has a NUL character or a number out of range."
+        return problem(request, 422, "Validation failed", detail, "validation", errors=[])
 
     # Unhandled exceptions are turned into 500 problem responses by
     # RequestContextMiddleware, which keeps the request id in scope.

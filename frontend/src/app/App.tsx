@@ -16,6 +16,7 @@ import { ResearchPage } from "../features/research/ResearchPage";
 import { ScenariosPage } from "../features/scenarios/ScenariosPage";
 import { WorkflowPage } from "../features/workflow/WorkflowPage";
 import { AppShell } from "./AppShell";
+import { NotFoundPage, RouteErrorPage } from "./RouteErrors";
 
 // three.js is large; load the Digital Twin only when it is opened.
 const TwinPage = lazy(() => import("../features/twin/TwinPage").then((m) => ({ default: m.TwinPage })));
@@ -28,27 +29,34 @@ export const routes = [
     path: "/",
     element: <AppShell />,
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: "workflow", element: <WorkflowPage /> },
-      { path: "research", element: <ResearchPage /> },
-      { path: "biomass", element: <BiomassPage /> },
-      { path: "process", element: <ProcessPage /> },
-      { path: "pyrolysis", element: <PyrolysisPage /> },
-      { path: "gasification", element: <GasificationPage /> },
-      { path: "calculations", element: <CalculationsPage /> },
       {
-        path: "twin",
-        element: (
-          <Suspense fallback={<div className="label p-6">Loading 3D view…</div>}>
-            <TwinPage />
-          </Suspense>
-        ),
+        // Pathless layer: a page that crashes, or an unknown address, keeps the shell and its navigation.
+        errorElement: <RouteErrorPage />,
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: "workflow", element: <WorkflowPage /> },
+          { path: "research", element: <ResearchPage /> },
+          { path: "biomass", element: <BiomassPage /> },
+          { path: "process", element: <ProcessPage /> },
+          { path: "pyrolysis", element: <PyrolysisPage /> },
+          { path: "gasification", element: <GasificationPage /> },
+          { path: "calculations", element: <CalculationsPage /> },
+          {
+            path: "twin",
+            element: (
+              <Suspense fallback={<div className="label p-6">Loading 3D view…</div>}>
+                <TwinPage />
+              </Suspense>
+            ),
+          },
+          { path: "analytics", element: <AnalyticsPage /> },
+          { path: "scenarios", element: <ScenariosPage /> },
+          { path: "ai", element: <AiPage /> },
+          { path: "reports", element: <ReportsPage /> },
+          { path: "history", element: <HistoryPage /> },
+          { path: "*", element: <NotFoundPage /> },
+        ],
       },
-      { path: "analytics", element: <AnalyticsPage /> },
-      { path: "scenarios", element: <ScenariosPage /> },
-      { path: "ai", element: <AiPage /> },
-      { path: "reports", element: <ReportsPage /> },
-      { path: "history", element: <HistoryPage /> },
     ],
   },
 ];

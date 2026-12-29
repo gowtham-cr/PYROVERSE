@@ -44,6 +44,21 @@ describe("application shell and dashboard", () => {
     expect(screen.getAllByText(/code abc123/).length).toBeGreaterThan(0);
   });
 
+  it("an unknown address shows a not-found page inside the shell", () => {
+    renderAt("/no-such-page");
+    expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Modules" })).toBeInTheDocument();
+  });
+
+  it("the navigation drawer toggles and closes after navigating", async () => {
+    renderAt("/no-such-page");
+    const toggle = screen.getByRole("button", { name: "Module navigation" });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Modules" })).getByRole("link", { name: /Dashboard/ }));
+    await waitFor(() => expect(toggle).toHaveAttribute("aria-expanded", "false"));
+  });
+
   it("model registry lists the registered ML baselines", async () => {
     renderAt("/");
     await screen.findByText("3");
