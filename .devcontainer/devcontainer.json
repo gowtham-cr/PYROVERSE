@@ -1,0 +1,17 @@
+{
+  "name": "PYROVERSE",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  // Database, Redis, API and worker come from docker-compose.yml; the frontend runs with Vite.
+  "onCreateCommand": "npm --prefix frontend ci",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  // Forwarded ports are private unless their visibility is changed. The app has no login.
+  "forwardPorts": [5173, 8000],
+  "portsAttributes": {
+    "5173": { "label": "Frontend", "onAutoForward": "openBrowserOnce" },
+    "8000": { "label": "Backend API", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}
