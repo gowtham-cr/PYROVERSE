@@ -4,7 +4,7 @@ services:
   - type: web
     name: pyroverse
     runtime: docker
-    region: frankfurt
+    region: singapore
     plan: 0.5c-512mb
     dockerfilePath: infra/web.Dockerfile
     dockerContext: .
@@ -22,7 +22,7 @@ services:
   - type: pserv
     name: pyroverse-api
     runtime: docker
-    region: frankfurt
+    region: singapore
     plan: 1c-2g # measured peak 450 MB with the ML models loaded, too close to 512 MB
     dockerfilePath: infra/backend.Dockerfile
     dockerContext: .
@@ -42,7 +42,7 @@ services:
   - type: worker
     name: pyroverse-worker
     runtime: docker
-    region: frankfurt
+    region: singapore
     plan: 1c-2g
     dockerfilePath: infra/backend.Dockerfile
     dockerContext: .
@@ -61,14 +61,14 @@ services:
 
   - type: keyvalue
     name: pyroverse-queue
-    region: frankfurt
+    region: singapore
     plan: 256mb # the free plan forgets queued jobs whenever it restarts
     maxmemoryPolicy: noeviction # a job queue must never drop entries
     ipAllowList: [] # private network only
 
 databases:
   - name: pyroverse-db
-    region: frankfurt
+    region: singapore
     plan: 0.1c-256mb # the free plan deletes the database after 30 days
     postgresMajorVersion: "17"
     ipAllowList: [] # private network only
